@@ -271,7 +271,7 @@
   const hero = mk('hero', 6, 4, 'down');
   const komi = mk('komi', 6, 3, 'down');
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-  function startMove(a, nx, ny) { a.dur = nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP; a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
+  function startMove(a, nx, ny) { a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.55 : 1); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
   const dirTo = (a, x, y) => x > a.x ? 'right' : x < a.x ? 'left' : y > a.y ? 'down' : 'up';
 
@@ -345,45 +345,54 @@
     const k = e.key.toLowerCase();
     if (keyDir[k]) { e.preventDefault(); if (!keysDown.includes(keyDir[k])) keysDown.push(keyDir[k]); }
     else if (['e', 'z', 'enter', ' '].includes(k)) { e.preventDefault(); if (!e.repeat) interact(); }
+    else if (k === 'x' || k === 'shift') running = true;
   });
-  addEventListener('keyup', e => { const d = keyDir[e.key.toLowerCase()]; if (d) keysDown.splice(keysDown.indexOf(d), 1); });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'x' || k === 'shift') running = false; const d = keyDir[k]; if (d) keysDown.splice(keysDown.indexOf(d), 1); });
 
-  // ---------- Input: hold-anywhere joystick ----------
-  const joy = document.getElementById('joy'), knob = joy.querySelector('.knob');
-  const JR = 44;
-  let jp = null;
-  gameEl.addEventListener('pointerdown', e => {
-    if (e.target.closest('button,a') || modalOpen) return;
-    e.preventDefault();
-    gameEl.setPointerCapture(e.pointerId);
-    jp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
-    resumeAudio();
-    if (talking()) return;
-    joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px';
-    knob.style.transform = 'translate(-50%,-50%)';
-    joy.hidden = false;
+  // ---------- Input: click furniture (mouse) ----------
+  cv.addEventListener('click', e => {
+    if (modalOpen) return;
+    const o = objectAtScreen(e.clientX, e.clientY);
+    if (o) { hero.dir = faceOf(Math.sign(o.x - hero.x), Math.sign(o.y - hero.y)); checkObject(o); }
   });
-  gameEl.addEventListener('pointermove', e => {
-    if (!jp || e.pointerId !== jp.id || talking()) return;
-    let dx = e.clientX - jp.x, dy = e.clientY - jp.y; const d = Math.hypot(dx, dy);
-    if (d > 10) jp.moved = true;
-    if (d > JR) { dx = dx / d * JR; dy = dy / d * JR; }
-    knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-    if (d > 12) {
-      const oct = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
-      const V = { 0: [1, 0], 1: [1, 1], 2: [0, 1], 3: [-1, 1], 4: [-1, 0], '-4': [-1, 0], '-3': [-1, -1], '-2': [0, -1], '-1': [1, -1] }[oct];
-      held = { dx: V[0], dy: V[1] };
-    } else held = null;
-    joy.dataset.dir = held ? [held.dy < 0 ? 'up' : held.dy > 0 ? 'down' : '', held.dx < 0 ? 'left' : held.dx > 0 ? 'right' : ''].filter(Boolean).join(' ') : '';
-  });
-  const release = e => {
-    if (!jp || e.pointerId !== jp.id) return;
-    const tap = !jp.moved && performance.now() - jp.t < 300;
-    jp = null; held = null; joy.hidden = true; joy.dataset.dir = '';
-    if (tap) { const o = objectAtScreen(e.clientX, e.clientY); if (o) { hero.dir = faceOf(Math.sign(o.x - hero.x), Math.sign(o.y - hero.y)) ; checkObject(o); } else interact(); }
+
+  // ---------- Input: on-screen handheld controls (touch) ----------
+  const padEl = document.getElementById('pad'), dpad = document.getElementById('dpad');
+  let running = false;
+  const buzz = () => { if (navigator.vibrate) navigator.vibrate(8); };
+  function dpadAt(e) {
+    const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    if (Math.hypot(dx, dy) < r.width * 0.12) return null;
+    const oct = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+    const V = { 0: [1, 0], 1: [1, 1], 2: [0, 1], 3: [-1, 1], 4: [-1, 0], '-4': [-1, 0], '-3': [-1, -1], '-2': [0, -1], '-1': [1, -1] }[oct];
+    return { dx: V[0], dy: V[1] };
+  }
+  function setPad(v) {
+    const prev = held ? held.dx + ',' + held.dy : '', next = v ? v.dx + ',' + v.dy : '';
+    if (prev !== next && v) buzz();
+    held = v;
+    dpad.dataset.dir = v ? [v.dy < 0 ? 'up' : v.dy > 0 ? 'down' : '', v.dx < 0 ? 'left' : v.dx > 0 ? 'right' : ''].filter(Boolean).join(' ') : '';
+    if (v && modalOpen && v.dy) sheet.scrollBy({ top: v.dy * 90, behavior: 'smooth' });
+  }
+  let dpadId = null;
+  dpad.addEventListener('pointerdown', e => { e.preventDefault(); dpadId = e.pointerId; dpad.setPointerCapture(e.pointerId); resumeAudio(); setPad(dpadAt(e)); });
+  dpad.addEventListener('pointermove', e => { if (e.pointerId === dpadId) setPad(dpadAt(e)); });
+  const dpadUp = e => { if (e.pointerId === dpadId) { dpadId = null; setPad(null); } };
+  dpad.addEventListener('pointerup', dpadUp); dpad.addEventListener('pointercancel', dpadUp);
+  const press = (id, down, up) => {
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); buzz(); down(); });
+    const end = () => { el.classList.remove('on'); if (up) up(); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('contextmenu', e => e.preventDefault());
   };
-  gameEl.addEventListener('pointerup', release);
-  gameEl.addEventListener('pointercancel', release);
+  press('btnA', () => { if (!modalOpen) interact(); });
+  press('btnB', () => { if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
+  press('btnStart', () => { modalOpen ? closeModal() : open('menu'); });
+  press('btnSelect', () => { if (dock.url) dock.toggle(); else music.toggle(); caption(music.playing ? 'Music on.' : 'Music off.'); });
+  // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
+  padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
+  if (touch) { padEl.hidden = false; document.body.classList.add('has-pad'); }
 
   // ---------- Loop ----------
   let modalOpen = false, last = performance.now(), cam = { x: 0, y: 0 }, bubbleT = 4;
@@ -437,7 +446,11 @@
 
   function fit() {
     const g = gameEl.getBoundingClientRect();
-    let s = Math.min((g.width - 24) / VW, (g.height - 64) / VH);
+    const padOn = !padEl.hidden, land = padOn && g.width > g.height;
+    document.body.classList.toggle('pad-land', land);
+    const padH = padOn && !land ? padEl.getBoundingClientRect().height + 8 : 0;
+    const sideW = land ? 2 * 150 : 0;
+    let s = Math.min((g.width - 24 - sideW) / VW, (g.height - (padOn ? 24 : 64) - padH) / VH);
     if (s >= 2) s = Math.floor(s);
     s = Math.max(1, s);
     cv.style.width = Math.round(VW * s) + 'px'; cv.style.height = Math.round(VH * s) + 'px';
@@ -448,6 +461,11 @@
   // ---------- Pop-ups ----------
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const views = {
+    menu: () => ({
+      kicker: 'START', title: 'Menu',
+      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Resume'], ['cart', 'Achievements'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
+        .map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join('') + '</div>'
+    }),
     computer: () => ({
       kicker: 'COMPUTER', title: "Things I've built",
       body: '<div class="list">' + S.projects.map(p =>
@@ -510,6 +528,13 @@
     if (lastFocus) lastFocus.focus();
   }
   document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    const id = b.dataset.go; closeModal();
+    if (id === 'music') { if (dock.url) dock.toggle(); else music.toggle(); }
+    else if (id === 'classic') setClassic(true);
+    else open(id);
+  });
 
   // Swipe the card down to dismiss it, like an iPhone sheet.
   let sw = null;
@@ -653,8 +678,8 @@
   if (location.hash === '#classic') setClassic(true);
 
   document.getElementById('hint').textContent = touch
-    ? 'Hold anywhere and drag to walk. Tap anything in the room to open it.'
-    : 'Arrow keys or WASD to walk (diagonals work). Click anything in the room, or press E next to it, to open it.';
+    ? 'D-pad to walk. A to check things, hold B to run. START for the menu, SELECT for music.'
+    : 'Arrow keys or WASD to walk, hold Shift to run. Click anything in the room, or press E next to it, to open it.';
 
   fit();
   requestAnimationFrame(loop);

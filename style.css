@@ -22,7 +22,7 @@ button{font:inherit;cursor:pointer}
 .np button{background:#fff;color:var(--ink);border:0;padding:8px 10px;font-size:12px;font-weight:700;min-height:36px}
 
 .modal{position:fixed;inset:0;z-index:10;background:rgba(17,17,17,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-#game[hidden],.dock[hidden],.modal[hidden],.classic[hidden],.dialog[hidden],.joy[hidden],.np[hidden]{display:none}
+#game[hidden],.dock[hidden],.modal[hidden],.classic[hidden],.dialog[hidden],.pad[hidden],.np[hidden]{display:none}
 .sheet{position:relative;background:var(--paper);width:min(880px,100%);max-height:calc(100% - 32px);overflow:auto;padding:40px;border:2px solid var(--ink);box-shadow:10px 10px 0 var(--ink);animation:pop .18s ease-out}
 @keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center}
@@ -70,20 +70,6 @@ a.item:hover h3{color:var(--accent)}
 .dialog.done .more{opacity:1;animation:blink .8s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 
-/* Hold-anywhere joystick */
-.joy{position:fixed;z-index:6;width:120px;height:120px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(42,39,51,.18);border:3px solid rgba(42,39,51,.55);pointer-events:none;animation:joyin .12s ease-out}
-@keyframes joyin{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
-.joy .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:#d62d20;border:3px solid #2a2733;box-shadow:0 4px 0 #2a2733;transform:translate(-50%,-50%)}
-.joy .arr{position:absolute;width:0;height:0;border:8px solid transparent;opacity:.5}
-.joy .u{left:50%;top:6px;transform:translateX(-50%);border-bottom-color:#2a2733;border-top:0}
-.joy .d{left:50%;bottom:6px;transform:translateX(-50%);border-top-color:#2a2733;border-bottom:0}
-.joy .l{top:50%;left:6px;transform:translateY(-50%);border-right-color:#2a2733;border-left:0}
-.joy .r{top:50%;right:6px;transform:translateY(-50%);border-left-color:#2a2733;border-right:0}
-.joy[data-dir~=up] .u{opacity:1;border-bottom-color:#d62d20}
-.joy[data-dir~=down] .d{opacity:1;border-top-color:#d62d20}
-.joy[data-dir~=left] .l{opacity:1;border-right-color:#d62d20}
-.joy[data-dir~=right] .r{opacity:1;border-left-color:#d62d20}
-
 /* Pop-ups as handheld menu windows */
 .sheet{border:4px solid #2a2733;border-radius:10px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #d62d20,10px 10px 0 #2a2733}
 .kicker{font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:0}
@@ -94,7 +80,7 @@ a.item:hover h3{color:var(--accent)}
 .classic h2{font-family:'Press Start 2P',monospace;font-weight:400;font-size:13px;letter-spacing:0}
 body{background:#2f5fd0}
 #game .hint{color:#fff}
-@media (prefers-reduced-motion:reduce){.dialog.done .more,.joy{animation:none}}
+@media (prefers-reduced-motion:reduce){.dialog.done .more{animation:none}}
 
 /* Swipe-down handle */
 .grab{position:sticky;top:-40px;margin:-28px auto 12px;width:100%;height:24px;display:flex;justify-content:center;align-items:center;cursor:grab;touch-action:none}
@@ -123,3 +109,40 @@ body{background:#2f5fd0}
 .dock-bar button{font:700 12px Inter,sans-serif;min-height:36px;padding:6px 10px;border:2px solid #2a2733;background:#fff;color:#2a2733;border-radius:6px}
 .dock iframe{display:block;width:100%;height:175px;border:0}
 @media (max-width:600px){.dock{left:8px;right:8px;bottom:8px;width:auto}}
+
+/* On-screen handheld controls (touch devices) */
+body.has-pad #game{justify-content:flex-start;padding-top:12px}
+body.has-pad .hint{margin:26px 0 0;font-size:12px}
+.pad{position:relative;width:100%;max-width:520px;height:230px;margin-top:auto;padding:0 18px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dpad{position:absolute;left:18px;top:14px;width:150px;height:150px;touch-action:none}
+.dpad .arm{position:absolute;background:#2a2733;border-radius:8px;box-shadow:0 5px 0 #15131b}
+.dpad .arm.h{left:0;right:0;top:50px;height:50px}
+.dpad .arm.v{top:0;bottom:0;left:50px;width:50px}
+.dpad .hub{position:absolute;left:62px;top:62px;width:26px;height:26px;border-radius:50%;background:#3a3746;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.dpad .tri{position:absolute;width:0;height:0;border:9px solid transparent;opacity:.55}
+.dpad .u{left:66px;top:12px;border-bottom-color:#fff;border-top:0}
+.dpad .d{left:66px;bottom:12px;border-top-color:#fff;border-bottom:0}
+.dpad .l{top:66px;left:12px;border-right-color:#fff;border-left:0}
+.dpad .r{top:66px;right:12px;border-left-color:#fff;border-right:0}
+.dpad[data-dir~=up] .u{opacity:1;border-bottom-color:#ffd23f}.dpad[data-dir~=down] .d{opacity:1;border-top-color:#ffd23f}
+.dpad[data-dir~=left] .l{opacity:1;border-right-color:#ffd23f}.dpad[data-dir~=right] .r{opacity:1;border-left-color:#ffd23f}
+.dpad[data-dir] .arm{transform:translateY(0)}
+.ab{position:absolute;right:18px;top:24px;width:160px;height:130px}
+.btn{position:absolute;width:68px;height:68px;border-radius:50%;border:4px solid #2a2733;font:400 20px 'Press Start 2P',monospace;color:#fff;box-shadow:0 6px 0 #2a2733;touch-action:none;-webkit-tap-highlight-color:transparent}
+.btn.a{right:0;top:0;background:#d62d20}
+.btn.b{left:0;bottom:0;background:#f0a020}
+.btn.on{transform:translateY(5px);box-shadow:0 1px 0 #2a2733}
+.ss{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:22px}
+.ss button{min-height:34px;padding:8px 14px;border-radius:18px;border:3px solid #2a2733;background:#c9c6cf;font:400 9px 'Press Start 2P',monospace;color:#2a2733;box-shadow:0 3px 0 #2a2733;touch-action:none;-webkit-tap-highlight-color:transparent}
+.ss button.on{transform:translateY(3px);box-shadow:none}
+/* Landscape phones: controls beside the screen */
+body.pad-land #game{justify-content:center;padding-top:0}
+body.pad-land .pad{position:fixed;inset:66px 0 0 0;max-width:none;height:auto;margin:0;pointer-events:none}
+body.pad-land .dpad{left:max(14px,env(safe-area-inset-left));top:auto;bottom:70px;pointer-events:auto}
+body.pad-land .ab{right:max(14px,env(safe-area-inset-right));top:auto;bottom:80px;pointer-events:auto}
+body.pad-land .ss{pointer-events:auto}
+body.pad-land .hint{display:none}
+/* Start menu */
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.menu button{min-height:52px;text-align:left;padding:12px 16px;border:3px solid #2a2733;border-radius:8px;background:#fff;font:400 10px 'Press Start 2P',monospace;line-height:1.5;color:#2a2733;box-shadow:0 4px 0 #2a2733}
+.menu button:hover,.menu button:focus-visible{background:#fff3c4}

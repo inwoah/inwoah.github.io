@@ -25,7 +25,11 @@
     <div id="dialog" class="dialog" hidden aria-live="polite"><p id="dialogText"></p><span class="more" aria-hidden="true"></span></div>
   </div>
   <p class="hint" id="hint"></p>
-  <div id="joy" class="joy" hidden aria-hidden="true"><span class="arr u"></span><span class="arr d"></span><span class="arr l"></span><span class="arr r"></span><span class="knob"></span></div>
+  <div id="pad" class="pad" hidden>
+    <div id="dpad" class="dpad" role="group" aria-label="Direction pad"><span class="arm h"></span><span class="arm v"></span><span class="hub"></span><i class="tri u"></i><i class="tri d"></i><i class="tri l"></i><i class="tri r"></i></div>
+    <div class="ab"><button type="button" id="btnB" class="btn b" aria-label="B, close or hold to run">B</button><button type="button" id="btnA" class="btn a" aria-label="A, check">A</button></div>
+    <div class="ss"><button type="button" id="btnSelect" aria-label="Select, music">SELECT</button><button type="button" id="btnStart" aria-label="Start, menu">START</button></div>
+  </div>
   <div id="dock" class="dock" hidden>
     <div class="dock-bar"><span id="dockTitle"></span><button type="button" id="dockClose">Stop music</button></div>
     <div id="dockFrame"></div>
