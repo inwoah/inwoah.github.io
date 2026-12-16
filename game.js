@@ -52,7 +52,7 @@
   // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
   const PAL = {
     hero: { h: '#2a1d18', H: '#5e4434', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', r: '#e0352a', R: '#b5261c', d: '#8e1c15', w: '#ffffff', n: '#2d3a5e' },
-    komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
+    komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
     hero: {
@@ -79,8 +79,14 @@
     komi: { front: [['....tt..tt....', '....tt..tt....', '....ff..ff....'], ['....tt..tt....', '....ff..tt....', '........ff....'], ['....tt..tt....', '....tt..ff....', '....ff........']],
             side:  [['.....tt.tt....', '.....tt.tt....', '.....ff.ff....'], ['....tt...tt...', '...ff.....ff..', '..............'], ['.....tttt.....', '......tt......', '......ff......']] }
   };
+  // Komi's cat ears sit on top of her head.
+  const EARS = { komi: {
+    down:  ['..h........h..', '..hh......hh..', '..hgh....hgh..'],
+    up:    ['..h........h..', '..hh......hh..', '..hhh....hhh..'],
+    right: ['.....h...h....', '.....hh..hh...', '....hgh.hgh...']
+  } };
   function spriteFrom(rows, pal, flip) {
-    return outlined(14, 19, g => rows.forEach((row, y) => {
+    return outlined(14, rows.length, g => rows.forEach((row, y) => {
       const r = flip ? [...row].reverse().join('') : row;
       [...r].forEach((ch, x) => { if (ch !== '.' && pal[ch]) R(g, x, y, 1, 1, pal[ch]); });
     }));
@@ -91,7 +97,8 @@
     const side = d === 'left' || d === 'right';
     const top = ART[name][side ? 'right' : d];
     const legs = LEGS[name][side ? 'side' : 'front'][f];
-    sprites[`${name}-${d}-${f}`] = spriteFrom([...top, ...legs], PAL[name], d === 'left');
+    const ears = EARS[name] ? EARS[name][side ? 'right' : d] : [];
+    sprites[`${name}-${d}-${f}`] = spriteFrom([...ears, ...top, ...legs], PAL[name], d === 'left');
   }
 
 
@@ -409,15 +416,15 @@
     const list = [];
     for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
     for (const a of [komi, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
-      const x = Math.round(a.px * T), y = Math.round(a.py * T) + T - 20;
+      const spr = sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x = Math.round(a.px * T), y = Math.round(a.py * T) + T + 1 - spr.height;
       ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
-      ctx.drawImage(sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x, y);
+      ctx.drawImage(spr, x, y);
       if (a === komi && heartT > 0) {
-        const hx2 = x + 11, hy2 = y - 7 - Math.round((1.2 - heartT) * 4);
+        const hx2 = x + 11, hy2 = y - 4 - Math.round((1.2 - heartT) * 4);
         R(ctx, hx2, hy2, 2, 1, OUT); R(ctx, hx2 + 3, hy2, 2, 1, OUT); R(ctx, hx2 - 1, hy2 + 1, 7, 2, OUT); R(ctx, hx2, hy2 + 3, 5, 1, OUT); R(ctx, hx2 + 1, hy2 + 4, 3, 1, OUT); R(ctx, hx2 + 2, hy2 + 5, 1, 1, OUT);
         R(ctx, hx2, hy2 + 1, 2, 2, '#ff5a7a'); R(ctx, hx2 + 3, hy2 + 1, 2, 2, '#ff5a7a'); R(ctx, hx2 + 1, hy2 + 3, 3, 1, '#ff5a7a'); R(ctx, hx2 + 2, hy2 + 2, 1, 2, '#ff5a7a');
       } else if (a === komi && bubbleT < 0) {
-        const bx = x + 10, by = y - 8; box(ctx, bx, by, 13, 9, '#ffffff'); R(ctx, bx + 3, by + 4, 1, 1, OUT); R(ctx, bx + 6, by + 4, 1, 1, OUT); R(ctx, bx + 9, by + 4, 1, 1, OUT); R(ctx, bx + 2, by + 8, 2, 2, '#ffffff');
+        const bx = x + 10, by = y - 5; box(ctx, bx, by, 13, 9, '#ffffff'); R(ctx, bx + 3, by + 4, 1, 1, OUT); R(ctx, bx + 6, by + 4, 1, 1, OUT); R(ctx, bx + 9, by + 4, 1, 1, OUT); R(ctx, bx + 2, by + 8, 2, 2, '#ffffff');
       }
     } });
     list.sort((a, b) => a.z - b.z).forEach(i => i.f());
@@ -492,6 +499,41 @@
     if (lastFocus) lastFocus.focus();
   }
   document.getElementById('modalClose').addEventListener('click', closeModal);
+
+  // Swipe the card down to dismiss it, like an iPhone sheet.
+  const sheet = modal.querySelector('.sheet');
+  let sw = null;
+  const swStart = (y, target) => { if (sheet.scrollTop <= 0 && !target.closest('iframe')) sw = { y0: y, dy: 0, t: performance.now() }; };
+  const swMove = (y, e) => {
+    if (!sw) return;
+    sw.dy = Math.max(0, y - sw.y0);
+    if (sw.dy > 0 && sheet.scrollTop <= 0) {
+      if (e.cancelable) e.preventDefault();
+      sheet.style.transition = 'none';
+      sheet.style.transform = `translateY(${sw.dy}px)`;
+      modal.style.background = `rgba(17,17,17,${0.55 * Math.max(0, 1 - sw.dy / 400)})`;
+    }
+  };
+  const swEnd = () => {
+    if (!sw) return;
+    const fast = sw.dy / Math.max(1, performance.now() - sw.t) > 0.6;
+    const go = sw.dy > 110 || (fast && sw.dy > 40);
+    sheet.style.transition = 'transform .22s ease-out';
+    if (go) {
+      sheet.style.transform = 'translateY(110vh)';
+      setTimeout(() => { closeModal(); sheet.style.transition = ''; sheet.style.transform = ''; modal.style.background = ''; }, 200);
+    } else { sheet.style.transform = ''; modal.style.background = ''; }
+    sw = null;
+  };
+  sheet.addEventListener('touchstart', e => swStart(e.touches[0].clientY, e.target), { passive: true });
+  sheet.addEventListener('touchmove', e => swMove(e.touches[0].clientY, e), { passive: false });
+  sheet.addEventListener('touchend', swEnd);
+  sheet.addEventListener('touchcancel', swEnd);
+  // Mouse drag on the handle does the same on desktop.
+  const grab = sheet.querySelector('.grab');
+  grab.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; grab.setPointerCapture(e.pointerId); swStart(e.clientY, e.target); });
+  grab.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') swMove(e.clientY, e); });
+  grab.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') swEnd(); });
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
   // ---------- Music ----------
