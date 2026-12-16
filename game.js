@@ -271,7 +271,7 @@
   const hero = mk('hero', 6, 4, 'down');
   const komi = mk('komi', 6, 3, 'down');
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-  function startMove(a, nx, ny) { a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.55 : 1); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
+  function startMove(a, nx, ny) { a.run = running; a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.5 : 1); if (running) setTimeout(() => puff(a), 0); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
   const dirTo = (a, x, y) => x > a.x ? 'right' : x < a.x ? 'left' : y > a.y ? 'down' : 'up';
 
@@ -363,9 +363,7 @@
   function dpadAt(e) {
     const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     if (Math.hypot(dx, dy) < r.width * 0.12) return null;
-    const oct = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
-    const V = { 0: [1, 0], 1: [1, 1], 2: [0, 1], 3: [-1, 1], 4: [-1, 0], '-4': [-1, 0], '-3': [-1, -1], '-2': [0, -1], '-1': [1, -1] }[oct];
-    return { dx: V[0], dy: V[1] };
+    return Math.abs(dx) > Math.abs(dy) ? { dx: Math.sign(dx), dy: 0 } : { dx: 0, dy: Math.sign(dy) };
   }
   function setPad(v) {
     const prev = held ? held.dx + ',' + held.dy : '', next = v ? v.dx + ',' + v.dy : '';
@@ -407,15 +405,20 @@
     let want = null;
     if (!talking() && !modalOpen) {
       if (keysDown.length) {
-        const kx = (keysDown.includes('right') ? 1 : 0) - (keysDown.includes('left') ? 1 : 0);
-        const ky = (keysDown.includes('down') ? 1 : 0) - (keysDown.includes('up') ? 1 : 0);
-        if (kx || ky) want = { dx: kx, dy: ky };
+        const [kx, ky] = DV[keysDown[keysDown.length - 1]];
+        want = { dx: kx, dy: ky };
       } else want = held;
     }
     if (want) tryStep(want); else if (!moving(hero)) lastDir = null;
     bubbleT -= dt; heartT = Math.max(0, heartT - dt); if (bubbleT < -1.6) bubbleT = 5 + Math.random() * 5;
   }
-  function frameOf(a) { return a.t < 1 ? (a.t < 0.5 ? a.step : 0) : 0; }
+  // Walking alternates a step pose with standing; sprinting stays in stride the whole way.
+  function frameOf(a) { if (a.t >= 1) return 0; if (a.run) return a.t < 0.5 ? a.step : 3 - a.step; return a.t < 0.5 ? a.step : 0; }
+  const dust = [];
+  function puff(a) {
+    const [dx, dy] = DV[a.dir];
+    dust.push({ x: a.fx * T + 8 - dx * 4 + (Math.random() * 4 - 2), y: a.fy * T + 15 - dy * 2, life: 0.35 });
+  }
   function draw(t) {
     const hx = hero.px * T + 8, hy = hero.py * T + 8;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -427,7 +430,8 @@
     for (const a of [komi, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
       const spr = sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x = Math.round(a.px * T), y = Math.round(a.py * T) + T + 1 - spr.height;
       ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
-      ctx.drawImage(spr, x, y);
+      const lean = a.run && moving(a) ? DV[a.dir][0] : 0, hop = a.run && moving(a) && a.t > 0.25 && a.t < 0.75 ? -1 : 0;
+      ctx.drawImage(spr, x + lean, y + hop);
       if (a === komi && heartT > 0) {
         const hx2 = x + 11, hy2 = y - 4 - Math.round((1.2 - heartT) * 4);
         R(ctx, hx2, hy2, 2, 1, OUT); R(ctx, hx2 + 3, hy2, 2, 1, OUT); R(ctx, hx2 - 1, hy2 + 1, 7, 2, OUT); R(ctx, hx2, hy2 + 3, 5, 1, OUT); R(ctx, hx2 + 1, hy2 + 4, 3, 1, OUT); R(ctx, hx2 + 2, hy2 + 5, 1, 1, OUT);
@@ -436,6 +440,11 @@
         const bx = x + 10, by = y - 5; box(ctx, bx, by, 13, 9, '#ffffff'); R(ctx, bx + 3, by + 4, 1, 1, OUT); R(ctx, bx + 6, by + 4, 1, 1, OUT); R(ctx, bx + 9, by + 4, 1, 1, OUT); R(ctx, bx + 2, by + 8, 2, 2, '#ffffff');
       }
     } });
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const d = dust[i]; d.life -= 1 / 60; if (d.life <= 0) { dust.splice(i, 1); continue; }
+      const r = d.life > 0.2 ? 2 : 1; ctx.fillStyle = `rgba(240,232,220,${Math.min(1, d.life * 3)})`;
+      ctx.fillRect(Math.round(d.x - r), Math.round(d.y - r - (0.35 - d.life) * 8), r * 2, r * 2);
+    }
     list.sort((a, b) => a.z - b.z).forEach(i => i.f());
   }
   function loop(now) {

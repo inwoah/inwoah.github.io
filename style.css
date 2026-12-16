@@ -111,9 +111,9 @@ body{background:#2f5fd0}
 @media (max-width:600px){.dock{left:8px;right:8px;bottom:8px;width:auto}}
 
 /* On-screen handheld controls (touch devices) */
-body.has-pad #game{justify-content:flex-start;padding-top:12px}
-body.has-pad .hint{margin:26px 0 0;font-size:12px}
-.pad{position:relative;width:100%;max-width:520px;height:230px;margin-top:auto;padding:0 18px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.has-pad #game{justify-content:flex-start;padding-top:18px}
+body.has-pad .hint{display:none}
+.pad{position:relative;width:100%;max-width:520px;height:240px;margin-top:18px;padding:0 18px;box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dpad{position:absolute;left:18px;top:14px;width:150px;height:150px;touch-action:none}
 .dpad .arm{position:absolute;background:#2a2733;border-radius:8px;box-shadow:0 5px 0 #15131b}
 .dpad .arm.h{left:0;right:0;top:50px;height:50px}
@@ -132,7 +132,7 @@ body.has-pad .hint{margin:26px 0 0;font-size:12px}
 .btn.a{right:0;top:0;background:#d62d20}
 .btn.b{left:0;bottom:0;background:#f0a020}
 .btn.on{transform:translateY(5px);box-shadow:0 1px 0 #2a2733}
-.ss{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:22px}
+.ss{position:absolute;left:0;right:0;top:186px;display:flex;justify-content:center;gap:22px}
 .ss button{min-height:34px;padding:8px 14px;border-radius:18px;border:3px solid #2a2733;background:#c9c6cf;font:400 9px 'Press Start 2P',monospace;color:#2a2733;box-shadow:0 3px 0 #2a2733;touch-action:none;-webkit-tap-highlight-color:transparent}
 .ss button.on{transform:translateY(3px);box-shadow:none}
 /* Landscape phones: controls beside the screen */
@@ -140,7 +140,7 @@ body.pad-land #game{justify-content:center;padding-top:0}
 body.pad-land .pad{position:fixed;inset:66px 0 0 0;max-width:none;height:auto;margin:0;pointer-events:none}
 body.pad-land .dpad{left:max(14px,env(safe-area-inset-left));top:auto;bottom:70px;pointer-events:auto}
 body.pad-land .ab{right:max(14px,env(safe-area-inset-right));top:auto;bottom:80px;pointer-events:auto}
-body.pad-land .ss{pointer-events:auto}
+body.pad-land .ss{pointer-events:auto;top:auto;bottom:max(8px,env(safe-area-inset-bottom))}
 body.pad-land .hint{display:none}
 /* Start menu */
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
