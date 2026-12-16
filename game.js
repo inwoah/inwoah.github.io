@@ -52,7 +52,7 @@
   // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
   const PAL = {
     hero: { h: '#2a1d18', H: '#5e4434', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', r: '#e0352a', R: '#b5261c', d: '#8e1c15', w: '#ffffff', n: '#2d3a5e' },
-    comi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
+    komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
     hero: {
@@ -63,7 +63,7 @@
       right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhhsssh.', '..hhhhhhsssss.', '..hhhhhssskss.', '..hhhhhssskss.', '...hhhhsssssp.', '....hhssssss..',
              '....rrrrrr....', '...rrrrrrrr...', '...rrrRRrrd...', '...rrrRRrrd...', '...rrrssrr....', '....dddddd....']
     },
-    comi: {
+    komi: {
       down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hssssssssssh.', '.hssksssskssh.', '.hssksssskssh.', '.hpssssssssph.', '.hhsssssssshh.',
              '.hhcccbbccchh.', '.hhcccccccchh.', '.hhcccccccchh.', '.hhsccccccshh.', '..heeeeeeeeh..', '...qqqqqqqq...'],
       up:   ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.',
@@ -76,7 +76,7 @@
   const LEGS = {
     hero: { front: [['...nnn..nnn...', '...nnn..nnn...', '...www..www...'], ['...nnn..nnn...', '...www..nnn...', '........www...'], ['...nnn..nnn...', '...nnn..www...', '...www........']],
             side:  [['....nnnnnn....', '....nn..nn....', '....ww..ww....'], ['...nnn..nnn...', '..www....www..', '..............'], ['....nnnnn.....', '.....nnn......', '.....www......']] },
-    comi: { front: [['....tt..tt....', '....tt..tt....', '....ff..ff....'], ['....tt..tt....', '....ff..tt....', '........ff....'], ['....tt..tt....', '....tt..ff....', '....ff........']],
+    komi: { front: [['....tt..tt....', '....tt..tt....', '....ff..ff....'], ['....tt..tt....', '....ff..tt....', '........ff....'], ['....tt..tt....', '....tt..ff....', '....ff........']],
             side:  [['.....tt.tt....', '.....tt.tt....', '.....ff.ff....'], ['....tt...tt...', '...ff.....ff..', '..............'], ['.....tttt.....', '......tt......', '......ff......']] }
   };
   function spriteFrom(rows, pal, flip) {
@@ -87,7 +87,7 @@
   }
   const DIRS = ['down', 'up', 'left', 'right'];
   const sprites = {};
-  for (const name of ['hero', 'comi']) for (const d of DIRS) for (const f of [0, 1, 2]) {
+  for (const name of ['hero', 'komi']) for (const d of DIRS) for (const f of [0, 1, 2]) {
     const side = d === 'left' || d === 'right';
     const top = ART[name][side ? 'right' : d];
     const legs = LEGS[name][side ? 'side' : 'front'][f];
@@ -262,7 +262,7 @@
   // ---------- Actors ----------
   const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dur: STEP, dir, step: 0 });
   const hero = mk('hero', 6, 4, 'down');
-  const comi = mk('comi', 6, 3, 'down');
+  const komi = mk('komi', 6, 3, 'down');
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function startMove(a, nx, ny) { a.dur = nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP; a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
@@ -286,7 +286,7 @@
     if (dx && !dy) hero.dir = faceOf(dx, 0); else if (dy && !dx) hero.dir = faceOf(0, dy);
     const ox = hero.x, oy = hero.y;
     startMove(hero, nx, ny);
-    if (!(comi.x === ox && comi.y === oy)) { comi.dir = dirTo(comi, ox, oy); startMove(comi, ox, oy); }
+    if (!(komi.x === ox && komi.y === oy)) { komi.dir = dirTo(komi, ox, oy); startMove(komi, ox, oy); }
     if (MAP[ny][nx] === 'm') pendingMat = true;
   }
   let bumpT = 0; function bump() { bumpT = 0.25; }
@@ -301,7 +301,7 @@
   }
   const talking = () => false;
 
-  const NORI_LINES = ['Comi: ...', 'Comi: ...h-hi.', '(Comi gives a tiny wave.)', 'Comi: ...the badges are cool.'];
+  const NORI_LINES = ['Komi: ...', 'Komi: ...h-hi.', '(Komi gives a tiny wave.)', 'Komi: ...the badges are cool.'];
   let noriIdx = 0, heartT = 0;
   // Check the thing in front of you: pop-ups open right away.
   function checkObject(o) {
@@ -311,8 +311,8 @@
   function interact() {
     if (modalOpen) return;
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
-    if (comi.x === fx && comi.y === fy) {
-      comi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];
+    if (komi.x === fx && komi.y === fy) {
+      komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];
       heartT = 1.2; caption(NORI_LINES[noriIdx++ % NORI_LINES.length]); return;
     }
     const o = objAt(fx, fy);
@@ -382,7 +382,7 @@
   let modalOpen = false, last = performance.now(), cam = { x: 0, y: 0 }, bubbleT = 4;
   function update(dt) {
     turnT = Math.max(0, turnT - dt); bumpT = Math.max(0, bumpT - dt);
-    for (const a of [hero, comi]) if (a.t < 1) {
+    for (const a of [hero, komi]) if (a.t < 1) {
       a.t = Math.min(1, a.t + dt / a.dur);
       a.px = a.fx + (a.x - a.fx) * a.t; a.py = a.fy + (a.y - a.fy) * a.t;
       if (a.t >= 1) { a.px = a.x; a.py = a.y; }
@@ -408,15 +408,15 @@
     ctx.drawImage(bg, 0, 0);
     const list = [];
     for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
-    for (const a of [comi, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
+    for (const a of [komi, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
       const x = Math.round(a.px * T), y = Math.round(a.py * T) + T - 20;
       ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
       ctx.drawImage(sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x, y);
-      if (a === comi && heartT > 0) {
+      if (a === komi && heartT > 0) {
         const hx2 = x + 11, hy2 = y - 7 - Math.round((1.2 - heartT) * 4);
         R(ctx, hx2, hy2, 2, 1, OUT); R(ctx, hx2 + 3, hy2, 2, 1, OUT); R(ctx, hx2 - 1, hy2 + 1, 7, 2, OUT); R(ctx, hx2, hy2 + 3, 5, 1, OUT); R(ctx, hx2 + 1, hy2 + 4, 3, 1, OUT); R(ctx, hx2 + 2, hy2 + 5, 1, 1, OUT);
         R(ctx, hx2, hy2 + 1, 2, 2, '#ff5a7a'); R(ctx, hx2 + 3, hy2 + 1, 2, 2, '#ff5a7a'); R(ctx, hx2 + 1, hy2 + 3, 3, 1, '#ff5a7a'); R(ctx, hx2 + 2, hy2 + 2, 1, 2, '#ff5a7a');
-      } else if (a === comi && bubbleT < 0) {
+      } else if (a === komi && bubbleT < 0) {
         const bx = x + 10, by = y - 8; box(ctx, bx, by, 13, 9, '#ffffff'); R(ctx, bx + 3, by + 4, 1, 1, OUT); R(ctx, bx + 6, by + 4, 1, 1, OUT); R(ctx, bx + 9, by + 4, 1, 1, OUT); R(ctx, bx + 2, by + 8, 2, 2, '#ffffff');
       }
     } });
