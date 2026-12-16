@@ -1,0 +1,50 @@
+// Everything the room shows lives here. Edit this file to update the site.
+// Anything in [BRACKETS] is a placeholder waiting for your real info.
+window.SITE = {
+  name: "In Woo Park",
+  title: "Sr. IT Specialist · Telecom Administrator",
+  intro: "IT operations, DevOps and security in Hawaiʻi.",
+  email: "inwoo@hawaii.edu",
+  links: {
+    github: "https://github.com/inwoah",
+    linkedin: "https://www.linkedin.com/in/inwoopark/",
+    resume: "https://drive.google.com/file/d/1ZhVfGvIJAl4fgeYftpUZkD0DeSm3zKnM/view?usp=sharing",
+    youtube: "" // [YOUR YOUTUBE CHANNEL URL]
+  },
+
+  // Computer
+  projects: [
+    { name: "Massively Learning Activities", text: "A guide to configuring SAS on-prem at UH TASI, providing data analytics for agencies in the Pacific Islands.", url: "https://github.com/inwoah/Massively-Learning-Activities" },
+    { name: "High Performance Computing", text: "Teaching parallelism in POSIX C with OpenMP and MPI, through a simplified brute-force dictionary attack.", url: "https://github.com/inwoah/ICS632_High-Performance-Computing" },
+    { name: "Machine Learning and AI", text: "TrashGO, a garbage locator concept using YOLO object detection and transfer learning, plus Kaggle work like Titanic survival.", url: "https://github.com/inwoah/ICS635_Machine-Learning" },
+    { name: "Human-Centered AI", text: "Coursework on designing AI systems around the people who use them.", url: "https://github.com/inwoah/ICS691_Human-Centered-AI" }
+  ],
+
+  // Camera. Use the ID from a YouTube link: youtube.com/watch?v=THIS_PART
+  videos: [
+    // { title: "Video title", id: "dQw4w9WgXcQ" }
+  ],
+
+  // Closet
+  designs: [
+    // { name: "Brand name", text: "What it is", image: "images/brand1.png", url: "" }
+  ],
+
+  // Storage cart. Shown oldest to newest, like a badge case.
+  achievements: [
+    { year: "2021", name: "B.S. Computer Science", text: "Bachelor's degree in computer science.", kind: "edu" },
+    { year: "2023", name: "M.S. Computer Science", text: "Master's degree in computer science.", kind: "edu" },
+    { year: "[YEAR]", name: "IT Systems Support", text: "Migrated websites, tracked malware, configured servers, and led DevOps projects like an ELK Stack deployment.", kind: "job" },
+    { year: "[YEAR]", name: "Communications Focal Point", text: "Monitored operational security trends and wrote the SOP for onboarding, training and Tier 2 troubleshooting.", kind: "job" },
+    { year: "[YEAR]", name: "Sr. IT Specialist · Telecom Administrator", text: "Managing desk phones, SVoIPs, iPhones and tablets, and ECVoIP phones across HQ-INDOPACOM.", kind: "job" },
+    { year: "[YEAR]", name: "CompTIA Linux+", text: "Linux administration and operation.", kind: "cert" },
+    { year: "[YEAR]", name: "CompTIA Security+", text: "Core cybersecurity principles and practice.", kind: "cert" },
+    { year: "[YEAR]", name: "AWS Developer – Associate", text: "Building and deploying applications on AWS.", kind: "cert" }
+  ],
+
+  // Walkman. Put audio files in /music and list them here; they play shuffled.
+  // While this is empty, the Walkman plays built-in chiptune tracks instead.
+  music: [
+    // { title: "Song", artist: "Artist", src: "music/song.mp3" }
+  ]
+};
