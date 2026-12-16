@@ -7,7 +7,7 @@
 <meta name="description" content="In Woo Park, Sr. IT Specialist and Telecom Administrator. Walk around my room to see my projects, videos, designs and achievements.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,12 +19,13 @@
   </nav>
 </header>
 
-<main id="game" aria-label="Interactive room. Use arrow keys or WASD to walk, E to interact. Or switch to classic view.">
+<main id="game" aria-label="Interactive room. Use arrow keys or WASD to walk and E to check things, or switch to classic view.">
   <div id="stage">
-    <canvas id="room" width="288" height="208"></canvas>
-    <div id="prompt" class="prompt" hidden></div>
+    <canvas id="room" width="240" height="160"></canvas>
+    <div id="dialog" class="dialog" hidden aria-live="polite"><p id="dialogText"></p><span class="more" aria-hidden="true"></span></div>
   </div>
-  <p class="hint" id="hint">Hold and drag to walk. Tap something to check it out.</p>
+  <p class="hint" id="hint"></p>
+  <div id="joy" class="joy" hidden aria-hidden="true"><span class="arr u"></span><span class="arr d"></span><span class="arr l"></span><span class="arr r"></span><span class="knob"></span></div>
   <div id="nowPlaying" class="np" hidden>
     <span id="npText"></span>
     <button type="button" id="npSkip">Skip</button>
