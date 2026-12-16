@@ -470,16 +470,26 @@
       body: `<div class="resume"><p>${esc(S.title)}. ${esc(S.intro)}</p><div class="btns"><a class="primary" href="${esc(S.links.resume)}" target="_blank" rel="noopener">Open resume</a><a href="mailto:${esc(S.email)}">Email me</a><a href="${esc(S.links.linkedin)}" target="_blank" rel="noopener">LinkedIn</a><a href="${esc(S.links.github)}" target="_blank" rel="noopener">GitHub</a></div><p class="small">${esc(S.email)}</p></div>`
     }),
     cart: () => ({
-      kicker: 'ACHIEVEMENTS', title: 'Badge case',
-      body: '<p class="legend"><span><i style="background:#2f5fd0"></i>Education</span><span><i style="background:#2a2733"></i>Work</span><span><i style="background:#d62d20"></i>Certification</span></p><div class="badges">' +
-        S.achievements.map(a => `<div class="badge ${esc(a.kind)}"><div class="gem"><span>${esc(a.year)}</span></div><h3>${esc(a.name)}</h3><p>${esc(a.text)}</p></div>`).join('') + '</div>'
+      kicker: 'ACHIEVEMENTS', title: 'Timeline',
+      body: '<p class="legend"><span><i style="background:#2f5fd0"></i>Education</span><span><i style="background:#2a2733"></i>Work</span><span><i style="background:#d62d20"></i>Certification</span></p><ol class="timeline">' +
+        S.achievements.map((a, i) => `<li class="tl ${i % 2 ? 'right' : 'left'} ${esc(a.kind)}"><span class="tl-dot" aria-hidden="true"></span><div class="tl-card"><span class="tl-year">${esc(a.year)}</span><h3>${esc(a.name)}</h3><p>${esc(a.text)}</p></div></li>`).join('') + '</ol>'
     })
   };
 
   const modal = document.getElementById('modal');
+  const sheet = modal.querySelector('.sheet');
+  // Timeline entries slide in from their side as they scroll into view.
+  function revealTimeline(root, scroller) {
+    const items = root.querySelectorAll('.tl');
+    if (!items.length) return;
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { items.forEach(el => el.classList.add('in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { root: scroller, threshold: 0.15 });
+    items.forEach(el => io.observe(el));
+  }
   let lastFocus = null;
   function open(id) {
     if (id === 'walkman') {
+      if (dock.url) { dock.toggle(); caption(dock.open ? 'Headphones on. Press play.' : 'Music off.'); return; }
       music.toggle();
       caption(music.playing ? 'Now playing: ' + music.current() : 'Music off.');
       return;
@@ -489,6 +499,7 @@
     document.getElementById('modalKicker').textContent = v.kicker;
     document.getElementById('modalTitle').textContent = v.title;
     document.getElementById('modalBody').innerHTML = v.body;
+    revealTimeline(document.getElementById('modalBody'), sheet);
     lastFocus = document.activeElement;
     modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0;
     document.getElementById('modalClose').focus();
@@ -501,7 +512,6 @@
   document.getElementById('modalClose').addEventListener('click', closeModal);
 
   // Swipe the card down to dismiss it, like an iPhone sheet.
-  const sheet = modal.querySelector('.sheet');
   let sw = null;
   const swStart = (y, target) => { if (sheet.scrollTop <= 0 && !target.closest('iframe')) sw = { y0: y, dy: 0, t: performance.now() }; };
   const swMove = (y, e) => {
@@ -588,7 +598,38 @@
     if (text) { document.getElementById('npText').textContent = 'Now playing: ' + text; np.hidden = false; musicBtn.textContent = 'Music: on'; }
     else { np.hidden = true; musicBtn.textContent = 'Music: off'; }
   }
-  musicBtn.addEventListener('click', () => music.toggle());
+  musicBtn.addEventListener('click', () => dock.url ? dock.toggle() : music.toggle());
+
+  // Streaming playlist docked at the bottom, so it keeps playing while you walk around.
+  function embedUrl(u) {
+    if (!u) return '';
+    try {
+      const url = new URL(u);
+      if (url.hostname === 'music.apple.com') { url.hostname = 'embed.music.apple.com'; return url.href; }
+      if (url.hostname === 'embed.music.apple.com') return url.href;
+      if (url.hostname === 'open.spotify.com') { if (!url.pathname.startsWith('/embed/')) url.pathname = '/embed' + url.pathname.replace(/^\/intl-[a-z]+/, ''); return url.href; }
+    } catch (e) {}
+    return '';
+  }
+  const dockEl = document.getElementById('dock');
+  const dock = {
+    url: embedUrl(S.playlist && S.playlist.url), open: false,
+    toggle() { this.open ? this.close() : this.show(); },
+    show() {
+      const f = document.createElement('iframe');
+      f.src = this.url; f.title = (S.playlist.title || 'Playlist') + ' player';
+      f.allow = 'autoplay *; encrypted-media *; fullscreen *; clipboard-write';
+      f.loading = 'lazy';
+      document.getElementById('dockFrame').replaceChildren(f);
+      document.getElementById('dockTitle').textContent = S.playlist.title || 'Playlist';
+      dockEl.hidden = false; this.open = true; music.playing = true; musicBtn.textContent = 'Music: on';
+    },
+    close() {
+      document.getElementById('dockFrame').replaceChildren();
+      dockEl.hidden = true; this.open = false; music.playing = false; musicBtn.textContent = 'Music: off';
+    }
+  };
+  document.getElementById('dockClose').addEventListener('click', () => dock.close());
   document.getElementById('npSkip').addEventListener('click', () => music.next());
   document.getElementById('npStop').addEventListener('click', () => music.stop());
 
@@ -604,7 +645,7 @@
     document.body.classList.toggle('classic-on', on);
     classic.hidden = !on; gameEl.hidden = on;
     classicBtn.textContent = on ? 'Back to the room' : 'Classic view';
-    if (on) { renderClassic(); scrollTo(0, 0); } else fit();
+    if (on) { renderClassic(); revealTimeline(classic, null); scrollTo(0, 0); } else fit();
     history.replaceState(null, '', on ? '#classic' : location.pathname);
   }
   classicBtn.addEventListener('click', () => setClassic(!document.body.classList.contains('classic-on')));

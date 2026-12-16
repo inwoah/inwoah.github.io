@@ -42,8 +42,16 @@ window.SITE = {
     { year: "[YEAR]", name: "AWS Developer – Associate", text: "Building and deploying applications on AWS.", kind: "cert" }
   ],
 
-  // Walkman. Put audio files in /music and list them here; they play shuffled.
-  // While this is empty, the Walkman plays built-in chiptune tracks instead.
+  // Walkman. The headphones open this playlist in a player docked at the bottom.
+  // Paste any Apple Music or Spotify playlist/album/artist link here.
+  // Apple Music and Spotify play 30-second previews unless the visitor is signed in.
+  playlist: {
+    title: "Forrest Frank Essentials",
+    url: "https://music.apple.com/us/playlist/forrest-frank-essentials/pl.ec51bd4e66d041ec93d4595f97389702"
+  },
+
+  // Optional: your own audio files in /music. Used only if playlist.url is empty;
+  // with neither, the Walkman plays built-in chiptune.
   music: [
     // { title: "Song", artist: "Artist", src: "music/song.mp3" }
   ]
