@@ -2,7 +2,7 @@
   'use strict';
   const S = window.SITE;
   const T = 16, COLS = 14, ROWS = 11;
-  let VW = 240, VH = 160;                   // handheld-style viewport: 15 x 10 tiles, or 11 x 13 on tall phones
+  const VW = COLS * T, VH = ROWS * T;        // the whole room, always on screen
   const STEP = 0.2;                         // seconds per tile
   const OUT = '#1a1420';                    // sprite outline
 
@@ -49,85 +49,51 @@
   }
 
   // ---------- Characters (original designs) ----------
-  // Sprite frames: 14 x 22, feet at the bottom. frame 0 = stand, 1/2 = steps.
-  function drawHero(g, dir, f) {
-    const bob = f ? 1 : 0, skin = '#f0b98a', hair = '#2a1d18', hood = '#d62d20', hoodD = '#a11d14', pants = '#2b3a5c', shoe = '#f4f4f4';
-    // legs
-    const lL = f === 1 ? -1 : 0, lR = f === 2 ? -1 : 0;
-    if (dir === 'left' || dir === 'right') {
-      R(g, 4 + (f === 1 ? -1 : f === 2 ? 1 : 0), 16, 3, 5 + lL, pants); R(g, 7 + (f === 1 ? 1 : f === 2 ? -1 : 0), 16, 3, 5 + lR, pants);
-      R(g, 4 + (f === 1 ? -1 : f === 2 ? 1 : 0), 20 + lL, 3, 2, shoe); R(g, 7 + (f === 1 ? 1 : f === 2 ? -1 : 0), 20 + lR, 3, 2, shoe);
-    } else {
-      R(g, 3, 16, 3, 5 + lL, pants); R(g, 8, 16, 3, 5 + lR, pants);
-      R(g, 3, 20 + lL, 3, 2, shoe); R(g, 8, 20 + lR, 3, 2, shoe);
+  // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
+  const PAL = {
+    hero: { h: '#2a1d18', H: '#5e4434', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', r: '#e0352a', R: '#b5261c', d: '#8e1c15', w: '#ffffff', n: '#2d3a5e' },
+    nori: { h: '#1d1922', H: '#4b4563', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#efe6d0', b: '#ffffff', d: '#cdbf9f', q: '#2b3354', t: '#1b1b24', f: '#4a3226' }
+  };
+  const ART = {
+    hero: {
+      down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhsshhhhsshh.', '.hssssssssssh.', '.hssksssskssh.', '.hssksssskssh.', '..psssssssp...', '...ssssssss...',
+             '...rrwrrwrr...', '..rrrwrrwrrr..', '.Rrrrrrrrrrrd.', '.Rrrrrrrrrrrd.', '.s.rrrrrrrr.s.', '...dddddddd...'],
+      up:   ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.shhhhhhhhhhs.', '..hhhhhhhhhh..', '...hhhhhhhh...',
+             '...rrRRRRrr...', '..rrrRRRRrrr..', '.Rrrrrrrrrrrd.', '.Rrrrrrrrrrrd.', '.s.rrrrrrrr.s.', '...dddddddd...'],
+      right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhhsssh.', '..hhhhhhsssss.', '..hhhhhssskss.', '..hhhhhssskss.', '...hhhhsssssp.', '....hhssssss..',
+             '....rrrrrr....', '...rrrrrrrr...', '...rrrRRrrd...', '...rrrRRrrd...', '...rrrssrr....', '....dddddd....']
+    },
+    nori: {
+      down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hssssssssssh.', '.hssksssskssh.', '.hssksssskssh.', '.hpssssssssph.', '.hhsssssssshh.',
+             '.hhcccbbccchh.', '.hhcccccccchh.', '.hhcccccccchh.', '.hhsccccccshh.', '..hqqqqqqqqh..', '...qqqqqqqq...'],
+      up:   ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.',
+             '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.chhhhhhhhhhc.', '.chhhhhhhhhhc.', '..hqqqqqqqqh..', '...qqqqqqqq...'],
+      right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhsssss.', '..hhhhhhsskss.', '..hhhhhhsskss.', '..hhhhhhssssp.', '..hhhhhhssss..',
+             '..hhhhhcccc...', '..hhhhhccccc..', '..hhhhhccdcc..', '..hhhhhcscc...', '...hqqqqqqq...', '....qqqqqq....']
     }
-    // body
-    R(g, 2, 10 + bob, 10, 7, hood); R(g, 2, 16 + bob, 10, 1, hoodD); R(g, 10, 10 + bob, 2, 6, '#b8251b'); R(g, 3, 10 + bob, 1, 5, '#f05a48');
-    if (dir === 'down') { R(g, 5, 11 + bob, 1, 3, '#fff'); R(g, 8, 11 + bob, 1, 3, '#fff'); R(g, 4, 14 + bob, 6, 2, hoodD); }
-    if (dir === 'up') R(g, 3, 9 + bob, 8, 3, hoodD); // hood
-    if (dir === 'left' || dir === 'right') {
-      const s = dir === 'right' ? 1 : -1, ax = 6 + (f === 1 ? 2 * s : f === 2 ? -2 * s : 0);
-      R(g, ax, 11 + bob, 3, 5, hoodD); R(g, ax, 15 + bob, 3, 2, skin);
-    } else {
-      R(g, 0, 11 + bob + (f === 1 ? 1 : 0), 2, 5, hoodD); R(g, 12, 11 + bob + (f === 2 ? 1 : 0), 2, 5, hoodD);
-      R(g, 0, 16 + bob + (f === 1 ? 1 : 0), 2, 1, skin); R(g, 12, 16 + bob + (f === 2 ? 1 : 0), 2, 1, skin);
-    }
-    // head
-    R(g, 2, 2 + bob, 10, 9, skin);
-    R(g, 1, 0 + bob, 12, 4, hair); R(g, 3, 0 + bob, 5, 1, '#4f382c');
-    if (dir === 'up') { R(g, 1, 2 + bob, 12, 8, hair); R(g, 3, 2 + bob, 6, 1, '#4f382c'); R(g, 10, 3 + bob, 2, 6, '#1d140f'); }
-    else if (dir === 'down') {
-      R(g, 1, 3 + bob, 2, 5, hair); R(g, 11, 3 + bob, 2, 5, hair); R(g, 3, 4 + bob, 3, 1, hair); R(g, 8, 4 + bob, 2, 1, hair);
-      R(g, 4, 6 + bob, 1, 2, OUT); R(g, 9, 6 + bob, 1, 2, OUT); R(g, 3, 8 + bob, 1, 1, '#f39a8a'); R(g, 10, 8 + bob, 1, 1, '#f39a8a');
-    } else {
-      const right = dir === 'right';
-      R(g, right ? 1 : 7, 2 + bob, 6, 7, hair);
-      R(g, right ? 9 : 4, 6 + bob, 1, 2, OUT);
-      R(g, right ? 10 : 3, 8 + bob, 1, 1, '#f39a8a');
-    }
+  };
+  // Legs: [stand, step A, step B]
+  const LEGS = {
+    hero: { front: [['...nnn..nnn...', '...nnn..nnn...', '...www..www...'], ['...nnn..nnn...', '...www..nnn...', '........www...'], ['...nnn..nnn...', '...nnn..www...', '...www........']],
+            side:  [['....nnnnnn....', '....nn..nn....', '....ww..ww....'], ['...nnn..nnn...', '..www....www..', '..............'], ['....nnnnn.....', '.....nnn......', '.....www......']] },
+    nori: { front: [['....tt..tt....', '....tt..tt....', '....ff..ff....'], ['....tt..tt....', '....ff..tt....', '........ff....'], ['....tt..tt....', '....tt..ff....', '....ff........']],
+            side:  [['.....tt.tt....', '.....tt.tt....', '.....ff.ff....'], ['....tt...tt...', '...ff.....ff..', '..............'], ['.....tttt.....', '......tt......', '......ff......']] }
+  };
+  function spriteFrom(rows, pal, flip) {
+    return outlined(14, 19, g => rows.forEach((row, y) => {
+      const r = flip ? [...row].reverse().join('') : row;
+      [...r].forEach((ch, x) => { if (ch !== '.' && pal[ch]) R(g, x, y, 1, 1, pal[ch]); });
+    }));
   }
-
-  // Nori: a quiet, shy companion. Long plum hair, mustard cardigan, red hair clip.
-  function drawNori(g, dir, f) {
-    const bob = f ? 1 : 0, skin = '#f6c9a6', hair = '#3a2448', hairL = '#56356a', top = '#e3a92b', topD = '#b8841a', skirt = '#33405e', sock = '#f4f4f4', shoe = '#5a3a2a';
-    const lL = f === 1 ? -1 : 0, lR = f === 2 ? -1 : 0;
-    // hair behind body (long)
-    if (dir !== 'up') { R(g, 1, 4 + bob, 12, 11, hair); }
-    // legs
-    R(g, 4, 17, 2, 4 + lL, sock); R(g, 8, 17, 2, 4 + lR, sock);
-    R(g, 4, 20 + lL, 2, 2, shoe); R(g, 8, 20 + lR, 2, 2, shoe);
-    // skirt + top
-    R(g, 3, 14 + bob, 8, 4, skirt);
-    R(g, 3, 9 + bob, 8, 6, top); R(g, 3, 14 + bob, 8, 1, topD); R(g, 9, 9 + bob, 2, 5, topD); R(g, 3, 9 + bob, 1, 5, '#f4c75a'); R(g, 3, 17 + bob, 8, 1, '#232c45');
-    if (dir === 'down') { R(g, 6, 9 + bob, 2, 5, '#fff'); R(g, 6, 11 + bob, 2, 1, '#d62d20'); }
-    // arms held close (shy)
-    if (dir === 'down') { R(g, 2, 10 + bob, 2, 4, topD); R(g, 10, 10 + bob, 2, 4, topD); R(g, 5, 13 + bob, 4, 1, skin); }
-    else if (dir === 'up') { R(g, 2, 10 + bob, 2, 4, topD); R(g, 10, 10 + bob, 2, 4, topD); }
-    else { const ax = 6 + (dir === 'right' ? 1 : -1) * (f === 1 ? 1 : f === 2 ? -1 : 0); R(g, ax, 10 + bob, 2, 4, topD); R(g, ax, 14 + bob, 2, 1, skin); }
-    // head
-    R(g, 2, 2 + bob, 10, 8, skin);
-    R(g, 1, 0 + bob, 12, 4, hair); R(g, 3, 0 + bob, 4, 1, hairL);
-    if (dir === 'up') { R(g, 1, 0 + bob, 12, 12, hair); R(g, 2, 12 + bob, 10, 2, hair); R(g, 4, 1 + bob, 3, 1, hairL); R(g, 9, 1 + bob, 2, 2, '#d62d20'); }
-    else if (dir === 'down') {
-      R(g, 1, 3 + bob, 2, 10, hair); R(g, 11, 3 + bob, 2, 10, hair); R(g, 2, 3 + bob, 10, 2, hair);
-      R(g, 3, 5 + bob, 2, 1, hair); R(g, 9, 5 + bob, 2, 1, hair);
-      R(g, 4, 6 + bob, 2, 1, OUT); R(g, 8, 6 + bob, 2, 1, OUT);       // soft, lowered eyes
-      R(g, 3, 8 + bob, 2, 1, '#f39a8a'); R(g, 9, 8 + bob, 2, 1, '#f39a8a');
-      R(g, 10, 1 + bob, 2, 2, '#d62d20');                              // hair clip
-    } else {
-      const right = dir === 'right';
-      R(g, right ? 1 : 6, 2 + bob, 7, 12, hair);
-      R(g, right ? 2 : 3, 2 + bob, 9, 2, hair);
-      R(g, right ? 9 : 3, 6 + bob, 2, 1, OUT);
-      R(g, right ? 10 : 2, 8 + bob, 1, 1, '#f39a8a');
-      R(g, right ? 3 : 9, 1 + bob, 2, 2, '#d62d20');
-    }
-  }
-
   const DIRS = ['down', 'up', 'left', 'right'];
   const sprites = {};
-  for (const [name, fn] of [['hero', drawHero], ['nori', drawNori]])
-    for (const d of DIRS) for (const f of [0, 1, 2]) sprites[`${name}-${d}-${f}`] = outlined(14, 22, g => fn(g, d, f));
+  for (const name of ['hero', 'nori']) for (const d of DIRS) for (const f of [0, 1, 2]) {
+    const side = d === 'left' || d === 'right';
+    const top = ART[name][side ? 'right' : d];
+    const legs = LEGS[name][side ? 'side' : 'front'][f];
+    sprites[`${name}-${d}-${f}`] = spriteFrom([...top, ...legs], PAL[name], d === 'left');
+  }
+
 
   // ---------- Furniture ----------
   // Shaded box: outline, base, light top/left edge, dark bottom/right edge.
@@ -294,22 +260,30 @@
 
 
   // ---------- Actors ----------
-  const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dir, step: 0 });
+  const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dur: STEP, dir, step: 0 });
   const hero = mk('hero', 6, 4, 'down');
   const nori = mk('nori', 6, 3, 'down');
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-  function startMove(a, nx, ny) { a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
+  function startMove(a, nx, ny) { a.dur = nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP; a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
   const dirTo = (a, x, y) => x > a.x ? 'right' : x < a.x ? 'left' : y > a.y ? 'down' : 'up';
 
   let held = null, turnT = 0, lastDir = null;
-  function tryStep(dir) {
+  // Input is a vector: dx, dy in -1..1, diagonals allowed.
+  const faceOf = (dx, dy) => dx ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  function tryStep(v) {
     if (moving(hero)) return;
-    if (hero.dir !== dir && lastDir !== dir) { hero.dir = dir; turnT = 0.09; lastDir = dir; return; }
+    const key = v.dx + ',' + v.dy, face = faceOf(v.dx, v.dy);
+    if (hero.dir !== face && lastDir !== key && !(v.dx && v.dy)) { hero.dir = face; turnT = 0.09; lastDir = key; return; }
     if (turnT > 0) return;
-    hero.dir = dir; lastDir = dir;
-    const [dx, dy] = DV[dir], nx = hero.x + dx, ny = hero.y + dy;
+    hero.dir = face; lastDir = key;
+    let dx = v.dx, dy = v.dy;
+    if (dx && dy && !(walkable(hero.x + dx, hero.y + dy) && (walkable(hero.x + dx, hero.y) || walkable(hero.x, hero.y + dy)))) {
+      if (walkable(hero.x + dx, hero.y)) dy = 0; else if (walkable(hero.x, hero.y + dy)) dx = 0;
+    }
+    const nx = hero.x + dx, ny = hero.y + dy;
     if (!walkable(nx, ny)) { bump(); return; }
+    if (dx && !dy) hero.dir = faceOf(dx, 0); else if (dy && !dx) hero.dir = faceOf(0, dy);
     const ox = hero.x, oy = hero.y;
     startMove(hero, nx, ny);
     if (!(nori.x === ox && nori.y === oy)) { nori.dir = dirTo(nori, ox, oy); startMove(nori, ox, oy); }
@@ -387,8 +361,12 @@
     if (d > 10) jp.moved = true;
     if (d > JR) { dx = dx / d * JR; dy = dy / d * JR; }
     knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-    held = d > 12 ? (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')) : null;
-    joy.dataset.dir = held || '';
+    if (d > 12) {
+      const oct = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+      const V = { 0: [1, 0], 1: [1, 1], 2: [0, 1], 3: [-1, 1], 4: [-1, 0], '-4': [-1, 0], '-3': [-1, -1], '-2': [0, -1], '-1': [1, -1] }[oct];
+      held = { dx: V[0], dy: V[1] };
+    } else held = null;
+    joy.dataset.dir = held ? [held.dy < 0 ? 'up' : held.dy > 0 ? 'down' : '', held.dx < 0 ? 'left' : held.dx > 0 ? 'right' : ''].filter(Boolean).join(' ') : '';
   });
   const release = e => {
     if (!jp || e.pointerId !== jp.id) return;
@@ -404,32 +382,37 @@
   function update(dt) {
     turnT = Math.max(0, turnT - dt); bumpT = Math.max(0, bumpT - dt);
     for (const a of [hero, nori]) if (a.t < 1) {
-      a.t = Math.min(1, a.t + dt / STEP);
+      a.t = Math.min(1, a.t + dt / a.dur);
       a.px = a.fx + (a.x - a.fx) * a.t; a.py = a.fy + (a.y - a.fy) * a.t;
       if (a.t >= 1) { a.px = a.x; a.py = a.y; }
     }
     if (pendingMat && !moving(hero)) { pendingMat = false; say(["Not heading out yet. There's more to see in here!"]); }
-    const want = talking() || modalOpen ? null : (keysDown[keysDown.length - 1] || held);
+    let want = null;
+    if (!talking() && !modalOpen) {
+      if (keysDown.length) {
+        const kx = (keysDown.includes('right') ? 1 : 0) - (keysDown.includes('left') ? 1 : 0);
+        const ky = (keysDown.includes('down') ? 1 : 0) - (keysDown.includes('up') ? 1 : 0);
+        if (kx || ky) want = { dx: kx, dy: ky };
+      } else want = held;
+    }
     if (want) tryStep(want); else if (!moving(hero)) lastDir = null;
     bubbleT -= dt; if (bubbleT < -1.6) bubbleT = 5 + Math.random() * 5;
   }
   function frameOf(a) { return a.t < 1 ? (a.t < 0.5 ? a.step : 0) : 0; }
   function draw(t) {
     const hx = hero.px * T + 8, hy = hero.py * T + 8;
-    cam.x = COLS * T <= VW ? Math.round((COLS * T - VW) / 2) : Math.max(0, Math.min(COLS * T - VW, Math.round(hx - VW / 2)));
-    cam.y = ROWS * T <= VH ? Math.round((ROWS * T - VH) / 2) : Math.max(0, Math.min(ROWS * T - VH, Math.round(hy - VH / 2)));
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     R(ctx, 0, 0, VW, VH, '#0f0c14');
-    ctx.setTransform(1, 0, 0, 1, -cam.x, -cam.y);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(bg, 0, 0);
     const list = [];
     for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
     for (const a of [nori, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
-      const x = Math.round(a.px * T) + 1 - 0, y = Math.round(a.py * T) + T - 23;
-      ctx.fillStyle = 'rgba(26,20,32,.25)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 13, 10, 3);
+      const x = Math.round(a.px * T), y = Math.round(a.py * T) + T - 20;
+      ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
       ctx.drawImage(sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x, y);
       if (a === nori && bubbleT < 0 && !talking()) {
-        const bx = x + 9, by = y - 9; box(ctx, bx, by, 13, 9, '#ffffff'); R(ctx, bx + 3, by + 4, 1, 1, OUT); R(ctx, bx + 6, by + 4, 1, 1, OUT); R(ctx, bx + 9, by + 4, 1, 1, OUT); R(ctx, bx + 2, by + 8, 2, 2, '#ffffff');
+        const bx = x + 10, by = y - 8; box(ctx, bx, by, 13, 9, '#ffffff'); R(ctx, bx + 3, by + 4, 1, 1, OUT); R(ctx, bx + 6, by + 4, 1, 1, OUT); R(ctx, bx + 9, by + 4, 1, 1, OUT); R(ctx, bx + 2, by + 8, 2, 2, '#ffffff');
       }
     } });
     list.sort((a, b) => a.z - b.z).forEach(i => i.f());
@@ -443,9 +426,6 @@
 
   function fit() {
     const g = gameEl.getBoundingClientRect();
-    const tall = g.height > g.width * 1.15;
-    VW = tall ? 11 * T : 15 * T; VH = tall ? 13 * T : 10 * T;
-    if (cv.width !== VW || cv.height !== VH) { cv.width = VW; cv.height = VH; ctx.imageSmoothingEnabled = false; }
     let s = Math.min((g.width - 24) / VW, (g.height - 64) / VH);
     if (s >= 2) s = Math.floor(s);
     s = Math.max(1, s);

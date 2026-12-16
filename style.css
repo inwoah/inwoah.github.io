@@ -79,10 +79,10 @@ a.item:hover h3{color:var(--accent)}
 .joy .d{left:50%;bottom:6px;transform:translateX(-50%);border-top-color:#2a2733;border-bottom:0}
 .joy .l{top:50%;left:6px;transform:translateY(-50%);border-right-color:#2a2733;border-left:0}
 .joy .r{top:50%;right:6px;transform:translateY(-50%);border-left-color:#2a2733;border-right:0}
-.joy[data-dir=up] .u,.joy[data-dir=down] .d,.joy[data-dir=left] .l,.joy[data-dir=right] .r{opacity:1;border-bottom-color:#d62d20}
-.joy[data-dir=down] .d{border-top-color:#d62d20;border-bottom-color:transparent}
-.joy[data-dir=left] .l{border-right-color:#d62d20;border-bottom-color:transparent}
-.joy[data-dir=right] .r{border-left-color:#d62d20;border-bottom-color:transparent}
+.joy[data-dir~=up] .u{opacity:1;border-bottom-color:#d62d20}
+.joy[data-dir~=down] .d{opacity:1;border-top-color:#d62d20}
+.joy[data-dir~=left] .l{opacity:1;border-right-color:#d62d20}
+.joy[data-dir~=right] .r{opacity:1;border-left-color:#d62d20}
 
 /* Pop-ups as handheld menu windows */
 .sheet{border:4px solid #2a2733;border-radius:10px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #d62d20,10px 10px 0 #2a2733}
