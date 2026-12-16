@@ -1,6 +1,6 @@
 # inwoah.github.io
 
-My site: a little top-down pixel-art room you can walk around, with Nori, a shy companion who follows you.
+My site: a little top-down pixel-art room you can walk around, with Comi, a shy companion who follows you.
 
 - **Edit content** (projects, videos, designs, achievements, music) in `content.js`. Placeholders look like `[YEAR]`.
 - **Music**: drop audio files in `music/` and list them in `SITE.music`. Until then the Walkman plays built-in chiptune.

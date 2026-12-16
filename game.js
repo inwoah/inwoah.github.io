@@ -52,7 +52,7 @@
   // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
   const PAL = {
     hero: { h: '#2a1d18', H: '#5e4434', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', r: '#e0352a', R: '#b5261c', d: '#8e1c15', w: '#ffffff', n: '#2d3a5e' },
-    nori: { h: '#1d1922', H: '#4b4563', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#efe6d0', b: '#ffffff', d: '#cdbf9f', q: '#2b3354', t: '#1b1b24', f: '#4a3226' }
+    comi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
     hero: {
@@ -63,20 +63,20 @@
       right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhhsssh.', '..hhhhhhsssss.', '..hhhhhssskss.', '..hhhhhssskss.', '...hhhhsssssp.', '....hhssssss..',
              '....rrrrrr....', '...rrrrrrrr...', '...rrrRRrrd...', '...rrrRRrrd...', '...rrrssrr....', '....dddddd....']
     },
-    nori: {
+    comi: {
       down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hssssssssssh.', '.hssksssskssh.', '.hssksssskssh.', '.hpssssssssph.', '.hhsssssssshh.',
-             '.hhcccbbccchh.', '.hhcccccccchh.', '.hhcccccccchh.', '.hhsccccccshh.', '..hqqqqqqqqh..', '...qqqqqqqq...'],
+             '.hhcccbbccchh.', '.hhcccccccchh.', '.hhcccccccchh.', '.hhsccccccshh.', '..heeeeeeeeh..', '...qqqqqqqq...'],
       up:   ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.',
-             '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.chhhhhhhhhhc.', '.chhhhhhhhhhc.', '..hqqqqqqqqh..', '...qqqqqqqq...'],
+             '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.chhhhhhhhhhc.', '.ehhhhhhhhhhe.', '..heeeeeeeeh..', '...qqqqqqqq...'],
       right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhsssss.', '..hhhhhhsskss.', '..hhhhhhsskss.', '..hhhhhhssssp.', '..hhhhhhssss..',
-             '..hhhhhcccc...', '..hhhhhccccc..', '..hhhhhccdcc..', '..hhhhhcscc...', '...hqqqqqqq...', '....qqqqqq....']
+             '..hhhhhcccc...', '..hhhhhccccc..', '..hhhhhccdcc..', '..hhhhhcecc...', '...heeeeeee...', '....qqqqqq....']
     }
   };
   // Legs: [stand, step A, step B]
   const LEGS = {
     hero: { front: [['...nnn..nnn...', '...nnn..nnn...', '...www..www...'], ['...nnn..nnn...', '...www..nnn...', '........www...'], ['...nnn..nnn...', '...nnn..www...', '...www........']],
             side:  [['....nnnnnn....', '....nn..nn....', '....ww..ww....'], ['...nnn..nnn...', '..www....www..', '..............'], ['....nnnnn.....', '.....nnn......', '.....www......']] },
-    nori: { front: [['....tt..tt....', '....tt..tt....', '....ff..ff....'], ['....tt..tt....', '....ff..tt....', '........ff....'], ['....tt..tt....', '....tt..ff....', '....ff........']],
+    comi: { front: [['....tt..tt....', '....tt..tt....', '....ff..ff....'], ['....tt..tt....', '....ff..tt....', '........ff....'], ['....tt..tt....', '....tt..ff....', '....ff........']],
             side:  [['.....tt.tt....', '.....tt.tt....', '.....ff.ff....'], ['....tt...tt...', '...ff.....ff..', '..............'], ['.....tttt.....', '......tt......', '......ff......']] }
   };
   function spriteFrom(rows, pal, flip) {
@@ -87,7 +87,7 @@
   }
   const DIRS = ['down', 'up', 'left', 'right'];
   const sprites = {};
-  for (const name of ['hero', 'nori']) for (const d of DIRS) for (const f of [0, 1, 2]) {
+  for (const name of ['hero', 'comi']) for (const d of DIRS) for (const f of [0, 1, 2]) {
     const side = d === 'left' || d === 'right';
     const top = ART[name][side ? 'right' : d];
     const legs = LEGS[name][side ? 'side' : 'front'][f];
@@ -262,7 +262,7 @@
   // ---------- Actors ----------
   const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dur: STEP, dir, step: 0 });
   const hero = mk('hero', 6, 4, 'down');
-  const nori = mk('nori', 6, 3, 'down');
+  const comi = mk('comi', 6, 3, 'down');
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function startMove(a, nx, ny) { a.dur = nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP; a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
@@ -286,46 +286,47 @@
     if (dx && !dy) hero.dir = faceOf(dx, 0); else if (dy && !dx) hero.dir = faceOf(0, dy);
     const ox = hero.x, oy = hero.y;
     startMove(hero, nx, ny);
-    if (!(nori.x === ox && nori.y === oy)) { nori.dir = dirTo(nori, ox, oy); startMove(nori, ox, oy); }
+    if (!(comi.x === ox && comi.y === oy)) { comi.dir = dirTo(comi, ox, oy); startMove(comi, ox, oy); }
     if (MAP[ny][nx] === 'm') pendingMat = true;
   }
   let bumpT = 0; function bump() { bumpT = 0.25; }
   let pendingMat = false;
 
-  // ---------- Text box ----------
+  // ---------- Quick captions (never block, never need a click) ----------
   const dlg = document.getElementById('dialog'), dlgText = document.getElementById('dialogText');
-  const talk = { lines: null, i: 0, shown: 0, after: null };
-  function say(lines, after) { talk.lines = lines; talk.i = 0; talk.shown = 0; talk.after = after || null; dlg.hidden = false; held = null; render(); }
-  function render() { const l = talk.lines[talk.i]; dlgText.textContent = l.slice(0, Math.floor(talk.shown)); dlg.classList.toggle('done', talk.shown >= l.length); }
-  function advance() {
-    const l = talk.lines[talk.i];
-    if (talk.shown < l.length) { talk.shown = l.length; render(); return; }
-    talk.i++;
-    const next = talk.lines[talk.i];
-    if (next === undefined) { endTalk(); return; }
-    if (next.startsWith('@')) { endTalk(); open(next.slice(1)); return; }
-    talk.shown = 0; render();
+  let captionTimer = null;
+  function caption(text) {
+    dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done');
+    clearTimeout(captionTimer); captionTimer = setTimeout(() => { dlg.hidden = true; }, 1800);
   }
-  function endTalk() { talk.lines = null; dlg.hidden = true; if (talk.after) { const f = talk.after; talk.after = null; f(); } }
-  const talking = () => !!talk.lines;
+  const talking = () => false;
 
-  const NORI_LINES = [
-    ['Nori: ...', '(She gives a tiny wave.)'],
-    ['Nori: ...h-hi.', "(She looks away, but she's smiling.)"],
-    ['Nori: ...', '(She points at the computer. Maybe check it out?)'],
-    ['Nori: ...the badges are cool.', '(She hides behind her hair.)']
-  ];
-  let noriIdx = 0;
+  const NORI_LINES = ['Comi: ...', 'Comi: ...h-hi.', '(Comi gives a tiny wave.)', 'Comi: ...the badges are cool.'];
+  let noriIdx = 0, heartT = 0;
+  // Check the thing in front of you: pop-ups open right away.
+  function checkObject(o) {
+    const pop = o.say.find(l => l.startsWith('@'));
+    if (pop) open(pop.slice(1)); else caption(o.say[0]);
+  }
   function interact() {
-    if (talking()) { advance(); return; }
-    if (modalOpen || moving(hero)) return;
+    if (modalOpen) return;
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
-    if (nori.x === fx && nori.y === fy) {
-      nori.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];
-      say(NORI_LINES[noriIdx++ % NORI_LINES.length]); return;
+    if (comi.x === fx && comi.y === fy) {
+      comi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];
+      heartT = 1.2; caption(NORI_LINES[noriIdx++ % NORI_LINES.length]); return;
     }
     const o = objAt(fx, fy);
-    if (o) { say(o.say); return; }
+    if (o) checkObject(o);
+  }
+  // A quick click or tap right on a piece of furniture opens it, wherever you're standing.
+  function objectAtScreen(cx, cy) {
+    const r = cv.getBoundingClientRect(), x = (cx - r.left) * VW / r.width, y = (cy - r.top) * VH / r.height;
+    const tx = Math.floor(x / T), ty = Math.floor(y / T);
+    for (const o of objects) {
+      const top = o.wall ? o.y : o.y - 1;   // furniture art reaches about one tile above its footprint
+      if (tx >= o.x && tx < o.x + o.w && ty >= top && ty < o.y + o.h) return o;
+    }
+    return null;
   }
 
   // ---------- Input: keyboard ----------
@@ -372,7 +373,7 @@
     if (!jp || e.pointerId !== jp.id) return;
     const tap = !jp.moved && performance.now() - jp.t < 300;
     jp = null; held = null; joy.hidden = true; joy.dataset.dir = '';
-    if (tap) interact();
+    if (tap) { const o = objectAtScreen(e.clientX, e.clientY); if (o) { hero.dir = faceOf(Math.sign(o.x - hero.x), Math.sign(o.y - hero.y)) ; checkObject(o); } else interact(); }
   };
   gameEl.addEventListener('pointerup', release);
   gameEl.addEventListener('pointercancel', release);
@@ -381,12 +382,12 @@
   let modalOpen = false, last = performance.now(), cam = { x: 0, y: 0 }, bubbleT = 4;
   function update(dt) {
     turnT = Math.max(0, turnT - dt); bumpT = Math.max(0, bumpT - dt);
-    for (const a of [hero, nori]) if (a.t < 1) {
+    for (const a of [hero, comi]) if (a.t < 1) {
       a.t = Math.min(1, a.t + dt / a.dur);
       a.px = a.fx + (a.x - a.fx) * a.t; a.py = a.fy + (a.y - a.fy) * a.t;
       if (a.t >= 1) { a.px = a.x; a.py = a.y; }
     }
-    if (pendingMat && !moving(hero)) { pendingMat = false; say(["Not heading out yet. There's more to see in here!"]); }
+    if (pendingMat && !moving(hero)) { pendingMat = false; caption("Not heading out yet. There's more to see in here!"); }
     let want = null;
     if (!talking() && !modalOpen) {
       if (keysDown.length) {
@@ -396,7 +397,7 @@
       } else want = held;
     }
     if (want) tryStep(want); else if (!moving(hero)) lastDir = null;
-    bubbleT -= dt; if (bubbleT < -1.6) bubbleT = 5 + Math.random() * 5;
+    bubbleT -= dt; heartT = Math.max(0, heartT - dt); if (bubbleT < -1.6) bubbleT = 5 + Math.random() * 5;
   }
   function frameOf(a) { return a.t < 1 ? (a.t < 0.5 ? a.step : 0) : 0; }
   function draw(t) {
@@ -407,11 +408,15 @@
     ctx.drawImage(bg, 0, 0);
     const list = [];
     for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
-    for (const a of [nori, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
+    for (const a of [comi, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
       const x = Math.round(a.px * T), y = Math.round(a.py * T) + T - 20;
       ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
       ctx.drawImage(sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x, y);
-      if (a === nori && bubbleT < 0 && !talking()) {
+      if (a === comi && heartT > 0) {
+        const hx2 = x + 11, hy2 = y - 7 - Math.round((1.2 - heartT) * 4);
+        R(ctx, hx2, hy2, 2, 1, OUT); R(ctx, hx2 + 3, hy2, 2, 1, OUT); R(ctx, hx2 - 1, hy2 + 1, 7, 2, OUT); R(ctx, hx2, hy2 + 3, 5, 1, OUT); R(ctx, hx2 + 1, hy2 + 4, 3, 1, OUT); R(ctx, hx2 + 2, hy2 + 5, 1, 1, OUT);
+        R(ctx, hx2, hy2 + 1, 2, 2, '#ff5a7a'); R(ctx, hx2 + 3, hy2 + 1, 2, 2, '#ff5a7a'); R(ctx, hx2 + 1, hy2 + 3, 3, 1, '#ff5a7a'); R(ctx, hx2 + 2, hy2 + 2, 1, 2, '#ff5a7a');
+      } else if (a === comi && bubbleT < 0) {
         const bx = x + 10, by = y - 8; box(ctx, bx, by, 13, 9, '#ffffff'); R(ctx, bx + 3, by + 4, 1, 1, OUT); R(ctx, bx + 6, by + 4, 1, 1, OUT); R(ctx, bx + 9, by + 4, 1, 1, OUT); R(ctx, bx + 2, by + 8, 2, 2, '#ffffff');
       }
     } });
@@ -419,7 +424,6 @@
   }
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (talking()) { const l = talk.lines[talk.i]; if (talk.shown < l.length) { talk.shown = Math.min(l.length, talk.shown + dt * 45); render(); } }
     update(dt); draw(now / 1000);
     requestAnimationFrame(loop);
   }
@@ -470,7 +474,7 @@
   function open(id) {
     if (id === 'walkman') {
       music.toggle();
-      say([music.playing ? 'Put on the headphones. Now playing: ' + music.current() + '.' : 'Took off the headphones.']);
+      caption(music.playing ? 'Now playing: ' + music.current() : 'Music off.');
       return;
     }
     const v = views[id] && views[id]();
@@ -566,14 +570,9 @@
   if (location.hash === '#classic') setClassic(true);
 
   document.getElementById('hint').textContent = touch
-    ? 'Hold anywhere and drag to walk. Tap to check things and talk.'
-    : 'Arrow keys or WASD to walk. E, Z or Space to check things. You can also hold the mouse and drag.';
+    ? 'Hold anywhere and drag to walk. Tap anything in the room to open it.'
+    : 'Arrow keys or WASD to walk (diagonals work). Click anything in the room, or press E next to it, to open it.';
 
   fit();
-  say([
-    "Welcome to In Woo's room!",
-    touch ? 'Hold anywhere and drag to walk. Tap to check things.' : 'Walk with the arrow keys. Press E or Z to check things.',
-    "Nori's tagging along. She's shy, but say hi."
-  ]);
   requestAnimationFrame(loop);
 })();
