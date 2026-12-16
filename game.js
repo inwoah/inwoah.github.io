@@ -454,13 +454,20 @@
   }
 
   function fit() {
-    const g = gameEl.getBoundingClientRect();
-    const padOn = !padEl.hidden, land = padOn && g.width > g.height;
+    const padOn = !padEl.hidden, land = padOn && innerWidth > innerHeight;
     document.body.classList.toggle('pad-land', land);
-    const padH = padOn && !land ? padEl.getBoundingClientRect().height + 8 : 0;
-    const sideW = land ? 2 * 150 : 0;
-    let s = Math.min((g.width - 24 - sideW) / VW, (g.height - (padOn ? 24 : 64) - padH) / VH);
-    if (s >= 2) s = Math.floor(s);
+    document.body.classList.toggle('pad-port', padOn && !land);
+    const g = gameEl.getBoundingClientRect();
+    let s;
+    if (padOn && !land) {
+      const st = stage.getBoundingClientRect();
+      s = Math.min(st.width / VW, (st.height - 8) / VH);       // full width, as big as fits
+    } else if (land) {
+      s = Math.min((g.width - 2 * 190) / VW, (g.height - 56) / VH);
+    } else {
+      s = Math.min((g.width - 24) / VW, (g.height - 64) / VH);
+      if (s >= 2) s = Math.floor(s);
+    }
     s = Math.max(1, s);
     cv.style.width = Math.round(VW * s) + 'px'; cv.style.height = Math.round(VH * s) + 'px';
     stage.style.setProperty('--s', s);
