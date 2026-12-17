@@ -367,7 +367,7 @@
     startMove(hero, nx, ny);
     if (MAP[ny][nx] === 'm') pendingMat = true;
   }
-  let bumpT = 0; function bump() { bumpT = 0.25; }
+  let bumpT = 0; function bump() { if (bumpT <= 0) SFX('bump'); bumpT = 0.25; }
   let pendingMat = false;
 
   // ---------- Quick captions (never block, never need a click) ----------
@@ -384,6 +384,7 @@
   let heartT = 0;
   // Check the thing in front of you: pop-ups open right away.
   function checkObject(o) {
+    SFX(o.id === 'table' ? 'tcg' : o.id);
     if (!o.say.length) return;   // decoration only
     const pop = o.say.find(l => l.startsWith('@'));
     if (pop) open(pop.slice(1)); else caption(o.say[0]);
@@ -391,11 +392,11 @@
   function interact() {
     if (modalOpen) return;
     // A again closes an open caption instead of starting it over.
-    if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; return; }
+    if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; SFX('tick'); return; }
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
     if (komi.x === fx && komi.y === fy) {
       komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];   // face you
-      heartT = 1.2; caption(komiLine()); return;
+      { heartT = 1.2; const l = komiLine(); SFX(l.endsWith('ah') ? 'ah' : 'komi'); caption(l); } return;
     }
     const o = objAt(fx, fy);
     if (o) checkObject(o);
@@ -439,7 +440,7 @@
   // ---------- Input: click furniture (mouse) ----------
   cv.addEventListener('click', e => {
     if (modalOpen) return;
-    if (komiAtScreen(e.clientX, e.clientY)) { komi.dir = komiFace(); heartT = 1.2; caption(komiLine()); return; }
+    if (komiAtScreen(e.clientX, e.clientY)) { komi.dir = komiFace(); heartT = 1.2; const l = komiLine(); SFX(l.endsWith('ah') ? 'ah' : 'komi'); caption(l); return; }
     const o = objectAtScreen(e.clientX, e.clientY);
     if (o) { hero.dir = faceOf(Math.sign(o.x - hero.x), Math.sign(o.y - hero.y)); checkObject(o); }
   });
@@ -622,6 +623,7 @@
     }
     const v = views[id] && views[id]();
     if (!v) return;
+    if (id === 'menu') SFX('menu');
     document.getElementById('modalKicker').textContent = v.kicker;
     document.getElementById('modalTitle').textContent = v.title;
     document.getElementById('modalBody').innerHTML = v.body;
@@ -631,6 +633,7 @@
     document.getElementById('modalClose').focus();
   }
   function closeModal() {
+    SFX('close');
     modal.hidden = true; modalOpen = false;
     document.getElementById('modalBody').innerHTML = '';
     if (lastFocus) lastFocus.focus();
@@ -683,6 +686,57 @@
   let actx = null;
   function resumeAudio() { if (actx && actx.state === 'suspended') actx.resume(); }
   const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+
+  // ---------- Sound effects (synthesized, so every thing in the room gets its own) ----------
+  const SFX = (() => {
+    let out = null, noiseBuf = null;
+    const ctx = () => {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); resumeAudio();
+      if (!out) { out = actx.createGain(); out.gain.value = 0.22; out.connect(actx.destination); }
+      return actx;
+    };
+    const tone = (f, at, dur, type = 'square', vol = 0.5, f2) => {
+      const a = ctx(), t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
+    };
+    const noise = (at, dur, vol = 0.4, freq = 2000, q = 1, f2) => {
+      const a = ctx();
+      if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const t = a.currentTime + at, src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.setValueAtTime(freq, t); if (f2) bp.frequency.exponentialRampToValueAtTime(f2, t + dur); bp.Q.value = q;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(bp).connect(g).connect(out); src.start(t); src.stop(t + dur + 0.02);
+    };
+    const N = NOTE;
+    const lib = {
+      computer: () => { tone(N(72), 0, 0.09); tone(N(79), 0.08, 0.09); tone(N(84), 0.16, 0.22, 'square', 0.4); noise(0, 0.35, 0.08, 300, 0.7); },   // boot chime + fan hum
+      camera: () => { noise(0, 0.03, 0.7, 4000, 2); tone(1800, 0, 0.02, 'square', 0.3); noise(0.07, 0.05, 0.6, 2500, 2); tone(N(96), 0.14, 0.08, 'sine', 0.25); },   // shutter + beep
+      closet: () => { tone(110, 0, 0.35, 'sawtooth', 0.18, 150); noise(0, 0.3, 0.15, 600, 3, 900); tone(N(60), 0.32, 0.12, 'triangle', 0.4); },   // door creak + thunk
+      resume: () => { noise(0, 0.12, 0.35, 5000, 0.8, 2500); noise(0.1, 0.1, 0.25, 4000, 0.8, 6000); },   // paper rustle
+      cart: () => { [84, 88, 91].forEach((n, i) => tone(N(n), i * 0.06, 0.5, 'triangle', 0.45)); },   // badge ding
+      walkman: () => { noise(0, 0.04, 0.6, 900, 2); tone(90, 0, 0.06, 'square', 0.4); tone(N(64), 0.08, 0.1, 'square', 0.25, N(76)); },   // cassette clunk
+      tcg: () => { for (let i = 0; i < 6; i++) noise(i * 0.045, 0.04, 0.35, 2500 + i * 300, 3); tone(N(76), 0.28, 0.1, 'square', 0.3); tone(N(83), 0.36, 0.14, 'square', 0.3); },   // shuffle + "ready"
+      ps5: () => { tone(N(81), 0, 0.12, 'sine', 0.5); tone(N(88), 0.1, 0.25, 'sine', 0.4); },
+      bed: () => { tone(N(67), 0, 0.25, 'sine', 0.35, N(55)); noise(0, 0.25, 0.12, 400, 1); },   // soft flop
+      shelf: () => { noise(0, 0.06, 0.4, 1200, 2); tone(220, 0, 0.08, 'triangle', 0.3); },
+      plant: () => { noise(0, 0.15, 0.25, 3000, 2, 1500); tone(N(79), 0.05, 0.1, 'sine', 0.25); },
+      komi: () => { tone(N(74), 0, 0.07, 'sine', 0.35); tone(N(74), 0.12, 0.07, 'sine', 0.3); tone(N(71), 0.24, 0.1, 'sine', 0.25); },   // "..."
+      ah: () => { tone(N(81), 0, 0.18, 'triangle', 0.5, N(86)); },
+      menu: () => { tone(N(76), 0, 0.06); tone(N(83), 0.06, 0.1); },
+      close: () => { tone(N(83), 0, 0.06); tone(N(76), 0.06, 0.09); },
+      tick: () => tone(N(88), 0, 0.04, 'square', 0.25),
+      ui: () => tone(N(84), 0, 0.05, 'square', 0.22),
+      bump: () => tone(70, 0, 0.08, 'square', 0.35, 50),
+      tear: () => { noise(0, 0.35, 0.6, 1500, 1.5, 6000); tone(N(72), 0.3, 0.08, 'square', 0.3); },
+      flip: () => { noise(0, 0.08, 0.45, 3000, 1.2, 1200); },
+      rare: () => { [79, 83, 86, 91].forEach((n, i) => tone(N(n), i * 0.07, 0.3, 'triangle', 0.4)); noise(0, 0.5, 0.08, 8000, 1); },
+      secret: () => { [72, 76, 79, 84, 88, 91, 96].forEach((n, i) => tone(N(n), i * 0.06, 0.45, 'square', 0.25)); },
+      fanfare: () => { [[72, 0], [76, 0.1], [79, 0.2], [84, 0.32]].forEach(([n, t]) => tone(N(n), t, n === 84 ? 0.4 : 0.12, 'square', 0.3)); }
+    };
+    return name => { try { (lib[name] || lib.tick)(); } catch (e) { if (window.__hero) console.error('sfx', name, e); } };
+  })();
   const CHIP = [
     { title: 'Server Room Sunrise', tempo: 132, mel: [[72,1],[76,1],[79,1],[76,1],[74,1],[77,1],[81,2],[79,1],[76,1],[72,1],[74,1],[76,2],[0,2]], bass: [48,48,55,55,53,53,55,55] },
     { title: 'Ticket Queue Shuffle', tempo: 116, mel: [[67,0.5],[69,0.5],[72,1],[69,1],[67,1],[64,1],[67,2],[72,0.5],[74,0.5],[76,1],[74,1],[72,1],[69,1],[72,2]], bass: [45,45,52,52,43,43,50,50] },
@@ -891,7 +945,7 @@
       if (!this.open || this.busy) return;
       if (this.stage === 'sealed') {
         this.stage = 'cards'; this.busy = true;
-        packEl.classList.add('torn'); buzz();
+        packEl.classList.add('torn'); buzz(); SFX('tear');
         setTimeout(() => { packEl.classList.add('dealt'); this.busy = false; this.flagTop(); this.hint('A or swipe for the next card'); }, 650);
         return;
       }
@@ -899,13 +953,17 @@
         const el = packEl.querySelector(`.tcard[data-k="${this.i}"]`);
         if (el) { el.style.transition = ''; el.style.transform = ''; el.classList.add(dir > 0 ? 'gone-r' : 'gone'); }
         this.i++; buzz();
-        if (this.i >= this.cards.length) { this.stage = 'done'; setTimeout(() => this.summary(), 300); }
+        if (this.i >= this.cards.length) { this.stage = 'done'; SFX('flip'); setTimeout(() => { SFX('fanfare'); this.summary(); }, 300); }
         else { this.flagTop(); this.hint(this.i === this.cards.length - 1 ? 'Last card!' : 'A or swipe for the next card'); }
         return;
       }
       if (this.stage === 'done') this.close();
     },
-    flagTop() { const el = packEl.querySelector(`.tcard[data-k="${this.i}"]`); if (el) el.classList.add('top'); },
+    flagTop() {
+      const el = packEl.querySelector(`.tcard[data-k="${this.i}"]`); if (el) el.classList.add('top');
+      const r = this.cards[this.i] ? this.cards[this.i].r : 0;
+      SFX(r >= 4 ? 'secret' : r >= 2 ? 'rare' : 'flip');
+    },
     summary() {
       const st = document.getElementById('pkStack'); if (!st) return;
       st.className = 'pk-sum'; st.innerHTML = this.cards.map((c, k) => this.cardHTML(c, k)).join('');
@@ -915,7 +973,7 @@
       again.addEventListener('click', e => { e.stopPropagation(); packEl.className = 'packv'; this.start(); });
       packEl.appendChild(again);
     },
-    close() { this.open = false; modalOpen = false; packEl.hidden = true; packEl.className = 'packv'; packEl.innerHTML = ''; }
+    close() { SFX('close'); this.open = false; modalOpen = false; packEl.hidden = true; packEl.className = 'packv'; packEl.innerHTML = ''; }
   };
   // Tap to advance, or drag the top card sideways and let go to fling it.
   let pkDrag = null;
@@ -928,6 +986,8 @@
   };
   packEl.addEventListener('pointerup', pkUp); packEl.addEventListener('pointercancel', pkUp);
   packEl.addEventListener('touchstart', e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
+
+  document.addEventListener('click', e => { if (e.target.closest('button:not(.pad button), a, [data-go]') && !e.target.closest('#modalClose,#pkX')) SFX('ui'); }, true);
 
   // ---------- Classic view ----------
   const classic = document.getElementById('classic');
