@@ -33,13 +33,18 @@ window.SITE = {
   // Storage cart. Shown oldest to newest, like a badge case.
   achievements: [
     { year: "2021", name: "B.S. Computer Science", text: "Bachelor's degree in computer science.", kind: "edu" },
-    { year: "2023", name: "M.S. Computer Science", text: "Master's degree in computer science.", kind: "edu" },
     { year: "[YEAR]", name: "IT Systems Support", text: "Migrated websites, tracked malware, configured servers, and led DevOps projects like an ELK Stack deployment.", kind: "job" },
+    { year: "2023", name: "M.S. Computer Science", text: "Master's degree in computer science.", kind: "edu" },
     { year: "2023", name: "IT Specialist: Customer Support", text: "Monitored operational security trends and wrote the SOP for onboarding, training and Tier 2 troubleshooting.", kind: "job" },
-    { year: "[YEAR]", name: "Sr. IT Specialist · Telecom Administrator", text: "Managing desk phones, SVoIPs, iPhones and tablets, and ECVoIP phones across HQ-INDOPACOM.", kind: "job" },
-    { year: "[YEAR]", name: "CompTIA Linux+", text: "Linux administration and operation.", kind: "cert" },
-    { year: "[YEAR]", name: "CompTIA Security+", text: "Core cybersecurity principles and practice.", kind: "cert" },
-    { year: "[YEAR]", name: "AWS Developer – Associate", text: "Building and deploying applications on AWS.", kind: "cert" }
+    { year: "2023", name: "CompTIA Security+", text: "Core cybersecurity principles and practice.", kind: "cert" },
+    { year: "2023", name: "CompTIA Linux+", text: "Linux administration and operation.", kind: "cert" },
+    { year: "2024", name: "AWS Developer – Associate", text: "Building and deploying applications on AWS.", kind: "cert" },
+    { year: "2025", name: "Sr. IT Specialist · Telecom Administrator", text: "Managing desk phones, SVoIPs, iPhones and tablets, and ECVoIP phones across HQ-INDOPACOM.", kind: "job" },
+    { year: "2025", name: "CompTIA CySA+", text: "Cybersecurity analyst: threat detection, analysis and response.", kind: "cert" },
+    { year: "2025", name: "IT Specialist (GS-11)", text: "Promoted to GS-11.", kind: "job" },
+    { year: "2026", name: "IT Specialist (GS-12)", text: "Promoted to GS-12.", kind: "job" },
+    { year: "2027", name: "IT Specialist (GS-13)", text: "Next goal: GS-13.", kind: "job" },
+    { year: "2027", name: "CompTIA SecurityX", text: "Next goal: expert-level security architecture and engineering.", kind: "cert" }
   ],
 
   // Walkman. The headphones open this playlist in a player docked at the bottom.

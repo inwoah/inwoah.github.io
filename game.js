@@ -55,12 +55,12 @@
     komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
-    hero: {   // Korean middle-part perm + white windbreaker (black zip, red sleeve stripes)
-      down: ['....hhhhhh....', '..hhhHhhHhhh..', '.hhHhhhhhhHhh.', '.hhhhhsshhhhh.', '.hhhhsssshhhh.', '.hhhsssssshhh.', '.hhsksssskshh.', '.hHsksssskshH.', '.hhpssssssphh.', '..hssssssssh..',
+    hero: {   // wavy Korean middle-part perm + white windbreaker (black zip, red sleeve stripes)
+      down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhHHhh.', '.hHhhhsshhhHh.', 'hhhhHsssshHhhh', 'hhhHssssssHhhh', 'hhhsksssskshhh', 'hHhsksssskshHh', '.hHpsssssspHh.', '..hHssssssHh..',
              '...bbwwwwbb...', '..wwwwbbwwww..', '.WwrwwbbwwrwW.', '.WwrwwbbwwrwW.', '.s.wwwbbwww.s.', '...bbbbbbbb...'],
-      up:   ['....hhhhhh....', '..hhhHhhHhhh..', '.hhHhhhhhhHhh.', '.hhhhHhhHhhhh.', '.hHhhhhhhhhHh.', '.hhhhhhhhhhhh.', '.hhHhhhhhhHhh.', '.shhhhhhhhhhs.', '..hhhHhhHhhh..', '...hhhhhhhh...',
+      up:   ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhHHhh.', '.hHhhHhhHhhHh.', 'hhhHhhhhhhHhhh', 'hhHhhHhhHhhHhh', 'hhhhHhhhhHhhhh', 'hHhhhhhhhhhhHh', '.hHhhHhhHhhHh.', '..hhhhhhhhhh..',
              '...wwbbbbww...', '..wwwwwwwwww..', '.WwrwwwwwwrwW.', '.WwrwwwwwwrwW.', '.s.wwwwwwww.s.', '...bbbbbbbb...'],
-      right:['.....hhhhh....', '...hhhHhhhh...', '..hhHhhhhHhh..', '..hhhhhhhhssh.', '..hhhhhhhssss.', '..hHhhhhsssss.', '..hhhhhssskss.', '..hHhhhssskss.', '...hhhhsssssp.', '....hhssssss..',
+      right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhHHh..', '.hhHhhHhhhssh.', 'hhHhhhhhHssss.', '.hhhHhhhsssss.', 'hhHhhhhssskss.', 'hHhhHhhssskss.', '.hHhhHhsssssp.', '..hHhhssssss..',
              '....bbwwww....', '...wwwwwwbww..', '...wwwrwwbww..', '...wwwrwwbww..', '...wwwsswww...', '....bbbbbb....']
     },
     komi: {
