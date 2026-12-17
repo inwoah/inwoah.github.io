@@ -598,7 +598,8 @@
     revealTimeline(document.getElementById('modalBody'), sheet);
     lastFocus = document.activeElement;
     modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0; queue.length = 0;
-    document.getElementById('modalClose').focus();
+    document.getElementById('modalClose').focus({ preventScroll: true });
+    sheet.scrollTo(0, 0);   // always start at the top-left, never scrolled sideways
   }
   function closeModal() {
     SFX('close');

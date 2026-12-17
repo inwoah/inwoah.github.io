@@ -92,7 +92,7 @@ body{background:#2f5fd0}
 @media (max-width:600px){.modal{align-items:flex-end;padding:0}.sheet{width:100%;max-height:88%;border-radius:14px 14px 0 0;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #d62d20}}
 
 /* Achievement timeline: line down the middle, entries alternate sides */
-.timeline{position:relative;list-style:none;margin:8px 0 0;padding:0;overflow-x:clip}
+.timeline{position:relative;list-style:none;margin:8px 0 0;padding:0;overflow:hidden}
 .timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#2a2733;border-radius:2px}
 .tl{position:relative;width:50%;box-sizing:border-box;padding:0 30px 28px 0;text-align:right;opacity:0;transform:translateX(-24px);transition:opacity .45s ease-out,transform .45s ease-out}
 .tl.right{margin-left:50%;padding:0 0 28px 30px;text-align:left;transform:translateX(24px)}
@@ -221,3 +221,6 @@ body.pad-land .ss span{color:#9aa0b0}
 .pk-sum .tc-in{padding:3px;gap:2px}.pk-sum .tc-top{font-size:7px}.pk-sum .tc-top span,.pk-sum .tc-f{display:none}.pk-sum .tc-type,.pk-sum .tc-foot{font-size:6px}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .pk-again{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:26;border:0;border-radius:999px;background:#ffd54f;color:#1a1420;font:700 12px Inter,sans-serif;padding:8px 14px;box-shadow:0 3px 0 #b8860b}
+
+#modalBody{max-width:100%;overflow-x:hidden}
+.tl-card{min-width:0;overflow-wrap:anywhere}
