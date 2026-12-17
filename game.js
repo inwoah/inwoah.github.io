@@ -113,6 +113,7 @@
   const sb = (c, x, y, w, h, base, lt, dk) => { box(c, x, y, w, h, base); R(c, x + 1, y + 1, w - 2, 1, lt); R(c, x + 1, y + 1, 1, h - 2, lt); R(c, x + 1, y + h - 2, w - 2, 1, dk); R(c, x + w - 2, y + 1, 1, h - 2, dk); };
   const shadow = (c, x, y, w, h) => { c.fillStyle = 'rgba(40,24,30,.28)'; c.fillRect(x, y, w, h); };
   const WOOD = ['#b8743f', '#d4955a', '#8c5430'], WOODL = ['#c98a52', '#e2ab72', '#9c6138'];
+  const WHITE = ['#f1f1ee', '#ffffff', '#cfcfc7'], WHITEL = ['#f8f8f5', '#ffffff', '#d9d9d2'];
 
   // Tile rects. Every object is solid. "say" lines show in the text box; "@id" then opens that pop-up.
   const objects = [
@@ -120,12 +121,12 @@
       draw(c) {
         const X = this.x * T, top = 3, bot = this.y * T + 15;
         shadow(c, X + 2, bot, 30, 3);
-        sb(c, X, top, 32, bot - top, ...WOOD);
-        R(c, X + 1, top + 1, 30, 4, '#e2ab72'); R(c, X, top + 5, 32, 1, OUT);
-        sb(c, X + 3, top + 8, 13, bot - top - 13, ...WOODL); sb(c, X + 16, top + 8, 13, bot - top - 13, ...WOODL);
-        for (let i = 0; i < 3; i++) { R(c, X + 6, top + 13 + i * 6, 7, 1, '#b07443'); R(c, X + 19, top + 13 + i * 6, 7, 1, '#b07443'); }
-        R(c, X + 13, top + 18, 2, 5, OUT); R(c, X + 17, top + 18, 2, 5, OUT); R(c, X + 13, top + 18, 1, 4, '#f6d77a'); R(c, X + 17, top + 18, 1, 4, '#f6d77a');
-        R(c, X + 2, bot - 3, 28, 2, '#6e3f22');
+        sb(c, X, top, 32, bot - top, ...WHITE);
+        R(c, X + 1, top + 1, 30, 4, '#ffffff'); R(c, X, top + 5, 32, 1, OUT);
+        sb(c, X + 3, top + 8, 13, bot - top - 13, ...WHITEL); sb(c, X + 16, top + 8, 13, bot - top - 13, ...WHITEL);
+        for (let i = 0; i < 3; i++) { R(c, X + 6, top + 13 + i * 6, 7, 1, '#dcdcd4'); R(c, X + 19, top + 13 + i * 6, 7, 1, '#dcdcd4'); }
+        R(c, X + 13, top + 18, 2, 5, OUT); R(c, X + 17, top + 18, 2, 5, OUT); R(c, X + 13, top + 18, 1, 4, '#b9bcc6'); R(c, X + 17, top + 18, 1, 4, '#b9bcc6');
+        R(c, X + 2, bot - 3, 28, 2, '#c4c4bb');
       } },
     { id: 'shelf', x: 4, y: 2, w: 1, h: 1, say: ['A bookshelf packed with IT manuals and old textbooks.'],
       draw(c) {
@@ -138,7 +139,7 @@
           row.forEach((col, i) => { const h = 5 - ((i + r) % 2); R(c, X + 2 + i * 2 + (i > 2 ? 1 : 0), y + 5 - h, 2, h, col); R(c, X + 2 + i * 2 + (i > 2 ? 1 : 0), y + 5 - h, 1, 1, 'rgba(255,255,255,.5)'); });
         });
       } },
-    { id: 'resume', x: 6, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
+    { id: 'resume', x: 5, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
       draw(c) {
         const X = this.x * T + 2, Y = 6;
         R(c, X + 2, Y + 2, 13, 17, 'rgba(40,30,60,.25)');
@@ -158,8 +159,17 @@
         R(c, X + 8, Y - 16, 16, 10, '#1e6f9f'); R(c, X + 8, Y - 16, 16, 3, '#3a9fd6');
         for (let i = 0; i < 2; i++) R(c, X + 10, Y - 12 + i * 3, 4 + ((i * 5 + Math.floor(t * 3)) % 9), 1, i && on ? '#1e6f9f' : '#c9f1ff');
         R(c, X + 14, Y - 3, 4, 2, '#24262f');
-        box(c, X + 5, Y + 2, 16, 4, '#f4f4f6'); R(c, X + 6, Y + 3, 14, 1, '#c9c9d4');
-        box(c, X + 23, Y + 2, 4, 4, '#f4f4f6');
+        R(c, X + 2, Y + 1, 28, 6, '#2f5fb8'); R(c, X + 2, Y + 1, 28, 1, '#4a78cc');   // blue desk pad
+        box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
+        box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
+      } },
+    { id: 'ps5', x: 10, y: 2, w: 1, h: 1, say: [],   // decoration
+      draw(c) {
+        const X = this.x * T + 4, Y = this.y * T + 15;
+        shadow(c, X, Y, 10, 2);
+        box(c, X, Y - 20, 9, 20, '#f6f6f8'); R(c, X + 1, Y - 19, 1, 18, '#ffffff');
+        R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
+        R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
       } },
     { id: 'cart', x: 11, y: 4, w: 2, h: 1, say: ['A rolling cart. Badges are lined up on it!', '@cart'],
       draw(c) {
@@ -192,9 +202,9 @@
         sb(c, X, Y - 8, 32, 12, ...WOOD);
         sb(c, X + 1, Y, 30, 46, '#f6f1e8', '#ffffff', '#d9d2c3');
         sb(c, X + 5, Y + 2, 22, 10, '#ffffff', '#ffffff', '#dcdce6');
-        box(c, X + 1, Y + 15, 30, 31, '#e86f8e'); R(c, X + 2, Y + 16, 28, 3, '#ffa3ba');
-        for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) { const qx = X + 4 + xx * 9, qy = Y + 22 + yy * 8; R(c, qx, qy, 6, 5, (xx + yy) % 2 ? '#ffa3ba' : '#c9506f'); }
-        R(c, X + 1, Y + 44, 30, 2, '#b23f5c');
+        box(c, X + 1, Y + 15, 30, 31, '#3d6ec4'); R(c, X + 2, Y + 16, 28, 3, '#7fa6ec');
+        for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) { const qx = X + 4 + xx * 9, qy = Y + 22 + yy * 8; R(c, qx, qy, 6, 5, (xx + yy) % 2 ? '#7fa6ec' : '#2b4f97'); }
+        R(c, X + 1, Y + 44, 30, 2, '#24427f');
         sb(c, X, Y + 45, 32, 4, ...WOOD);
       } },
     { id: 'walkman', x: 3, y: 7, w: 1, h: 1, say: ['A Walkman with headphones plugged in.', '@walkman'],
@@ -230,24 +240,38 @@
     R(c, 0, 0, bg.width, bg.height, '#0f0c14');
     const inX = T, inW = (COLS - 2) * T, floorY = 2 * T, floorH = (ROWS - 3) * T;
     // back wall: panels, top trim and ceiling edge, baseboard
-    R(c, inX, 2, inW, 2 * T - 2, '#b9c6da');
-    R(c, inX, 2, inW, 3, '#e9eef6'); R(c, inX, 5, inW, 1, '#8e9bb3');
-    for (let x = inX; x < inX + inW; x += 8) { R(c, x, 8, 1, 2 * T - 14, '#a6b4cc'); R(c, x + 1, 8, 1, 2 * T - 14, '#cbd6e6'); }
-    R(c, inX, 2 * T - 6, inW, 1, '#8e9bb3'); R(c, inX, 2 * T - 5, inW, 5, '#9b6a45'); R(c, inX, 2 * T - 5, inW, 1, '#c08a5d'); R(c, inX, 2 * T - 1, inW, 1, '#5e3a22');
+    R(c, inX, 2, inW, 2 * T - 2, '#f4f4f1');
+    R(c, inX, 2, inW, 3, '#ffffff'); R(c, inX, 5, inW, 1, '#dcdcd5');
+    for (let x = inX; x < inX + inW; x += 8) { R(c, x, 8, 1, 2 * T - 14, '#e8e8e3'); R(c, x + 1, 8, 1, 2 * T - 14, '#fbfbf8'); }
+    R(c, inX, 2 * T - 6, inW, 1, '#d6d6cf'); R(c, inX, 2 * T - 5, inW, 5, '#ebebe5'); R(c, inX, 2 * T - 5, inW, 1, '#ffffff'); R(c, inX, 2 * T - 1, inW, 1, '#b9b9b0');
     R(c, inX, 0, inW, 2, '#5a6378');
-    // window with curtains
-    const wx = 10 * T + 10, wy = 6;
-    box(c, wx - 1, wy, 30, 21, '#f4f1ea'); R(c, wx + 2, wy + 3, 24, 15, '#8fd0ff'); R(c, wx + 2, wy + 3, 24, 5, '#bfe6ff'); R(c, wx + 2, wy + 13, 24, 5, '#7fc46a');
-    R(c, wx + 13, wy + 3, 2, 15, '#f4f1ea'); R(c, wx + 2, wy + 10, 24, 1, '#f4f1ea');
-    box(c, wx - 4, wy - 1, 7, 24, '#f08a7a'); box(c, wx + 25, wy - 1, 7, 24, '#f08a7a'); R(c, wx - 3, wy, 2, 22, '#ffb3a6'); R(c, wx + 26, wy, 2, 22, '#ffb3a6');
-    R(c, wx - 5, wy - 2, 38, 2, '#9b6a45');
+    // electric skateboard mounted on the wall (underside: battery box, hub-motor wheels)
+    { const X = 6 * T + 1, Y = 12;
+      R(c, X + 5, Y - 2, 2, 11, '#c9c9c0'); R(c, X + 23, Y - 2, 2, 11, '#c9c9c0');            // wall hooks
+      box(c, X + 1, Y - 3, 5, 3, '#26262e'); box(c, X + 1, Y + 6, 5, 3, '#26262e'); box(c, X + 24, Y - 3, 5, 3, '#26262e'); box(c, X + 24, Y + 6, 5, 3, '#26262e');
+      R(c, X + 2, Y - 2, 3, 1, '#5a5c68'); R(c, X + 25, Y - 2, 3, 1, '#5a5c68');
+      box(c, X, Y, 30, 7, '#1d1d23'); R(c, X + 1, Y + 1, 28, 1, '#3a3a44');
+      box(c, X + 8, Y + 1, 14, 5, '#3d404c'); R(c, X + 9, Y + 2, 12, 1, '#5d6170'); R(c, X + 19, Y + 4, 2, 1, '#4fd0ff'); }
+    // big window (spans most of the right wall), panes, and a sill lined with little toys
+    const wx = 8 * T, wy = 4, ww = 78, wh = 21;
+    box(c, wx, wy, ww, wh, '#dcdcd4');
+    R(c, wx + 2, wy + 2, ww - 4, wh - 4, '#8fd0ff'); R(c, wx + 2, wy + 2, ww - 4, 6, '#bfe6ff');
+    R(c, wx + 2, wy + wh - 8, ww - 4, 2, '#a7d98f'); R(c, wx + 2, wy + wh - 6, ww - 4, 4, '#7fc46a');
+    for (let i = 0; i < 3; i++) R(c, wx + 12 + i * 22, wy + wh - 12, 5, 6, '#5aa357');       // distant trees
+    R(c, wx + 20, wy + 6, 7, 2, '#ffffff'); R(c, wx + 52, wy + 9, 9, 2, '#ffffff');        // clouds
+    R(c, wx + 26, wy + 2, 2, wh - 4, '#dcdcd4'); R(c, wx + 51, wy + 2, 2, wh - 4, '#dcdcd4');
+    R(c, wx + 2, wy + 2, ww - 4, 1, '#ffffff');
+    box(c, wx - 2, wy + wh - 1, ww + 2, 4, '#f6f6f2');                                        // sill
+    const toys = [['#e53935', '#ffd54f'], ['#ffd54f', '#e53935'], ['#43a047', '#ffcc80'], ['#1e88e5', '#ffffff'], ['#8e24aa', '#ffcc80'], ['#fb8c00', '#6d4c41'], ['#e53935', '#ffffff'], ['#00acc1', '#ffd54f'], ['#ffd54f', '#43a047']];
+    toys.forEach(([body, head], i) => { const tx = wx + 4 + i * 8 + (i % 2), ty = wy + wh - 1;
+      box(c, tx, ty - 7, 5, 4, head); box(c, tx, ty - 4, 5, 4, body); R(c, tx + 1, ty - 6, 1, 1, OUT); R(c, tx + 3, ty - 6, 1, 1, OUT); });
     // wood planks: horizontal boards, staggered seams, grain
     for (let y = floorY; y < floorY + floorH; y += 6) {
       const row = (y - floorY) / 6;
-      R(c, inX, y, inW, 6, row % 2 ? '#c88a52' : '#cf9259');
-      R(c, inX, y, inW, 1, '#dea56c'); R(c, inX, y + 5, inW, 1, '#9a6036');
-      for (let x = inX + ((row * 29) % 40); x < inX + inW; x += 40) { R(c, x, y, 1, 6, '#9a6036'); R(c, x + 1, y + 1, 1, 4, '#dea56c'); }
-      for (let x = inX + ((row * 13) % 23) + 5; x < inX + inW; x += 23) R(c, x, y + 3, 5, 1, '#b77a46');
+      R(c, inX, y, inW, 6, row % 2 ? '#d8c3a0' : '#dfcba8');
+      R(c, inX, y, inW, 1, '#ecdcbe'); R(c, inX, y + 5, inW, 1, '#b9a27c');
+      for (let x = inX + ((row * 29) % 40); x < inX + inW; x += 40) { R(c, x, y, 1, 6, '#b9a27c'); R(c, x + 1, y + 1, 1, 4, '#ecdcbe'); }
+      for (let x = inX + ((row * 13) % 23) + 5; x < inX + inW; x += 23) R(c, x, y + 3, 5, 1, '#cbb58f');
     }
     // patterned rug
     const rug = []; MAP.forEach((row, y) => [...row].forEach((ch, x) => ch === 'r' && rug.push([x, y])));
@@ -264,7 +288,7 @@
     R(c, 0, floorY, inX, floorH, '#0f0c14'); R(c, inX + inW, floorY, T, floorH, '#0f0c14');
     // sunlight from the window
     c.fillStyle = 'rgba(255,246,210,.16)';
-    c.beginPath(); c.moveTo(wx, floorY); c.lineTo(wx + 28, floorY); c.lineTo(wx + 6, floorY + 50); c.lineTo(wx - 24, floorY + 50); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(wx + 4, floorY); c.lineTo(wx + ww - 4, floorY); c.lineTo(wx + ww - 30, floorY + 50); c.lineTo(wx - 26, floorY + 50); c.closePath(); c.fill();
     // ambient shadows under the back wall and along the sides
     c.fillStyle = 'rgba(30,20,40,.18)'; c.fillRect(inX, floorY, inW, 3); c.fillRect(inX, floorY, 3, floorH); c.fillRect(inX + inW - 3, floorY, 3, floorH);
     // door mat
@@ -344,6 +368,7 @@
   let heartT = 0;
   // Check the thing in front of you: pop-ups open right away.
   function checkObject(o) {
+    if (!o.say.length) return;   // decoration only
     const pop = o.say.find(l => l.startsWith('@'));
     if (pop) open(pop.slice(1)); else caption(o.say[0]);
   }
