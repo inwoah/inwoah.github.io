@@ -49,16 +49,16 @@
   // ---------- Characters (original designs) ----------
   // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
   const PAL = {
-    hero: { h: '#1e1719', H: '#5c4842', f: '#4f3d38', F: '#9c8070', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', w: '#f6f6f3', W: '#c8ccd6', b: '#1c1c24', r: '#d8252d', n: '#24242c' },
+    hero: { h: '#121014', H: '#3c3844', f: '#4f3d38', F: '#9c8070', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', w: '#f6f6f3', W: '#c8ccd6', b: '#1c1c24', r: '#d8252d', n: '#24242c' },
     komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
-    hero: {   // big fluffy hair + white windbreaker (black zip, red sleeve stripes)
-      down: ['hhhhhhhhhhhhhh', 'hhhHHhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhshhhhshhhh', 'hhhsssssssshhh', 'hhhsksssskshhh', 'hhhsksssskshhh', '.hhpssssssphh.', '..hssssssssh..',
+    hero: {   // messy black hair + white windbreaker (black zip, red sleeve stripes)
+      down: ['hhhhhhhhhhhhhh', 'hhhHHhhhhHhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', '.hhshhsshhshh.', '.hhsksssskshh.', '.hhsksssskshh.', '.hhpssssssphh.', '..hssssssssh..',
              '...bbwwwwbb...', '..wwwwbbwwww..', '.WwrwwbbwwrwW.', '.WwrwwbbwwrwW.', '.s.wwwbbwww.s.', '...bbbbbbbb...'],
-      up:   ['hhhhhhhhhhhhhh', 'hhhHHhhhhHHhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..',
+      up:   ['hhhhhhhhhhhhhh', 'hhhHHhhhhHHhhh', 'hhhhhhhhhhhhhh', 'hhHhhhhhhhhHhh', 'hhhhhhhhhhhhhh', 'hhhhhHhhHhhhhh', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..',
              '...wwbbbbww...', '..wwwwwwwwww..', '.WwrwwwwwwrwW.', '.WwrwwwwwwrwW.', '.s.wwwwwwww.s.', '...bbbbbbbb...'],
-      right:['hhhhhhhhhhhhh.', 'hhHHhhhhhhhhh.', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhsshh.', 'hhhhhhhssssss.', 'hhhhhhhssskss.', 'hhhhhhhssskss.', '.hhhhhhsssssp.', '..hhhhssssss..',
+      right:['hhhhhhhhhhhhh.', 'hhhHHhhhhhhhh.', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhh.', 'hhhhhhhshhhsh.', 'hhhhhhhssskss.', '.hhhhhhssskss.', '.hhhhhhsssssp.', '..hhhhssssss..',
              '....bbwwww....', '...wwwwwwbww..', '...wwwrwwbww..', '...wwwrwwbww..', '...wwwsswww...', '....bbbbbb....']
     },
     komi: {
@@ -79,10 +79,10 @@
   };
   // Komi's cat ears sit on top of her head.
   const EARS = {
-  hero: {   // big, fluffy hair: a round dome on top
-    down:  ['....hhhhhh....', '..hhhhhhhhhh..', '.hhhhHHHhhhhh.'],
-    up:    ['....hhhhhh....', '..hhhhhhhhhh..', '.hhhhHHHhhhhh.'],
-    right: ['...hhhhhh.....', '.hhhhhhhhhh...', 'hhhhHHHHhhhh..']
+  hero: {   // messy black hair with spiky tufts and a jagged fringe
+    down:  ['...h..h..h....', '..hhhhhhhhhh..', '.hhhhhhhhhhhh.'],
+    up:    ['....h..h..h...', '..hhhhhhhhhh..', '.hhhhhhhhhhhh.'],
+    right: ['....h..h......', '..hhhhhhhhh...', '.hhhhhhhhhhh..']
   },
   komi: {
     down:  ['..h........h..', '..hh......hh..', '..hgh....hgh..'],
