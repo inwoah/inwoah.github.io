@@ -47,6 +47,10 @@ window.SITE = {
     { year: "2027", name: "CompTIA SecurityX", text: "Next goal: expert-level security architecture and engineering.", kind: "cert" }
   ],
 
+  // Walkman: plays this song's 30-second Apple Music preview right in the page (looped).
+  // Looked up by name on Apple's public iTunes Search. Set to null to use the playlist below instead.
+  song: { title: "Revival in the Air", artist: "Forrest Frank" },
+
   // Walkman. The headphones open this playlist in a player docked at the bottom.
   // Paste any Apple Music or Spotify playlist/album/artist link here.
   // Apple Music and Spotify play 30-second previews unless the visitor is signed in.

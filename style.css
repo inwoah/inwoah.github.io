@@ -17,9 +17,13 @@ button{font:inherit;cursor:pointer}
 #stage{position:relative;line-height:0}
 #room{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border-radius:6px;box-shadow:0 0 0 4px #2a2733,0 0 0 8px #d62d20,10px 10px 0 8px #2a2733;background:#1a1420}
 .hint{margin:16px 0 0;font-size:13px;color:var(--muted);text-align:center;padding:0 16px}
-.np{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:8px 8px 8px 14px;font-size:13px;max-width:calc(100% - 24px)}
+.np{position:fixed;right:12px;top:74px;z-index:30;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:4px 4px 4px 10px;font-size:12px;border-radius:999px;max-width:min(320px,calc(100% - 24px));box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.np span::before{content:'\266A  ';display:inline-block;animation:npb 1s steps(2) infinite}
+@keyframes npb{50%{transform:translateY(-2px)}}
+body.pad-port .np,body.pad-land .np{top:calc(8px + env(safe-area-inset-top))}
 .np span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.np button{background:#fff;color:var(--ink);border:0;padding:8px 10px;font-size:12px;font-weight:700;min-height:36px}
+.np button{background:#fff;color:var(--ink);border:0;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;min-height:26px}
+.np button[hidden]{display:none}
 
 .modal{position:fixed;inset:0;z-index:10;background:rgba(17,17,17,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #game[hidden],.dock[hidden],.modal[hidden],.classic[hidden],.dialog[hidden],.pad[hidden],.np[hidden]{display:none}

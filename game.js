@@ -55,12 +55,12 @@
     komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
-    hero: {   // low taper fade + comb over + white windbreaker (black zip, red sleeve stripes)
-      down: ['....hhhhhh....', '..hhHHHHhhh...', '.hhHhhhhhHhhh.', '.hhhhhhhhhhsh.', '.fhhhhhhssssf.', '.fhhssssssssf.', '.FssksssskssF.', '.FssksssskssF.', '..pssssssssp..', '...ssssssss...',
+    hero: {   // spiky anime hair with a shine band + white windbreaker (black zip, red sleeve stripes)
+      down: ['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhHhhhhHHhhh.', '.hhhhhhhhhhhh.', '.hhhhshhhshhh.', '.hhhsssshssshh', '.hhsksssskshh.', '.hHsksssskshH.', '..hpssssssph..', '...ssssssss...',
              '...bbwwwwbb...', '..wwwwbbwwww..', '.WwrwwbbwwrwW.', '.WwrwwbbwwrwW.', '.s.wwwbbwww.s.', '...bbbbbbbb...'],
-      up:   ['....hhhhhh....', '...hhhHHHHhh..', '.hhhHhhhhhHhh.', '.hhhhhhhhhhhh.', '.hhHhhhhhhhhh.', '.fhhhhhhhhhhf.', '.ffhhhhhhhhff.', '.FffffffffffF.', '..FFFFFFFFFF..', '...ssssssss...',
+      up:   ['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhHhhhhHHhhh.', '.hhhhhhhhhhhh.', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..', '...shhhhhhs...',
              '...wwbbbbww...', '..wwwwwwwwww..', '.WwrwwwwwwrwW.', '.WwrwwwwwwrwW.', '.s.wwwwwwww.s.', '...bbbbbbbb...'],
-      right:['.....hhhhh....', '...hhHHHHhh...', '..hhhhhhhHhh..', '..hhhhhhhhhhh.', '..hhhhhhhhsss.', '..fhhhhhsssss.', '..ffFFFssskss.', '..fFFFFssskss.', '...FFsssssssp.', '....ssssssss..',
+      right:['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhhhhhhHhhhh.', 'hhhhhhhhhhhhh.', '.hhhhhhhssshs.', 'hhhhhhhssssss.', '.hHhhhhssskss.', '.hhHhhhssskss.', '..hhhhhsssssp.', '...hhhssssss..',
              '....bbwwww....', '...wwwwwwbww..', '...wwwrwwbww..', '...wwwrwwbww..', '...wwwsswww...', '....bbbbbb....']
     },
     komi: {
@@ -80,7 +80,13 @@
             side:  [['.....tt.tt....', '.....tt.tt....', '.....ff.ff....'], ['....tt...tt...', '...ff.....ff..', '..............'], ['.....tttt.....', '......tt......', '......ff......']] }
   };
   // Komi's cat ears sit on top of her head.
-  const EARS = { komi: {
+  const EARS = {
+  hero: {   // spiky anime tufts on top
+    down:  ['.....h...h....', '....hhh.hhh...', '...hhhhhhhhh..'],
+    up:    ['....h...h.....', '...hhh.hhh....', '..hhhhhhhhh...'],
+    right: ['...h...h......', '..hhh.hhh.....', '.hhhhhhhhhh...']
+  },
+  komi: {
     down:  ['..h........h..', '..hh......hh..', '..hgh....hgh..'],
     up:    ['..h........h..', '..hh......hh..', '..hhh....hhh..'],
     right: ['.....h...h....', '.....hh..hh...', '....hgh.hgh...']
@@ -214,7 +220,7 @@
   const walkable = (x, y) => {
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
     if (MAP[y][x] === 'W') return false;
-    return !objAt(x, y);
+    return !objAt(x, y) && !(typeof komi !== 'undefined' && komi.x === x && komi.y === y);
   };
 
   // ---------- Room drawing (cached) ----------
@@ -275,7 +281,7 @@
   const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dur: STEP, dir, step: 0 });
   const hero = mk('hero', 6, 4, 'down');
   if (/[?&]test\b/.test(location.search)) window.__hero = hero;   // for automated checks
-  const komi = mk('komi', 6, 3, 'down');
+  const komi = mk('komi', 8, 3, 'up');   // she hangs out at the PC, back to the room
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function startMove(a, nx, ny) { a.run = running; a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.5 : 1); if (running) setTimeout(() => puff(a), 0); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
@@ -317,10 +323,8 @@
     const nx = hero.x + dx, ny = hero.y + dy;
     if (!walkable(nx, ny)) { bump(); return; }
     if (dx && !dy) hero.dir = faceOf(dx, 0); else if (dy && !dx) hero.dir = faceOf(0, dy);
-    const ox = hero.x, oy = hero.y;
-    if (!dlg.hidden) dlg.hidden = true;
+        if (!dlg.hidden) dlg.hidden = true;
     startMove(hero, nx, ny);
-    if (!(komi.x === ox && komi.y === oy)) { komi.dir = dirTo(komi, ox, oy); startMove(komi, ox, oy); }
     if (MAP[ny][nx] === 'm') pendingMat = true;
   }
   let bumpT = 0; function bump() { bumpT = 0.25; }
@@ -349,13 +353,19 @@
     if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; return; }
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
     if (komi.x === fx && komi.y === fy) {
-      komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];
+      komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];   // face you
       heartT = 1.2; caption(komiLine()); return;
     }
     const o = objAt(fx, fy);
     if (o) checkObject(o);
   }
   // A quick click or tap right on a piece of furniture opens it, wherever you're standing.
+  // Komi turns toward you; when the textbox closes she goes back to her screen.
+  const komiFace = () => Math.abs(hero.x - komi.x) > Math.abs(hero.y - komi.y) ? (hero.x > komi.x ? 'right' : 'left') : (hero.y > komi.y ? 'down' : 'up');
+  function komiAtScreen(cx, cy) {
+    const r = cv.getBoundingClientRect(), x = (cx - r.left) * VW / r.width, y = (cy - r.top) * VH / r.height;
+    return Math.floor(x / T) === komi.x && y >= (komi.y - 1) * T && y < (komi.y + 1) * T;
+  }
   function objectAtScreen(cx, cy) {
     const r = cv.getBoundingClientRect(), x = (cx - r.left) * VW / r.width, y = (cy - r.top) * VH / r.height;
     const tx = Math.floor(x / T), ty = Math.floor(y / T);
@@ -382,6 +392,7 @@
   // ---------- Input: click furniture (mouse) ----------
   cv.addEventListener('click', e => {
     if (modalOpen) return;
+    if (komiAtScreen(e.clientX, e.clientY)) { komi.dir = komiFace(); heartT = 1.2; caption(komiLine()); return; }
     const o = objectAtScreen(e.clientX, e.clientY);
     if (o) { hero.dir = faceOf(Math.sign(o.x - hero.x), Math.sign(o.y - hero.y)); checkObject(o); }
   });
@@ -417,7 +428,7 @@
   press('btnA', () => { if (!modalOpen) interact(); });
   press('btnB', () => { if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
   press('btnStart', () => { modalOpen ? closeModal() : open('menu'); });
-  press('btnSelect', () => { if (dock.url) dock.toggle(); else music.toggle(); caption(music.playing ? 'Music on.' : 'Music off.'); });
+  press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
   // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
   padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
   if (touch) { padEl.hidden = false; document.body.classList.add('has-pad'); }
@@ -426,6 +437,7 @@
   let modalOpen = false, last = performance.now(), cam = { x: 0, y: 0 }, bubbleT = 4;
   function update(dt) {
     bumpT = Math.max(0, bumpT - dt);
+    if (dlg.hidden && komi.dir !== 'up') komi.dir = 'up';   // back to the computer
     for (const a of [hero, komi]) if (a.t < 1) {
       a.t = Math.min(1, a.t + dt / a.dur);
       a.px = a.fx + (a.x - a.fx) * a.t; a.py = a.fy + (a.y - a.fy) * a.t;
@@ -554,6 +566,7 @@
   let lastFocus = null;
   function open(id) {
     if (id === 'walkman') {
+      if (song.info) { song.toggle(); caption(song.playing ? 'Now playing: ' + song.label() + '.' : 'Music off.'); return; }
       if (dock.url) { dock.toggle(); caption(dock.open ? 'Headphones on. Press play.' : 'Music off.'); return; }
       music.toggle();
       caption(music.playing ? 'Now playing: ' + music.current() : 'Music off.');
@@ -578,7 +591,7 @@
   document.getElementById('modalBody').addEventListener('click', e => {
     const b = e.target.closest('[data-go]'); if (!b) return;
     const id = b.dataset.go; closeModal();
-    if (id === 'music') { if (dock.url) dock.toggle(); else music.toggle(); }
+    if (id === 'music') musicToggle();
     else if (id === 'classic') setClassic(true);
     else open(id);
   });
@@ -667,10 +680,11 @@
   const musicBtn = document.getElementById('musicBtn');
   function setNP(text) {
     const np = document.getElementById('nowPlaying');
-    if (text) { document.getElementById('npText').textContent = 'Now playing: ' + text; np.hidden = false; musicBtn.textContent = 'Music: on'; }
+    if (text) { document.getElementById('npText').textContent = text; np.hidden = false; musicBtn.textContent = 'Music: on'; }
     else { np.hidden = true; musicBtn.textContent = 'Music: off'; }
   }
-  musicBtn.addEventListener('click', () => dock.url ? dock.toggle() : music.toggle());
+  const musicToggle = () => song.info ? song.toggle() : dock.url ? dock.toggle() : music.toggle();
+  musicBtn.addEventListener('click', musicToggle);
 
   // Streaming playlist docked at the bottom, so it keeps playing while you walk around.
   function embedUrl(u) {
@@ -683,6 +697,37 @@
     } catch (e) {}
     return '';
   }
+  // One song's Apple Music preview, played with a plain <audio> so it works without signing in.
+  const song = {
+    info: S.song || null, src: '', audio: null, playing: false,
+    label() { return this.info.title + ' by ' + this.info.artist; },
+    lookup() {   // iTunes Search via JSONP (no CORS needed); done at load so a tap can start playback right away
+      if (!this.info) return Promise.resolve('');
+      if (this._p) return this._p;
+      return this._p = new Promise(res => {
+        const cb = '__songCb' + Date.now(), sc = document.createElement('script');
+        const done = v => { delete window[cb]; sc.remove(); res(v); };
+        window[cb] = data => {
+          const want = this.info.artist.toLowerCase(), t = this.info.title.toLowerCase();
+          const hits = (data && data.results || []).filter(r => r.previewUrl && (r.artistName || '').toLowerCase().includes(want));
+          const best = hits.find(r => (r.trackName || '').toLowerCase().includes(t)) || hits[0];
+          this.src = best ? best.previewUrl : ''; done(this.src);
+        };
+        sc.onerror = () => done('');
+        sc.src = 'https://itunes.apple.com/search?entity=song&limit=10&callback=' + cb + '&term=' + encodeURIComponent(this.info.title + ' ' + this.info.artist);
+        document.head.appendChild(sc); setTimeout(() => done(this.src), 8000);
+      });
+    },
+    toggle() { this.playing ? this.stop() : this.start(); },
+    start() {
+      this.playing = true; music.playing = true; setNP(this.info.title + ' · ' + this.info.artist); document.getElementById('npSkip').hidden = true;
+      if (!this.audio) { this.audio = new Audio(); this.audio.loop = true; }
+      const go = () => { if (!this.playing) return; if (!this.src) { this.stop(); caption("Couldn't load the song preview."); return; } if (this.audio.src !== this.src) this.audio.src = this.src; this.audio.play().catch(() => {}); };
+      if (this.src) go(); else { this.audio.play().catch(() => {}); this.lookup().then(go); }   // play() inside the tap unlocks audio on iPhone
+    },
+    stop() { this.playing = false; music.playing = false; if (this.audio) this.audio.pause(); setNP(null); document.getElementById('npSkip').hidden = false; }
+  };
+  song.lookup();
   const dockEl = document.getElementById('dock');
   const dock = {
     url: embedUrl(S.playlist && S.playlist.url), open: false,
@@ -702,8 +747,8 @@
     }
   };
   document.getElementById('dockClose').addEventListener('click', () => dock.close());
-  document.getElementById('npSkip').addEventListener('click', () => music.next());
-  document.getElementById('npStop').addEventListener('click', () => music.stop());
+  document.getElementById('npSkip').addEventListener('click', () => { if (song.playing) { song.audio.currentTime = 0; song.audio.play().catch(() => {}); } else music.next(); });
+  document.getElementById('npStop').addEventListener('click', () => song.playing ? song.stop() : music.stop());
 
   // ---------- Classic view ----------
   const classic = document.getElementById('classic');
