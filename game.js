@@ -117,9 +117,9 @@
 
   // Tile rects. Every object is solid. "say" lines show in the text box; "@id" then opens that pop-up.
   const objects = [
-    { id: 'closet', x: 1, y: 2, w: 2, h: 1, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
+    { id: 'closet', x: 1, y: 8, w: 2, h: 2, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
       draw(c) {
-        const X = this.x * T, top = 3, bot = this.y * T + 15;
+        const X = this.x * T, bot = (this.y + this.h) * T - 1, top = bot - 44;
         shadow(c, X + 2, bot, 30, 3);
         sb(c, X, top, 32, bot - top, ...WHITE);
         R(c, X + 1, top + 1, 30, 4, '#ffffff'); R(c, X, top + 5, 32, 1, OUT);
@@ -127,17 +127,6 @@
         for (let i = 0; i < 3; i++) { R(c, X + 6, top + 13 + i * 6, 7, 1, '#dcdcd4'); R(c, X + 19, top + 13 + i * 6, 7, 1, '#dcdcd4'); }
         R(c, X + 13, top + 18, 2, 5, OUT); R(c, X + 17, top + 18, 2, 5, OUT); R(c, X + 13, top + 18, 1, 4, '#b9bcc6'); R(c, X + 17, top + 18, 1, 4, '#b9bcc6');
         R(c, X + 2, bot - 3, 28, 2, '#c4c4bb');
-      } },
-    { id: 'shelf', x: 4, y: 2, w: 1, h: 1, say: ['A bookshelf packed with IT manuals and old textbooks.'],
-      draw(c) {
-        const X = this.x * T, top = 6, bot = this.y * T + 15;
-        shadow(c, X + 2, bot, 14, 3);
-        sb(c, X, top, 16, bot - top, ...WOOD);
-        const books = [['#d64933', '#2f6fd6', '#f2c14e', '#4aa35a', '#8a4fc0'], ['#2f6fd6', '#e8e1cf', '#d64933', '#f2c14e', '#3a3a48'], ['#4aa35a', '#f2c14e', '#e8e1cf', '#d64933', '#2f6fd6']];
-        books.forEach((row, r) => {
-          const y = top + 3 + r * 7; R(c, X + 2, y + 5, 12, 1, '#6e3f22');
-          row.forEach((col, i) => { const h = 5 - ((i + r) % 2); R(c, X + 2 + i * 2 + (i > 2 ? 1 : 0), y + 5 - h, 2, h, col); R(c, X + 2 + i * 2 + (i > 2 ? 1 : 0), y + 5 - h, 1, 1, 'rgba(255,255,255,.5)'); });
-        });
       } },
     { id: 'resume', x: 5, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
       draw(c) {
@@ -211,19 +200,20 @@
         R(c, X + 9, Y - 22, 1, 7, '#55576a'); R(c, X + 9, Y - 20, 1, 3, '#6fb8ff');
         if (Math.floor(t * 1.5) % 2 === 0) R(c, X - 2, Y - 21, 2, 2, '#ff4136');
       } },
-    { id: 'bed', x: 1, y: 7, w: 2, h: 3, say: ["In Woo's bed. Not sleepy yet."],
-      draw(c) {
-        const X = this.x * T, Y = this.y * T;
-        shadow(c, X + 2, Y + 46, 30, 3);
-        sb(c, X, Y - 8, 32, 12, ...WOOD);
-        sb(c, X + 1, Y, 30, 46, '#f6f1e8', '#ffffff', '#d9d2c3');
-        sb(c, X + 5, Y + 2, 22, 10, '#ffffff', '#ffffff', '#dcdce6');
-        box(c, X + 1, Y + 15, 30, 31, '#3d6ec4'); R(c, X + 2, Y + 16, 28, 3, '#7fa6ec');
-        for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) { const qx = X + 4 + xx * 9, qy = Y + 22 + yy * 8; R(c, qx, qy, 6, 5, (xx + yy) % 2 ? '#7fa6ec' : '#2b4f97'); }
-        R(c, X + 1, Y + 44, 30, 2, '#24427f');
-        sb(c, X, Y + 45, 32, 4, ...WOOD);
+    { id: 'bed', x: 1, y: 2, w: 4, h: 2, say: ["In Woo's queen bed. Not sleepy yet."],
+      draw(c) {   // headboard on the left, lying left to right
+        const X = this.x * T, Y = this.y * T - 4, W = 64, H = 34;
+        shadow(c, X + 2, Y + H, W - 2, 3);
+        sb(c, X, Y - 6, 8, H + 6, ...WOOD);                                        // headboard
+        sb(c, X + 7, Y, W - 8, H, '#f6f1e8', '#ffffff', '#d9d2c3');                // mattress
+        sb(c, X + 9, Y + 2, 11, 14, '#ffffff', '#ffffff', '#dcdce6');              // two pillows
+        sb(c, X + 9, Y + 17, 11, 14, '#ffffff', '#ffffff', '#dcdce6');
+        box(c, X + 23, Y + 1, W - 25, H - 2, '#3d6ec4'); R(c, X + 24, Y + 2, 3, H - 4, '#7fa6ec');   // blue blanket
+        for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 4; xx++) { const qx = X + 30 + xx * 8, qy = Y + 4 + yy * 10; R(c, qx, qy, 5, 7, (xx + yy) % 2 ? '#7fa6ec' : '#2b4f97'); }
+        R(c, X + W - 3, Y + 1, 2, H - 2, '#24427f');
+        sb(c, X + W - 2, Y + 2, 4, H - 2, ...WOOD);                                // footboard
       } },
-    { id: 'walkman', x: 3, y: 7, w: 1, h: 1, say: ['A Walkman with headphones plugged in.', '@walkman'],
+    { id: 'walkman', x: 5, y: 2, w: 1, h: 1, say: ['A Walkman with headphones plugged in.', '@walkman'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
         shadow(c, X + 2, Y + 15, 13, 3);
@@ -261,13 +251,13 @@
     for (let x = inX; x < inX + inW; x += 8) { R(c, x, 8, 1, 2 * T - 14, '#e8e8e3'); R(c, x + 1, 8, 1, 2 * T - 14, '#fbfbf8'); }
     R(c, inX, 2 * T - 6, inW, 1, '#d6d6cf'); R(c, inX, 2 * T - 5, inW, 5, '#ebebe5'); R(c, inX, 2 * T - 5, inW, 1, '#ffffff'); R(c, inX, 2 * T - 1, inW, 1, '#b9b9b0');
     R(c, inX, 0, inW, 2, '#5a6378');
-    // electric skateboard mounted on the wall (underside: battery box, hub-motor wheels)
-    { const X = 6 * T + 1, Y = 12;
-      R(c, X + 5, Y - 2, 2, 11, '#c9c9c0'); R(c, X + 23, Y - 2, 2, 11, '#c9c9c0');            // wall hooks
-      box(c, X + 1, Y - 3, 5, 3, '#26262e'); box(c, X + 1, Y + 6, 5, 3, '#26262e'); box(c, X + 24, Y - 3, 5, 3, '#26262e'); box(c, X + 24, Y + 6, 5, 3, '#26262e');
-      R(c, X + 2, Y - 2, 3, 1, '#5a5c68'); R(c, X + 25, Y - 2, 3, 1, '#5a5c68');
-      box(c, X, Y, 30, 7, '#1d1d23'); R(c, X + 1, Y + 1, 28, 1, '#3a3a44');
-      box(c, X + 8, Y + 1, 14, 5, '#3d404c'); R(c, X + 9, Y + 2, 12, 1, '#5d6170'); R(c, X + 19, Y + 4, 2, 1, '#4fd0ff'); }
+    // electric skateboard mounted vertically on the wall: black grip, brown deck edge, black wheels
+    { const X = 6 * T + 4, Y = 3;
+      R(c, X - 2, Y + 7, 13, 2, '#c9c9c0'); R(c, X - 2, Y + 16, 13, 2, '#c9c9c0');               // wall brackets
+      [[X - 3, Y + 2], [X + 9, Y + 2], [X - 3, Y + 18], [X + 9, Y + 18]].forEach(([x, y]) => { box(c, x, y, 3, 5, '#1d1d22'); R(c, x + 1, y + 1, 1, 1, '#3a3a44'); });
+      box(c, X, Y, 9, 25, '#8c5430'); R(c, X + 1, Y + 1, 7, 1, '#b8743f');                      // brown rim
+      R(c, X + 2, Y + 2, 5, 21, '#141418'); R(c, X + 2, Y + 2, 1, 21, '#26262c');               // black grip tape
+      R(c, X + 3, Y + 1, 3, 1, '#8c5430'); R(c, X + 3, Y + 23, 3, 1, '#8c5430'); }
     // big window (spans most of the right wall), panes, and a sill lined with little toys
     const wx = 8 * T, wy = 4, ww = 78, wh = 21;
     box(c, wx, wy, ww, wh, '#dcdcd4');
@@ -892,10 +882,9 @@
       { n: 'Walkman', t: 'Gear', r: 1, a: artOf('walkman', objArt('walkman', 16, 22)), f: 'Now playing: Forrest Frank.', p: 80 },
       { n: 'Blue Battlestation', t: 'Gear', r: 1, a: artOf('pc', objArt('computer', 8, 20)), f: 'Blue desk pad, blue keyboard, zero dust.', p: 100 },
       { n: 'Window-Sill Toys', t: 'Item', r: 0, a: artOf('toys', toyArt), f: 'A whole squad, lined up in the sun.', p: 30 },
-      { n: 'Bookshelf', t: 'Item', r: 0, a: artOf('shelf', objArt('shelf', 16, 20)), f: 'IT manuals, mostly. Some manga.', p: 40 },
-      { n: 'White Wardrobe', t: 'Item', r: 0, a: artOf('closet', objArt('closet', 8, 6, 0.95)), f: 'Fits, and brand designs.', p: 50 },
+      { n: 'White Wardrobe', t: 'Item', r: 0, a: artOf('closet', objArt('closet', 12, 14, 0.8)), f: 'Fits, and brand designs.', p: 50 },
       { n: 'Houseplant', t: 'Item', r: 0, a: artOf('plant', objArt('plant', 16, 20)), f: 'Well watered. Thriving, honestly.', p: 20 },
-      { n: 'Blue Bed', t: 'Item', r: 0, a: artOf('bed', objArt('bed', 8, -6, 0.8)), f: 'Not sleepy yet.', p: 35 }
+      { n: 'Queen Bed', t: 'Item', r: 0, a: artOf('bed', objArt('bed', 3, 16, 0.68)), f: 'Not sleepy yet.', p: 35 }
     ];
     (S.projects || []).forEach((p, i) => P.push({ n: p.name, t: 'Project', r: i % 2 ? 1 : 2, a: artOf('proj', iconArt('proj')), f: p.text, p: 110 + i * 15 }));
     (S.achievements || []).forEach(a => {
