@@ -49,17 +49,17 @@
   // ---------- Characters (original designs) ----------
   // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
   const PAL = {
-    hero: { h: '#121014', H: '#3c3844', f: '#4f3d38', F: '#9c8070', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', w: '#f6f6f3', W: '#c8ccd6', b: '#1c1c24', r: '#d8252d', n: '#24242c' },
+    hero: { h: '#121014', H: '#3c3844', t: '#22222b', T: '#16161c', f: '#4f3d38', F: '#9c8070', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', w: '#f6f6f3', W: '#c8ccd6', b: '#1c1c24', r: '#d8252d', n: '#24242c' },
     komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
-    hero: {   // messy black hair + white windbreaker (black zip, red sleeve stripes)
+    hero: {   // messy black hair + black T-shirt
       down: ['hhhhhhhhhhhhhh', 'hhhHHhhhhHhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', '.hhshhsshhshh.', '.hhsksssskshh.', '.hhsksssskshh.', '.hhpssssssphh.', '..hssssssssh..',
-             '...bbwwwwbb...', '..wwwwbbwwww..', '.WwrwwbbwwrwW.', '.WwrwwbbwwrwW.', '.s.wwwbbwww.s.', '...bbbbbbbb...'],
+             '...ttsssstt...', '..tttttttttt..', '.TttttttttttT.', '.stttttttttts.', '.s.tttttttt.s.', '...TTTTTTTT...'],
       up:   ['hhhhhhhhhhhhhh', 'hhhHHhhhhHHhhh', 'hhhhhhhhhhhhhh', 'hhHhhhhhhhhHhh', 'hhhhhhhhhhhhhh', 'hhhhhHhhHhhhhh', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..',
-             '...wwbbbbww...', '..wwwwwwwwww..', '.WwrwwwwwwrwW.', '.WwrwwwwwwrwW.', '.s.wwwwwwww.s.', '...bbbbbbbb...'],
+             '...tttttttt...', '..tttttttttt..', '.TttttttttttT.', '.stttttttttts.', '.s.tttttttt.s.', '...TTTTTTTT...'],
       right:['hhhhhhhhhhhhh.', 'hhhHHhhhhhhhh.', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhh.', 'hhhhhhhshhhsh.', 'hhhhhhhssskss.', '.hhhhhhssskss.', '.hhhhhhsssssp.', '..hhhhssssss..',
-             '....bbwwww....', '...wwwwwwbww..', '...wwwrwwbww..', '...wwwrwwbww..', '...wwwsswww...', '....bbbbbb....']
+             '....ttsstt....', '...ttttttttt..', '...ttttttttt..', '...ttttttttt..', '...tttssttt...', '....TTTTTT....']
     },
     komi: {
       down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hssssssssssh.', '.hssksssskssh.', '.hssksssskssh.', '.hpssssssssph.', '.hhsssssssshh.',
@@ -176,6 +176,19 @@
         box(c, X, Y - 20, 9, 20, '#f6f6f8'); R(c, X + 1, Y - 19, 1, 18, '#ffffff');
         R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
         R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
+      } },
+    { id: 'printer', x: 1, y: 6, w: 1, h: 1, say: ['A Snapmaker U1, mid-print. Four toolheads, swapping colors.'],
+      draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
+        const X = this.x * T, Y = this.y * T + 15;
+        shadow(c, X + 1, Y, 15, 2);
+        box(c, X, Y - 24, 15, 24, '#2b2d35'); R(c, X + 2, Y - 22, 11, 19, '#9fb6c8'); R(c, X + 2, Y - 22, 11, 2, '#c9d8e4');   // frame + glass
+        R(c, X + 1, Y - 24, 13, 1, '#5a5e6c');
+        [['#e53935', 0], ['#ffd54f', 3], ['#1e88e5', 6], ['#43a047', 9]].forEach(([col, i]) => R(c, X + 2 + i, Y - 21, 2, 2, col));   // four parked toolheads
+        R(c, X + 2, Y - 8, 11, 1, '#3a3d48'); R(c, X + 2, Y - 7, 11, 2, '#22242b');                                         // print bed
+        const hx = X + 3 + Math.round((Math.sin(t * 3) + 1) * 3.5); R(c, X + 2, Y - 15, 11, 1, '#3a3d48'); box(c, hx, Y - 16, 4, 3, '#e8eaee'); R(c, hx + 1, Y - 13, 1, 1, '#ff7043');
+        R(c, X + 5, Y - 10, 5, 2, '#ff7043'); R(c, X + 6, Y - 11, 3, 1, '#ff7043');                                         // the part being printed
+        box(c, X + 13, Y - 12, 4, 6, '#ffd54f'); R(c, X + 14, Y - 10, 2, 2, '#b8860b');                                      // spool on the side
+        R(c, X + 1, Y - 2, 13, 1, '#3a3d48'); if (Math.floor(t * 2) % 2) R(c, X + 11, Y - 2, 2, 1, '#7CFC9A');
       } },
     { id: 'table', x: 1, y: 5, w: 2, h: 1, say: ['A card pack roller. Feeling lucky?', '@tcg'],
       draw(c, t) {
@@ -723,6 +736,7 @@
       cart: () => { [84, 88, 91].forEach((n, i) => tone(N(n), i * 0.06, 0.5, 'triangle', 0.45)); },   // badge ding
       walkman: () => { noise(0, 0.04, 0.6, 900, 2); tone(90, 0, 0.06, 'square', 0.4); tone(N(64), 0.08, 0.1, 'square', 0.25, N(76)); },   // cassette clunk
       tcg: () => { for (let i = 0; i < 6; i++) noise(i * 0.045, 0.04, 0.35, 2500 + i * 300, 3); tone(N(76), 0.28, 0.1, 'square', 0.3); tone(N(83), 0.36, 0.14, 'square', 0.3); },   // shuffle + "ready"
+      printer: () => { for (let i = 0; i < 5; i++) tone(N(76 + (i % 2 ? 5 : 0)), i * 0.06, 0.05, 'sawtooth', 0.15); noise(0, 0.32, 0.08, 1800, 4); tone(N(88), 0.34, 0.08, 'sine', 0.3); },   // stepper whine + done beep
       ps5: () => { tone(N(81), 0, 0.12, 'sine', 0.5); tone(N(88), 0.1, 0.25, 'sine', 0.4); },
       bed: () => { tone(N(67), 0, 0.25, 'sine', 0.35, N(55)); noise(0, 0.25, 0.12, 400, 1); },   // soft flop
       shelf: () => { noise(0, 0.06, 0.4, 1200, 2); tone(220, 0, 0.08, 'triangle', 0.3); },
@@ -894,6 +908,7 @@
       { n: 'In Woo', t: 'Trainer', r: 3, a: artOf('hero', sprArt('hero')), f: 'Sr. IT Specialist. Collects certs like badges.', p: 200 },
       { n: 'Sony FX30', t: 'Gear', r: 2, a: artOf('fx30', objArt('camera', 4, 6, 1.6)), f: 'Rolling in 4K. The red light never lies.', p: 120 },
       { n: 'Electric Skateboard', t: 'Gear', r: 2, a: artOf('board', boardArt), f: 'Dual hub motors. Hawaiʻi hills, no problem.', p: 130 },
+      { n: 'Snapmaker U1', t: 'Gear', r: 2, a: artOf('u1', objArt('printer', 16, 12, 1.2)), f: 'Four toolheads. Prints in color while you sleep.', p: 140 },
       { n: 'PS5', t: 'Gear', r: 1, a: artOf('ps5', objArt('ps5', 18, 18)), f: 'One more match.', p: 90 },
       { n: 'Walkman', t: 'Gear', r: 1, a: artOf('walkman', objArt('walkman', 7, -2, 1.6)), f: 'Now playing: Forrest Frank.', p: 80 },
       { n: 'Blue Battlestation', t: 'Gear', r: 1, a: artOf('pc', objArt('computer', 8, 20)), f: 'Blue desk pad, blue keyboard, zero dust.', p: 100 },
