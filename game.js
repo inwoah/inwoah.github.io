@@ -171,6 +171,22 @@
         R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
         R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
       } },
+    { id: 'table', x: 10, y: 8, w: 2, h: 1, say: ['A card pack roller. Feeling lucky?', '@tcg'],
+      draw(c, t) {
+        const X = this.x * T, Y = this.y * T;
+        shadow(c, X + 2, Y + 15, 30, 3);
+        box(c, X + 3, Y + 6, 3, 10, '#8c5430'); box(c, X + 26, Y + 6, 3, 10, '#8c5430');
+        sb(c, X, Y - 2, 32, 9, ...WOOD);
+        // the roller: a little red machine with a card slot, a crank and a blinking button
+        sb(c, X + 4, Y - 16, 14, 14, '#e8453a', '#ff8a7a', '#b5261c');
+        box(c, X + 6, Y - 14, 10, 6, '#ffffff'); R(c, X + 7, Y - 13, 8, 4, '#8fd0ff'); R(c, X + 9, Y - 12, 4, 2, '#ffd54f');
+        R(c, X + 6, Y - 6, 10, 1, OUT);
+        R(c, X + 18, Y - 12, 3, 1, OUT); R(c, X + 20, Y - 14, 1, 3, OUT); box(c, X + 19, Y - 16, 3, 3, '#ffd54f');
+        if (Math.floor(t * 2) % 2) R(c, X + 14, Y - 5, 2, 2, '#7CFC9A');
+        // a few cards fanned out on the table
+        box(c, X + 20, Y - 3, 6, 8, '#fffdf4'); R(c, X + 21, Y - 2, 4, 3, '#6f9be8');
+        box(c, X + 24, Y - 2, 6, 8, '#ffe082'); R(c, X + 25, Y - 1, 4, 3, '#e53935');
+      } },
     { id: 'cart', x: 11, y: 4, w: 2, h: 1, say: ['A rolling cart. Badges are lined up on it!', '@cart'],
       draw(c) {
         const X = this.x * T, Y = this.y * T;
@@ -351,7 +367,7 @@
     startMove(hero, nx, ny);
     if (MAP[ny][nx] === 'm') pendingMat = true;
   }
-  let bumpT = 0; function bump() { bumpT = 0.25; }
+  let bumpT = 0; function bump() { if (bumpT <= 0) SFX('bump'); bumpT = 0.25; }
   let pendingMat = false;
 
   // ---------- Quick captions (never block, never need a click) ----------
@@ -368,6 +384,7 @@
   let heartT = 0;
   // Check the thing in front of you: pop-ups open right away.
   function checkObject(o) {
+    SFX(o.id === 'table' ? 'tcg' : o.id);
     if (!o.say.length) return;   // decoration only
     const pop = o.say.find(l => l.startsWith('@'));
     if (pop) open(pop.slice(1)); else caption(o.say[0]);
@@ -375,11 +392,11 @@
   function interact() {
     if (modalOpen) return;
     // A again closes an open caption instead of starting it over.
-    if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; return; }
+    if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; SFX('tick'); return; }
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
     if (komi.x === fx && komi.y === fy) {
       komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];   // face you
-      heartT = 1.2; caption(komiLine()); return;
+      { heartT = 1.2; const l = komiLine(); SFX(l.endsWith('ah') ? 'ah' : 'komi'); caption(l); } return;
     }
     const o = objAt(fx, fy);
     if (o) checkObject(o);
@@ -406,6 +423,12 @@
   const keysDown = [];
   addEventListener('keydown', e => {
     if (document.body.classList.contains('classic-on')) return;
+    if (pack.open) {
+      const k = e.key.toLowerCase(); if (e.repeat) return;
+      if (['e', 'z', 'enter', ' ', 'arrowleft', 'arrowright', 'a', 'd'].includes(k)) { e.preventDefault(); pack.next(k === 'arrowright' || k === 'd' ? 1 : -1); }
+      else if (['escape', 'x', 'backspace'].includes(k)) pack.close();
+      return;
+    }
     if (modalOpen) { if (e.key === 'Escape') closeModal(); return; }
     const k = e.key.toLowerCase();
     if (keyDir[k]) { e.preventDefault(); if (!keysDown.includes(keyDir[k])) { keysDown.push(keyDir[k]); inputChanged(); } }
@@ -417,7 +440,7 @@
   // ---------- Input: click furniture (mouse) ----------
   cv.addEventListener('click', e => {
     if (modalOpen) return;
-    if (komiAtScreen(e.clientX, e.clientY)) { komi.dir = komiFace(); heartT = 1.2; caption(komiLine()); return; }
+    if (komiAtScreen(e.clientX, e.clientY)) { komi.dir = komiFace(); heartT = 1.2; const l = komiLine(); SFX(l.endsWith('ah') ? 'ah' : 'komi'); caption(l); return; }
     const o = objectAtScreen(e.clientX, e.clientY);
     if (o) { hero.dir = faceOf(Math.sign(o.x - hero.x), Math.sign(o.y - hero.y)); checkObject(o); }
   });
@@ -436,7 +459,7 @@
     if (prev !== next && v) buzz();
     held = v; inputChanged();
     dpad.dataset.dir = v ? [v.dy < 0 ? 'up' : v.dy > 0 ? 'down' : '', v.dx < 0 ? 'left' : v.dx > 0 ? 'right' : ''].filter(Boolean).join(' ') : '';
-    if (v && modalOpen && v.dy) sheet.scrollBy({ top: v.dy * 90, behavior: 'smooth' });
+    if (v && modalOpen && !pack.open && v.dy) sheet.scrollBy({ top: v.dy * 90, behavior: 'smooth' });
   }
   let dpadId = null;
   dpad.addEventListener('pointerdown', e => { e.preventDefault(); dpadId = e.pointerId; dpad.setPointerCapture(e.pointerId); resumeAudio(); setPad(dpadAt(e)); });
@@ -450,9 +473,9 @@
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
   };
-  press('btnA', () => { if (!modalOpen) interact(); });
-  press('btnB', () => { if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
-  press('btnStart', () => { modalOpen ? closeModal() : open('menu'); });
+  press('btnA', () => { if (pack.open) pack.next(); else if (!modalOpen) interact(); });
+  press('btnB', () => { if (pack.open) pack.close(); else if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
+  press('btnStart', () => { pack.open ? pack.close() : modalOpen ? closeModal() : open('menu'); });
   press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
   // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
   padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
@@ -529,7 +552,7 @@
     let s;
     if (padOn && !land) {
       const st = stage.getBoundingClientRect();
-      s = Math.min(st.width / VW, (st.height - 8) / VH);       // full width, as big as fits
+      s = Math.min(st.width / (VW - 2 * T + 6), (st.height - 8) / VH);   // fill the width; the dark side walls crop off
     } else if (land) {
       s = Math.min((g.width - 2 * 190) / VW, (g.height - 56) / VH);
     } else {
@@ -547,7 +570,7 @@
   const views = {
     menu: () => ({
       kicker: 'START', title: 'Menu',
-      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Resume'], ['cart', 'Achievements'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
+      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Resume'], ['cart', 'Achievements'], ['tcg', 'Open a card pack'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
         .map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join('') + '</div>'
     }),
     computer: () => ({
@@ -590,6 +613,7 @@
   }
   let lastFocus = null;
   function open(id) {
+    if (id === 'tcg') { pack.start(); return; }
     if (id === 'walkman') {
       if (song.info) { song.toggle(); caption(song.playing ? 'Now playing: ' + song.label() + '.' : 'Music off.'); return; }
       if (dock.url) { dock.toggle(); caption(dock.open ? 'Headphones on. Press play.' : 'Music off.'); return; }
@@ -599,6 +623,7 @@
     }
     const v = views[id] && views[id]();
     if (!v) return;
+    if (id === 'menu') SFX('menu');
     document.getElementById('modalKicker').textContent = v.kicker;
     document.getElementById('modalTitle').textContent = v.title;
     document.getElementById('modalBody').innerHTML = v.body;
@@ -608,6 +633,7 @@
     document.getElementById('modalClose').focus();
   }
   function closeModal() {
+    SFX('close');
     modal.hidden = true; modalOpen = false;
     document.getElementById('modalBody').innerHTML = '';
     if (lastFocus) lastFocus.focus();
@@ -660,6 +686,57 @@
   let actx = null;
   function resumeAudio() { if (actx && actx.state === 'suspended') actx.resume(); }
   const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+
+  // ---------- Sound effects (synthesized, so every thing in the room gets its own) ----------
+  const SFX = (() => {
+    let out = null, noiseBuf = null;
+    const ctx = () => {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); resumeAudio();
+      if (!out) { out = actx.createGain(); out.gain.value = 0.22; out.connect(actx.destination); }
+      return actx;
+    };
+    const tone = (f, at, dur, type = 'square', vol = 0.5, f2) => {
+      const a = ctx(), t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
+    };
+    const noise = (at, dur, vol = 0.4, freq = 2000, q = 1, f2) => {
+      const a = ctx();
+      if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const t = a.currentTime + at, src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.setValueAtTime(freq, t); if (f2) bp.frequency.exponentialRampToValueAtTime(f2, t + dur); bp.Q.value = q;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(bp).connect(g).connect(out); src.start(t); src.stop(t + dur + 0.02);
+    };
+    const N = NOTE;
+    const lib = {
+      computer: () => { tone(N(72), 0, 0.09); tone(N(79), 0.08, 0.09); tone(N(84), 0.16, 0.22, 'square', 0.4); noise(0, 0.35, 0.08, 300, 0.7); },   // boot chime + fan hum
+      camera: () => { noise(0, 0.03, 0.7, 4000, 2); tone(1800, 0, 0.02, 'square', 0.3); noise(0.07, 0.05, 0.6, 2500, 2); tone(N(96), 0.14, 0.08, 'sine', 0.25); },   // shutter + beep
+      closet: () => { tone(110, 0, 0.35, 'sawtooth', 0.18, 150); noise(0, 0.3, 0.15, 600, 3, 900); tone(N(60), 0.32, 0.12, 'triangle', 0.4); },   // door creak + thunk
+      resume: () => { noise(0, 0.12, 0.35, 5000, 0.8, 2500); noise(0.1, 0.1, 0.25, 4000, 0.8, 6000); },   // paper rustle
+      cart: () => { [84, 88, 91].forEach((n, i) => tone(N(n), i * 0.06, 0.5, 'triangle', 0.45)); },   // badge ding
+      walkman: () => { noise(0, 0.04, 0.6, 900, 2); tone(90, 0, 0.06, 'square', 0.4); tone(N(64), 0.08, 0.1, 'square', 0.25, N(76)); },   // cassette clunk
+      tcg: () => { for (let i = 0; i < 6; i++) noise(i * 0.045, 0.04, 0.35, 2500 + i * 300, 3); tone(N(76), 0.28, 0.1, 'square', 0.3); tone(N(83), 0.36, 0.14, 'square', 0.3); },   // shuffle + "ready"
+      ps5: () => { tone(N(81), 0, 0.12, 'sine', 0.5); tone(N(88), 0.1, 0.25, 'sine', 0.4); },
+      bed: () => { tone(N(67), 0, 0.25, 'sine', 0.35, N(55)); noise(0, 0.25, 0.12, 400, 1); },   // soft flop
+      shelf: () => { noise(0, 0.06, 0.4, 1200, 2); tone(220, 0, 0.08, 'triangle', 0.3); },
+      plant: () => { noise(0, 0.15, 0.25, 3000, 2, 1500); tone(N(79), 0.05, 0.1, 'sine', 0.25); },
+      komi: () => { tone(N(74), 0, 0.07, 'sine', 0.35); tone(N(74), 0.12, 0.07, 'sine', 0.3); tone(N(71), 0.24, 0.1, 'sine', 0.25); },   // "..."
+      ah: () => { tone(N(81), 0, 0.18, 'triangle', 0.5, N(86)); },
+      menu: () => { tone(N(76), 0, 0.06); tone(N(83), 0.06, 0.1); },
+      close: () => { tone(N(83), 0, 0.06); tone(N(76), 0.06, 0.09); },
+      tick: () => tone(N(88), 0, 0.04, 'square', 0.25),
+      ui: () => tone(N(84), 0, 0.05, 'square', 0.22),
+      bump: () => tone(70, 0, 0.08, 'square', 0.35, 50),
+      tear: () => { noise(0, 0.35, 0.6, 1500, 1.5, 6000); tone(N(72), 0.3, 0.08, 'square', 0.3); },
+      flip: () => { noise(0, 0.08, 0.45, 3000, 1.2, 1200); },
+      rare: () => { [79, 83, 86, 91].forEach((n, i) => tone(N(n), i * 0.07, 0.3, 'triangle', 0.4)); noise(0, 0.5, 0.08, 8000, 1); },
+      secret: () => { [72, 76, 79, 84, 88, 91, 96].forEach((n, i) => tone(N(n), i * 0.06, 0.45, 'square', 0.25)); },
+      fanfare: () => { [[72, 0], [76, 0.1], [79, 0.2], [84, 0.32]].forEach(([n, t]) => tone(N(n), t, n === 84 ? 0.4 : 0.12, 'square', 0.3)); }
+    };
+    return name => { try { (lib[name] || lib.tick)(); } catch (e) { if (window.__hero) console.error('sfx', name, e); } };
+  })();
   const CHIP = [
     { title: 'Server Room Sunrise', tempo: 132, mel: [[72,1],[76,1],[79,1],[76,1],[74,1],[77,1],[81,2],[79,1],[76,1],[72,1],[74,1],[76,2],[0,2]], bass: [48,48,55,55,53,53,55,55] },
     { title: 'Ticket Queue Shuffle', tempo: 116, mel: [[67,0.5],[69,0.5],[72,1],[69,1],[67,1],[64,1],[67,2],[72,0.5],[74,0.5],[76,1],[74,1],[72,1],[69,1],[72,2]], bass: [45,45,52,52,43,43,50,50] },
@@ -724,18 +801,18 @@
   }
   // One song's Apple Music preview, played with a plain <audio> so it works without signing in.
   const song = {
-    info: S.song || null, src: '', audio: null, playing: false,
+    info: S.song || null, src: (S.song && S.song.preview) || '', audio: null, playing: false,
     label() { return this.info.title + ' by ' + this.info.artist; },
     lookup() {   // iTunes Search via JSONP (no CORS needed); done at load so a tap can start playback right away
-      if (!this.info) return Promise.resolve('');
+      if (!this.info || this.src) return Promise.resolve(this.src);
       if (this._p) return this._p;
       return this._p = new Promise(res => {
         const cb = '__songCb' + Date.now(), sc = document.createElement('script');
         const done = v => { delete window[cb]; sc.remove(); res(v); };
         window[cb] = data => {
-          const want = this.info.artist.toLowerCase(), t = this.info.title.toLowerCase();
-          const hits = (data && data.results || []).filter(r => r.previewUrl && (r.artistName || '').toLowerCase().includes(want));
-          const best = hits.find(r => (r.trackName || '').toLowerCase().includes(t)) || hits[0];
+          const norm = x => (x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ''), want = norm(this.info.artist), t = norm(this.info.title);
+          const hits = (data && data.results || []).filter(r => r.previewUrl && norm(r.artistName).includes(want));
+          const best = hits.find(r => norm(r.trackName).includes(t)) || hits[0];
           this.src = best ? best.previewUrl : ''; done(this.src);
         };
         sc.onerror = () => done('');
@@ -774,6 +851,143 @@
   document.getElementById('dockClose').addEventListener('click', () => dock.close());
   document.getElementById('npSkip').addEventListener('click', () => { if (song.playing) { song.audio.currentTime = 0; song.audio.play().catch(() => {}); } else music.next(); });
   document.getElementById('npStop').addEventListener('click', () => song.playing ? song.stop() : music.stop());
+
+  // ---------- Card packs (original "Room TCG") ----------
+  // The table's roller opens a 5-card pack. A (or a tap / swipe) tears it open and flips through the cards.
+  const RAR = [
+    { id: 'c', name: 'Common', mark: '◆' },
+    { id: 'u', name: 'Uncommon', mark: '◆◆' },
+    { id: 'r', name: 'Rare', mark: '★' },
+    { id: 'ur', name: 'Ultra Rare', mark: '★★' },
+    { id: 'sr', name: 'Secret Rare', mark: '✦' }
+  ];
+  const artCache = {};
+  function artOf(key, paint) {
+    if (artCache[key]) return artCache[key];
+    const c = document.createElement('canvas'); c.width = 48; c.height = 40;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; paint(g);
+    return artCache[key] = c.toDataURL();
+  }
+  const objArt = (id, ox, oy, sc = 1) => g => {
+    const o = objects.find(o => o.id === id); if (!o) return;
+    g.save(); g.scale(sc, sc); g.translate(-o.x * T + ox, -o.y * T + oy); o.draw(g, 0.3); g.restore();
+  };
+  const sprArt = (name, sc = 2) => g => { const s = sprites[name + '-down-0']; g.save(); g.scale(sc, sc); g.drawImage(s, (48 / sc - s.width) / 2, (40 / sc - s.height) / 2 + 1); g.restore(); };
+  const iconArt = (kind) => g => {
+    if (kind === 'cert') { box(g, 16, 6, 16, 20, '#ffd54f'); R(g, 19, 10, 10, 2, '#b8860b'); R(g, 19, 14, 10, 1, '#b8860b'); box(g, 17, 26, 5, 9, '#e53935'); box(g, 26, 26, 5, 9, '#1e88e5'); }
+    else if (kind === 'edu') { box(g, 10, 14, 28, 6, '#2a2733'); R(g, 16, 10, 16, 4, '#2a2733'); R(g, 34, 18, 1, 10, '#ffd54f'); box(g, 32, 27, 4, 4, '#ffd54f'); box(g, 14, 22, 20, 12, '#fffdf4'); }
+    else if (kind === 'job') { box(g, 10, 14, 28, 18, '#6d4c41'); box(g, 19, 9, 10, 6, '#6d4c41'); R(g, 20, 10, 8, 4, 'transparent'); R(g, 11, 21, 26, 2, '#4e342e'); box(g, 22, 19, 4, 5, '#ffd54f'); }
+    else { box(g, 8, 6, 32, 22, '#3a3d4c'); R(g, 10, 8, 28, 18, '#1e6f9f'); for (let i = 0; i < 4; i++) R(g, 12, 10 + i * 4, 6 + (i * 7) % 16, 1, '#c9f1ff'); box(g, 20, 28, 8, 3, '#24262f'); box(g, 14, 31, 20, 3, '#6f9be8'); }
+  };
+  const toyArt = g => { [['#e53935', '#ffd54f'], ['#1e88e5', '#ffffff'], ['#43a047', '#ffcc80']].forEach(([b, h], i) => { const x = 8 + i * 12, y = 12 + (i % 2) * 4; box(g, x, y, 9, 8, h); box(g, x, y + 7, 9, 9, b); R(g, x + 2, y + 3, 1, 2, OUT); R(g, x + 6, y + 3, 1, 2, OUT); }); };
+  const boardArt = g => { box(g, 4, 16, 40, 9, '#1d1d23'); R(g, 5, 17, 38, 1, '#3a3a44'); box(g, 15, 18, 18, 5, '#3d404c'); R(g, 29, 21, 3, 1, '#4fd0ff'); [[6, 11], [6, 24], [36, 11], [36, 24]].forEach(([x, y]) => box(g, x, y, 6, 5, '#26262e')); };
+  function cardPool() {
+    const P = [
+      { n: 'Komi', t: 'Partner', r: 4, a: artOf('komi', sprArt('komi')), f: '"ah"', p: 999 },
+      { n: 'Komi at the PC', t: 'Partner', r: 3, a: artOf('komipc', g => { objArt('computer', 0, 20)(g); const s = sprites['komi-up-0']; g.drawImage(s, 8, 22); }), f: 'She is not looking at you. Probably.', p: 180 },
+      { n: 'In Woo', t: 'Trainer', r: 3, a: artOf('hero', sprArt('hero')), f: 'Sr. IT Specialist. Collects certs like badges.', p: 200 },
+      { n: 'Sony FX30', t: 'Gear', r: 2, a: artOf('fx30', objArt('camera', 16, 18)), f: 'Rolling in 4K. The red light never lies.', p: 120 },
+      { n: 'Electric Skateboard', t: 'Gear', r: 2, a: artOf('board', boardArt), f: 'Dual hub motors. Hawaiʻi hills, no problem.', p: 130 },
+      { n: 'PS5', t: 'Gear', r: 1, a: artOf('ps5', objArt('ps5', 18, 18)), f: 'One more match.', p: 90 },
+      { n: 'Walkman', t: 'Gear', r: 1, a: artOf('walkman', objArt('walkman', 16, 22)), f: 'Now playing: Forrest Frank.', p: 80 },
+      { n: 'Blue Battlestation', t: 'Gear', r: 1, a: artOf('pc', objArt('computer', 8, 20)), f: 'Blue desk pad, blue keyboard, zero dust.', p: 100 },
+      { n: 'Window-Sill Toys', t: 'Item', r: 0, a: artOf('toys', toyArt), f: 'A whole squad, lined up in the sun.', p: 30 },
+      { n: 'Bookshelf', t: 'Item', r: 0, a: artOf('shelf', objArt('shelf', 16, 20)), f: 'IT manuals, mostly. Some manga.', p: 40 },
+      { n: 'White Wardrobe', t: 'Item', r: 0, a: artOf('closet', objArt('closet', 8, 6, 0.95)), f: 'Fits, and brand designs.', p: 50 },
+      { n: 'Houseplant', t: 'Item', r: 0, a: artOf('plant', objArt('plant', 16, 20)), f: 'Well watered. Thriving, honestly.', p: 20 },
+      { n: 'Blue Bed', t: 'Item', r: 0, a: artOf('bed', objArt('bed', 8, -6, 0.8)), f: 'Not sleepy yet.', p: 35 }
+    ];
+    (S.projects || []).forEach((p, i) => P.push({ n: p.name, t: 'Project', r: i % 2 ? 1 : 2, a: artOf('proj', iconArt('proj')), f: p.text, p: 110 + i * 15 }));
+    (S.achievements || []).forEach(a => {
+      const big = /SecurityX|CySA|M\.S\./.test(a.name);
+      P.push({ n: a.name, t: a.kind === 'cert' ? 'Cert' : a.kind === 'edu' ? 'Degree' : 'Job', r: a.kind === 'edu' || big ? 3 : a.kind === 'cert' ? 2 : 1, a: artOf(a.kind, iconArt(a.kind)), f: (a.year && !/\[/.test(a.year) ? a.year + ' · ' : '') + a.text, p: a.kind === 'cert' ? 150 : 120 });
+    });
+    return P;
+  }
+  function rollRarity(slot) {
+    const x = Math.random();
+    if (slot < 3) return x < 0.72 ? 0 : 1;
+    if (slot === 3) return x < 0.6 ? 1 : 2;
+    return x < 0.03 ? 4 : x < 0.2 ? 3 : 2;   // last card: rare or better
+  }
+  const packEl = document.getElementById('pack');
+  const pack = {
+    open: false, cards: [], i: 0, stage: 'sealed', busy: false,
+    owned() { try { return JSON.parse(localStorage.getItem('roomtcg') || '{}'); } catch (e) { return {}; } },
+    start() {
+      const pool = cardPool(), owned = this.owned();
+      this.cards = [0, 1, 2, 3, 4].map(slot => {
+        const r = rollRarity(slot);
+        let opts = pool.filter(c => c.r === r); for (let k = r; !opts.length && k >= 0; k--) opts = pool.filter(c => c.r === k);
+        const c = opts[Math.floor(Math.random() * opts.length)];
+        return { ...c, isNew: !owned[c.n] };
+      });
+      this.cards.forEach(c => { owned[c.n] = (owned[c.n] || 0) + 1; });
+      try { localStorage.setItem('roomtcg', JSON.stringify(owned)); } catch (e) {}
+      this.i = 0; this.stage = 'sealed'; this.open = true; modalOpen = true; held = null; keysDown.length = 0; queue.length = 0;
+      packEl.innerHTML = `<div class="pk-pack" id="pkPack"><div class="pk-strip"></div><div class="pk-face"><span class="pk-logo">ROOM<br>TCG</span><img alt="" src="${artOf('komi', sprArt('komi'))}"><span class="pk-sub">5 cards · Series 1</span></div></div>
+        <div class="pk-stack" id="pkStack">${this.cards.map((c, k) => this.cardHTML(c, k)).reverse().join('')}</div>
+        <p class="pk-hint" id="pkHint">Press A or tap to open</p><button type="button" class="pk-x" id="pkX" aria-label="Close">✕</button>`;
+      packEl.hidden = false;
+      document.getElementById('pkX').addEventListener('click', e => { e.stopPropagation(); this.close(); });
+    },
+    cardHTML(c, k) {
+      const R0 = RAR[c.r];
+      return `<div class="tcard r-${R0.id}" data-k="${k}" style="z-index:${10 - k}"><div class="tc-in">
+        <div class="tc-top"><b>${esc(c.n)}</b><span>${c.p}</span></div>
+        <div class="tc-art"><img alt="" src="${c.a}"></div>
+        <div class="tc-type">${esc(c.t)}${c.isNew ? ' <em>NEW</em>' : ''}</div>
+        <p class="tc-f">${esc(c.f)}</p>
+        <div class="tc-foot"><span>${R0.mark}</span><span>${R0.name}</span></div></div></div>`;
+    },
+    hint(t) { const h = document.getElementById('pkHint'); if (h) h.textContent = t; },
+    next(dir = -1) {
+      if (!this.open || this.busy) return;
+      if (this.stage === 'sealed') {
+        this.stage = 'cards'; this.busy = true;
+        packEl.classList.add('torn'); buzz(); SFX('tear');
+        setTimeout(() => { packEl.classList.add('dealt'); this.busy = false; this.flagTop(); this.hint('A or swipe for the next card'); }, 650);
+        return;
+      }
+      if (this.stage === 'cards') {
+        const el = packEl.querySelector(`.tcard[data-k="${this.i}"]`);
+        if (el) { el.style.transition = ''; el.style.transform = ''; el.classList.add(dir > 0 ? 'gone-r' : 'gone'); }
+        this.i++; buzz();
+        if (this.i >= this.cards.length) { this.stage = 'done'; SFX('flip'); setTimeout(() => { SFX('fanfare'); this.summary(); }, 300); }
+        else { this.flagTop(); this.hint(this.i === this.cards.length - 1 ? 'Last card!' : 'A or swipe for the next card'); }
+        return;
+      }
+      if (this.stage === 'done') this.close();
+    },
+    flagTop() {
+      const el = packEl.querySelector(`.tcard[data-k="${this.i}"]`); if (el) el.classList.add('top');
+      const r = this.cards[this.i] ? this.cards[this.i].r : 0;
+      SFX(r >= 4 ? 'secret' : r >= 2 ? 'rare' : 'flip');
+    },
+    summary() {
+      const st = document.getElementById('pkStack'); if (!st) return;
+      st.className = 'pk-sum'; st.innerHTML = this.cards.map((c, k) => this.cardHTML(c, k)).join('');
+      const best = this.cards.reduce((m, c) => c.r > m.r ? c : m, this.cards[0]);
+      this.hint(`Best pull: ${best.n} (${RAR[best.r].name}). A to close`);
+      const again = document.createElement('button'); again.type = 'button'; again.className = 'pk-again'; again.textContent = 'Open another pack';
+      again.addEventListener('click', e => { e.stopPropagation(); packEl.className = 'packv'; this.start(); });
+      packEl.appendChild(again);
+    },
+    close() { SFX('close'); this.open = false; modalOpen = false; packEl.hidden = true; packEl.className = 'packv'; packEl.innerHTML = ''; }
+  };
+  // Tap to advance, or drag the top card sideways and let go to fling it.
+  let pkDrag = null;
+  packEl.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); pkDrag = { x: e.clientX, y: e.clientY, el: pack.stage === 'cards' ? packEl.querySelector(`.tcard[data-k="${pack.i}"]`) : null }; });
+  packEl.addEventListener('pointermove', e => { if (!pkDrag || !pkDrag.el) return; const dx = e.clientX - pkDrag.x; pkDrag.el.style.transition = 'none'; pkDrag.el.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`; });
+  const pkUp = e => {
+    if (!pkDrag) return; const dx = e.clientX - pkDrag.x, el = pkDrag.el; pkDrag = null;
+    if (Math.abs(dx) > 50 || Math.abs(dx) < 8) pack.next(dx > 0 ? 1 : -1);
+    else if (el) { el.style.transition = ''; el.style.transform = ''; }
+  };
+  packEl.addEventListener('pointerup', pkUp); packEl.addEventListener('pointercancel', pkUp);
+  packEl.addEventListener('touchstart', e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
+
+  document.addEventListener('click', e => { if (e.target.closest('button:not(.pad button), a, [data-go]') && !e.target.closest('#modalClose,#pkX')) SFX('ui'); }, true);
 
   // ---------- Classic view ----------
   const classic = document.getElementById('classic');
