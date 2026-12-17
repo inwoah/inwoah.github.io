@@ -51,16 +51,16 @@
   // ---------- Characters (original designs) ----------
   // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
   const PAL = {
-    hero: { h: '#1e1719', H: '#4a3836', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', w: '#f6f6f3', W: '#c8ccd6', b: '#1c1c24', r: '#d8252d', n: '#24242c' },
+    hero: { h: '#1e1719', H: '#5c4842', f: '#4f3d38', F: '#9c8070', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', w: '#f6f6f3', W: '#c8ccd6', b: '#1c1c24', r: '#d8252d', n: '#24242c' },
     komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
-    hero: {   // wavy Korean middle-part perm + white windbreaker (black zip, red sleeve stripes)
-      down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhHHhh.', '.hHhhhsshhhHh.', 'hhhhHsssshHhhh', 'hhhHssssssHhhh', 'hhhsksssskshhh', 'hHhsksssskshHh', '.hHpsssssspHh.', '..hHssssssHh..',
+    hero: {   // low taper fade + comb over + white windbreaker (black zip, red sleeve stripes)
+      down: ['....hhhhhh....', '..hhHHHHhhh...', '.hhHhhhhhHhhh.', '.hhhhhhhhhhsh.', '.fhhhhhhssssf.', '.fhhssssssssf.', '.FssksssskssF.', '.FssksssskssF.', '..pssssssssp..', '...ssssssss...',
              '...bbwwwwbb...', '..wwwwbbwwww..', '.WwrwwbbwwrwW.', '.WwrwwbbwwrwW.', '.s.wwwbbwww.s.', '...bbbbbbbb...'],
-      up:   ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhHHhh.', '.hHhhHhhHhhHh.', 'hhhHhhhhhhHhhh', 'hhHhhHhhHhhHhh', 'hhhhHhhhhHhhhh', 'hHhhhhhhhhhhHh', '.hHhhHhhHhhHh.', '..hhhhhhhhhh..',
+      up:   ['....hhhhhh....', '...hhhHHHHhh..', '.hhhHhhhhhHhh.', '.hhhhhhhhhhhh.', '.hhHhhhhhhhhh.', '.fhhhhhhhhhhf.', '.ffhhhhhhhhff.', '.FffffffffffF.', '..FFFFFFFFFF..', '...ssssssss...',
              '...wwbbbbww...', '..wwwwwwwwww..', '.WwrwwwwwwrwW.', '.WwrwwwwwwrwW.', '.s.wwwwwwww.s.', '...bbbbbbbb...'],
-      right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhHHh..', '.hhHhhHhhhssh.', 'hhHhhhhhHssss.', '.hhhHhhhsssss.', 'hhHhhhhssskss.', 'hHhhHhhssskss.', '.hHhhHhsssssp.', '..hHhhssssss..',
+      right:['.....hhhhh....', '...hhHHHHhh...', '..hhhhhhhHhh..', '..hhhhhhhhhhh.', '..hhhhhhhhsss.', '..fhhhhhsssss.', '..ffFFFssskss.', '..fFFFFssskss.', '...FFsssssssp.', '....ssssssss..',
              '....bbwwww....', '...wwwwwwbww..', '...wwwrwwbww..', '...wwwrwwbww..', '...wwwsswww...', '....bbbbbb....']
     },
     komi: {
@@ -274,21 +274,42 @@
   // ---------- Actors ----------
   const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dur: STEP, dir, step: 0 });
   const hero = mk('hero', 6, 4, 'down');
+  if (/[?&]test\b/.test(location.search)) window.__hero = hero;   // for automated checks
   const komi = mk('komi', 6, 3, 'down');
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function startMove(a, nx, ny) { a.run = running; a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.5 : 1); if (running) setTimeout(() => puff(a), 0); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
   const dirTo = (a, x, y) => x > a.x ? 'right' : x < a.x ? 'left' : y > a.y ? 'down' : 'up';
 
-  let held = null, turnT = 0, lastDir = null;
+  let held = null;
+  // Turn vs walk: from a standstill, a very quick tap (< TAP) of a new direction only turns you.
+  // Hold a bit longer, or press while already walking, and you walk. Quick presses made mid-step are
+  // remembered and walked as soon as the current step lands, so up-left-up-left walks a staircase.
+  const TAP = 0.055, CHAIN = 0.15;
+  const now = () => performance.now() / 1000;
+  let pressAt = 0, pressKey = null, pressVec = null, pressChain = false, pressStepped = false, pressTurn = false, moveEndAt = -1;
+  const queue = [];   // quick presses that still owe a step
+  const currentWant = () => keysDown.length ? (([dx, dy]) => ({ dx, dy }))(DV[keysDown[keysDown.length - 1]]) : held;
+  function inputChanged() {
+    const want = modalOpen ? null : currentWant(), wkey = want ? want.dx + ',' + want.dy : null;
+    if (wkey === pressKey) return;
+    const t = now();
+    if (pressKey && !pressStepped) {
+      if ((pressChain || t - pressAt >= TAP) && queue.length < 2) queue.push(pressVec);   // owed a step: walk it
+      else if (!moving(hero)) hero.dir = faceOf(pressVec.dx, pressVec.dy);                // quick tap: just turn
+    }
+    pressKey = wkey; pressVec = want; pressAt = t; pressStepped = false;
+    pressChain = moving(hero) || t - moveEndAt < CHAIN;
+    pressTurn = !!want && hero.dir !== faceOf(want.dx, want.dy);   // started facing another way
+  }
   // Input is a vector: dx, dy in -1..1, diagonals allowed.
   const faceOf = (dx, dy) => dx ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-  function tryStep(v) {
-    if (moving(hero)) return;
-    const key = v.dx + ',' + v.dy, face = faceOf(v.dx, v.dy);
-    if (hero.dir !== face && lastDir !== key && !(v.dx && v.dy)) { hero.dir = face; turnT = 0.09; lastDir = key; return; }
-    if (turnT > 0) return;
-    hero.dir = face; lastDir = key;
+  function tryStep(v, force) {
+    if (moving(hero)) return false;
+    const face = faceOf(v.dx, v.dy);
+    const chain = force || pressChain || now() - moveEndAt < CHAIN;
+    if (!force && pressTurn && !chain && now() - pressAt < TAP) { hero.dir = face; return false; }
+    hero.dir = face; if (!force) pressStepped = true;
     let dx = v.dx, dy = v.dy;
     if (dx && dy && !(walkable(hero.x + dx, hero.y + dy) && (walkable(hero.x + dx, hero.y) || walkable(hero.x, hero.y + dy)))) {
       if (walkable(hero.x + dx, hero.y)) dy = 0; else if (walkable(hero.x, hero.y + dy)) dx = 0;
@@ -352,11 +373,11 @@
     if (document.body.classList.contains('classic-on')) return;
     if (modalOpen) { if (e.key === 'Escape') closeModal(); return; }
     const k = e.key.toLowerCase();
-    if (keyDir[k]) { e.preventDefault(); if (!keysDown.includes(keyDir[k])) keysDown.push(keyDir[k]); }
+    if (keyDir[k]) { e.preventDefault(); if (!keysDown.includes(keyDir[k])) { keysDown.push(keyDir[k]); inputChanged(); } }
     else if (['e', 'z', 'enter', ' '].includes(k)) { e.preventDefault(); if (!e.repeat) interact(); }
     else if (k === 'x' || k === 'shift') running = true;
   });
-  addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'x' || k === 'shift') running = false; const d = keyDir[k]; if (d) keysDown.splice(keysDown.indexOf(d), 1); });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'x' || k === 'shift') running = false; const d = keyDir[k]; if (d && keysDown.includes(d)) { keysDown.splice(keysDown.indexOf(d), 1); inputChanged(); } });
 
   // ---------- Input: click furniture (mouse) ----------
   cv.addEventListener('click', e => {
@@ -377,7 +398,7 @@
   function setPad(v) {
     const prev = held ? held.dx + ',' + held.dy : '', next = v ? v.dx + ',' + v.dy : '';
     if (prev !== next && v) buzz();
-    held = v;
+    held = v; inputChanged();
     dpad.dataset.dir = v ? [v.dy < 0 ? 'up' : v.dy > 0 ? 'down' : '', v.dx < 0 ? 'left' : v.dx > 0 ? 'right' : ''].filter(Boolean).join(' ') : '';
     if (v && modalOpen && v.dy) sheet.scrollBy({ top: v.dy * 90, behavior: 'smooth' });
   }
@@ -404,11 +425,11 @@
   // ---------- Loop ----------
   let modalOpen = false, last = performance.now(), cam = { x: 0, y: 0 }, bubbleT = 4;
   function update(dt) {
-    turnT = Math.max(0, turnT - dt); bumpT = Math.max(0, bumpT - dt);
+    bumpT = Math.max(0, bumpT - dt);
     for (const a of [hero, komi]) if (a.t < 1) {
       a.t = Math.min(1, a.t + dt / a.dur);
       a.px = a.fx + (a.x - a.fx) * a.t; a.py = a.fy + (a.y - a.fy) * a.t;
-      if (a.t >= 1) { a.px = a.x; a.py = a.y; }
+      if (a.t >= 1) { a.px = a.x; a.py = a.y; if (a === hero) moveEndAt = now(); }
     }
     if (pendingMat && !moving(hero)) { pendingMat = false; caption("Not heading out yet. There's more to see in here!"); }
     let want = null;
@@ -418,7 +439,8 @@
         want = { dx: kx, dy: ky };
       } else want = held;
     }
-    if (want) tryStep(want); else if (!moving(hero)) lastDir = null;
+    if (!moving(hero) && queue.length) tryStep(queue.shift(), true);
+    else if (want) tryStep(want);
     bubbleT -= dt; heartT = Math.max(0, heartT - dt); if (bubbleT < -1.6) bubbleT = 5 + Math.random() * 5;
   }
   // Walking alternates a step pose with standing; sprinting stays in stride the whole way.
@@ -544,7 +566,7 @@
     document.getElementById('modalBody').innerHTML = v.body;
     revealTimeline(document.getElementById('modalBody'), sheet);
     lastFocus = document.activeElement;
-    modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0;
+    modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0; queue.length = 0;
     document.getElementById('modalClose').focus();
   }
   function closeModal() {
