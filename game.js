@@ -1,0 +1,803 @@
+(() => {
+  'use strict';
+  const S = window.SITE;
+  const T = 16, COLS = 14, ROWS = 11;
+  const VW = COLS * T, VH = ROWS * T;        // the whole room, always on screen
+  const STEP = 0.2;                         // seconds per tile
+  const OUT = '#1a1420';                    // sprite outline
+
+  const cv = document.getElementById('room');
+  cv.width = VW; cv.height = VH;
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const stage = document.getElementById('stage');
+  const gameEl = document.getElementById('game');
+  const touch = matchMedia('(pointer: coarse)').matches;
+
+  // ---------- Map ----------
+  // W wall/frame, . floor, r rug, m door mat (walkable). Compact room in a dark frame.
+  const MAP = [
+    'WWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWW',
+    'W............W',
+    'W............W',
+    'W............W',
+    'W...rrrrr....W',
+    'W...rrrrr....W',
+    'W...rrrrr....W',
+    'W............W',
+    'W............W',
+    'WWWWWWmmWWWWWW'
+  ];
+
+  // ---------- Pixel helpers ----------
+  const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x | 0, y | 0, w | 0, h | 0); };
+  // Box with a 1px dark outline, like handheld-era furniture
+  const box = (c, x, y, w, h, fill) => { R(c, x, y, w, h, OUT); R(c, x + 1, y + 1, w - 2, h - 2, fill); };
+  function outlined(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
+    const g = c.getContext('2d'); g.translate(1, 1); draw(g);
+    const img = g.getImageData(0, 0, c.width, c.height), d = img.data, a = i => d[i * 4 + 3] > 0;
+    const out = [];
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      const i = y * c.width + x; if (a(i)) continue;
+      if ((x > 0 && a(i - 1)) || (x < c.width - 1 && a(i + 1)) || (y > 0 && a(i - c.width)) || (y < c.height - 1 && a(i + c.width))) out.push(i);
+    }
+    for (const i of out) { d[i * 4] = 0x1a; d[i * 4 + 1] = 0x14; d[i * 4 + 2] = 0x20; d[i * 4 + 3] = 255; }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  // ---------- Characters (original designs) ----------
+  // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
+  const PAL = {
+    hero: { h: '#1e1719', H: '#5c4842', f: '#4f3d38', F: '#9c8070', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', w: '#f6f6f3', W: '#c8ccd6', b: '#1c1c24', r: '#d8252d', n: '#24242c' },
+    komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
+  };
+  const ART = {
+    hero: {   // spiky anime hair with a shine band + white windbreaker (black zip, red sleeve stripes)
+      down: ['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhHhhhhHHhhh.', '.hhhhhhhhhhhh.', '.hhhhshhhshhh.', '.hhhsssshssshh', '.hhsksssskshh.', '.hHsksssskshH.', '..hpssssssph..', '...ssssssss...',
+             '...bbwwwwbb...', '..wwwwbbwwww..', '.WwrwwbbwwrwW.', '.WwrwwbbwwrwW.', '.s.wwwbbwww.s.', '...bbbbbbbb...'],
+      up:   ['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhHhhhhHHhhh.', '.hhhhhhhhhhhh.', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..', '...shhhhhhs...',
+             '...wwbbbbww...', '..wwwwwwwwww..', '.WwrwwwwwwrwW.', '.WwrwwwwwwrwW.', '.s.wwwwwwww.s.', '...bbbbbbbb...'],
+      right:['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhhhhhhHhhhh.', 'hhhhhhhhhhhhh.', '.hhhhhhhssshs.', 'hhhhhhhssssss.', '.hHhhhhssskss.', '.hhHhhhssskss.', '..hhhhhsssssp.', '...hhhssssss..',
+             '....bbwwww....', '...wwwwwwbww..', '...wwwrwwbww..', '...wwwrwwbww..', '...wwwsswww...', '....bbbbbb....']
+    },
+    komi: {
+      down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hssssssssssh.', '.hssksssskssh.', '.hssksssskssh.', '.hpssssssssph.', '.hhsssssssshh.',
+             '.hhcccbbccchh.', '.hhcccccccchh.', '.hhcccccccchh.', '.hhsccccccshh.', '..heeeeeeeeh..', '...qqqqqqqq...'],
+      up:   ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.',
+             '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.chhhhhhhhhhc.', '.ehhhhhhhhhhe.', '..heeeeeeeeh..', '...qqqqqqqq...'],
+      right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhsssss.', '..hhhhhhsskss.', '..hhhhhhsskss.', '..hhhhhhssssp.', '..hhhhhhssss..',
+             '..hhhhhcccc...', '..hhhhhccccc..', '..hhhhhccdcc..', '..hhhhhcecc...', '...heeeeeee...', '....qqqqqq....']
+    }
+  };
+  // Legs: [stand, step A, step B]
+  const LEGS = {
+    hero: { front: [['...nnn..nnn...', '...nnn..nnn...', '...www..www...'], ['...nnn..nnn...', '...www..nnn...', '........www...'], ['...nnn..nnn...', '...nnn..www...', '...www........']],
+            side:  [['....nnnnnn....', '....nn..nn....', '....ww..ww....'], ['...nnn..nnn...', '..www....www..', '..............'], ['....nnnnn.....', '.....nnn......', '.....www......']] },
+    komi: { front: [['....tt..tt....', '....tt..tt....', '....ff..ff....'], ['....tt..tt....', '....ff..tt....', '........ff....'], ['....tt..tt....', '....tt..ff....', '....ff........']],
+            side:  [['.....tt.tt....', '.....tt.tt....', '.....ff.ff....'], ['....tt...tt...', '...ff.....ff..', '..............'], ['.....tttt.....', '......tt......', '......ff......']] }
+  };
+  // Komi's cat ears sit on top of her head.
+  const EARS = {
+  hero: {   // spiky anime tufts on top
+    down:  ['.....h...h....', '....hhh.hhh...', '...hhhhhhhhh..'],
+    up:    ['....h...h.....', '...hhh.hhh....', '..hhhhhhhhh...'],
+    right: ['...h...h......', '..hhh.hhh.....', '.hhhhhhhhhh...']
+  },
+  komi: {
+    down:  ['..h........h..', '..hh......hh..', '..hgh....hgh..'],
+    up:    ['..h........h..', '..hh......hh..', '..hhh....hhh..'],
+    right: ['.....h...h....', '.....hh..hh...', '....hgh.hgh...']
+  } };
+  function spriteFrom(rows, pal, flip) {
+    return outlined(14, rows.length, g => rows.forEach((row, y) => {
+      const r = flip ? [...row].reverse().join('') : row;
+      [...r].forEach((ch, x) => { if (ch !== '.' && pal[ch]) R(g, x, y, 1, 1, pal[ch]); });
+    }));
+  }
+  const DIRS = ['down', 'up', 'left', 'right'];
+  const sprites = {};
+  for (const name of ['hero', 'komi']) for (const d of DIRS) for (const f of [0, 1, 2]) {
+    const side = d === 'left' || d === 'right';
+    const top = ART[name][side ? 'right' : d];
+    const legs = LEGS[name][side ? 'side' : 'front'][f];
+    const ears = EARS[name] ? EARS[name][side ? 'right' : d] : [];
+    sprites[`${name}-${d}-${f}`] = spriteFrom([...ears, ...top, ...legs], PAL[name], d === 'left');
+  }
+
+
+  // ---------- Furniture ----------
+  // Shaded box: outline, base, light top/left edge, dark bottom/right edge.
+  const sb = (c, x, y, w, h, base, lt, dk) => { box(c, x, y, w, h, base); R(c, x + 1, y + 1, w - 2, 1, lt); R(c, x + 1, y + 1, 1, h - 2, lt); R(c, x + 1, y + h - 2, w - 2, 1, dk); R(c, x + w - 2, y + 1, 1, h - 2, dk); };
+  const shadow = (c, x, y, w, h) => { c.fillStyle = 'rgba(40,24,30,.28)'; c.fillRect(x, y, w, h); };
+  const WOOD = ['#b8743f', '#d4955a', '#8c5430'], WOODL = ['#c98a52', '#e2ab72', '#9c6138'];
+  const WHITE = ['#f1f1ee', '#ffffff', '#cfcfc7'], WHITEL = ['#f8f8f5', '#ffffff', '#d9d9d2'];
+
+  // Tile rects. Every object is solid. "say" lines show in the text box; "@id" then opens that pop-up.
+  const objects = [
+    { id: 'closet', x: 1, y: 2, w: 2, h: 1, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
+      draw(c) {
+        const X = this.x * T, top = 3, bot = this.y * T + 15;
+        shadow(c, X + 2, bot, 30, 3);
+        sb(c, X, top, 32, bot - top, ...WHITE);
+        R(c, X + 1, top + 1, 30, 4, '#ffffff'); R(c, X, top + 5, 32, 1, OUT);
+        sb(c, X + 3, top + 8, 13, bot - top - 13, ...WHITEL); sb(c, X + 16, top + 8, 13, bot - top - 13, ...WHITEL);
+        for (let i = 0; i < 3; i++) { R(c, X + 6, top + 13 + i * 6, 7, 1, '#dcdcd4'); R(c, X + 19, top + 13 + i * 6, 7, 1, '#dcdcd4'); }
+        R(c, X + 13, top + 18, 2, 5, OUT); R(c, X + 17, top + 18, 2, 5, OUT); R(c, X + 13, top + 18, 1, 4, '#b9bcc6'); R(c, X + 17, top + 18, 1, 4, '#b9bcc6');
+        R(c, X + 2, bot - 3, 28, 2, '#c4c4bb');
+      } },
+    { id: 'shelf', x: 4, y: 2, w: 1, h: 1, say: ['A bookshelf packed with IT manuals and old textbooks.'],
+      draw(c) {
+        const X = this.x * T, top = 6, bot = this.y * T + 15;
+        shadow(c, X + 2, bot, 14, 3);
+        sb(c, X, top, 16, bot - top, ...WOOD);
+        const books = [['#d64933', '#2f6fd6', '#f2c14e', '#4aa35a', '#8a4fc0'], ['#2f6fd6', '#e8e1cf', '#d64933', '#f2c14e', '#3a3a48'], ['#4aa35a', '#f2c14e', '#e8e1cf', '#d64933', '#2f6fd6']];
+        books.forEach((row, r) => {
+          const y = top + 3 + r * 7; R(c, X + 2, y + 5, 12, 1, '#6e3f22');
+          row.forEach((col, i) => { const h = 5 - ((i + r) % 2); R(c, X + 2 + i * 2 + (i > 2 ? 1 : 0), y + 5 - h, 2, h, col); R(c, X + 2 + i * 2 + (i > 2 ? 1 : 0), y + 5 - h, 1, 1, 'rgba(255,255,255,.5)'); });
+        });
+      } },
+    { id: 'resume', x: 5, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
+      draw(c) {
+        const X = this.x * T + 2, Y = 6;
+        R(c, X + 2, Y + 2, 13, 17, 'rgba(40,30,60,.25)');
+        box(c, X, Y, 12, 16, '#fffdf4'); R(c, X + 1, Y + 14, 10, 1, '#e7e1cf');
+        R(c, X + 4, Y - 1, 4, 3, OUT); R(c, X + 5, Y, 2, 1, '#e8453a');
+        R(c, X + 2, Y + 3, 6, 2, '#2a2733'); for (let i = 0; i < 3; i++) R(c, X + 2, Y + 7 + i * 2, 8 - (i % 2) * 3, 1, '#9aa0b0');
+      } },
+    { id: 'computer', x: 8, y: 2, w: 2, h: 1, say: ["It's In Woo's PC. The fans are humming.", '@computer'],
+      draw(c, t) {
+        const X = this.x * T, Y = this.y * T;
+        shadow(c, X + 2, Y + 15, 30, 3);
+        sb(c, X, Y - 1, 32, 9, '#e9e2d3', '#ffffff', '#c7bea9');      // desk top
+        box(c, X + 1, Y + 7, 4, 9, '#c7bea9'); box(c, X + 18, Y + 7, 13, 9, '#d8d0bd'); R(c, X + 19, Y + 11, 11, 1, '#a99f88'); R(c, X + 23, Y + 9, 3, 1, '#8a826d');
+        // monitor
+        sb(c, X + 6, Y - 18, 20, 15, '#3a3d4c', '#5a5e72', '#24262f');
+        const on = Math.floor(t * 2) % 2;
+        R(c, X + 8, Y - 16, 16, 10, '#1e6f9f'); R(c, X + 8, Y - 16, 16, 3, '#3a9fd6');
+        for (let i = 0; i < 2; i++) R(c, X + 10, Y - 12 + i * 3, 4 + ((i * 5 + Math.floor(t * 3)) % 9), 1, i && on ? '#1e6f9f' : '#c9f1ff');
+        R(c, X + 14, Y - 3, 4, 2, '#24262f');
+        R(c, X + 2, Y + 1, 28, 6, '#2f5fb8'); R(c, X + 2, Y + 1, 28, 1, '#4a78cc');   // blue desk pad
+        box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
+        box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
+      } },
+    { id: 'ps5', x: 10, y: 2, w: 1, h: 1, say: [],   // decoration
+      draw(c) {
+        const X = this.x * T + 4, Y = this.y * T + 15;
+        shadow(c, X, Y, 10, 2);
+        box(c, X, Y - 20, 9, 20, '#f6f6f8'); R(c, X + 1, Y - 19, 1, 18, '#ffffff');
+        R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
+        R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
+      } },
+    { id: 'cart', x: 11, y: 4, w: 2, h: 1, say: ['A rolling cart. Badges are lined up on it!', '@cart'],
+      draw(c) {
+        const X = this.x * T, Y = this.y * T;
+        shadow(c, X + 2, Y + 15, 30, 3);
+        sb(c, X + 1, Y - 12, 30, 22, '#cfd5de', '#eef1f5', '#9aa3b2');
+        R(c, X + 2, Y - 2, 28, 1, '#9aa3b2');
+        const cols = [['#3f73d9', '#7ea6ff'], ['#3f73d9', '#7ea6ff'], ['#3a3a48', '#7a7a90'], ['#3a3a48', '#7a7a90'], ['#3a3a48', '#7a7a90'], ['#d93f33', '#ff8a7a'], ['#d93f33', '#ff8a7a'], ['#d93f33', '#ff8a7a']];
+        cols.forEach(([col, hi], i) => { const bx = X + 4 + (i % 4) * 6, by = Y - 9 + Math.floor(i / 4) * 9; R(c, bx + 1, by, 3, 5, OUT); R(c, bx, by + 1, 5, 3, OUT); R(c, bx + 1, by + 1, 3, 3, col); R(c, bx + 1, by + 1, 1, 1, hi); });
+        box(c, X + 3, Y + 10, 5, 5, '#3a3a48'); box(c, X + 24, Y + 10, 5, 5, '#3a3a48'); R(c, X + 4, Y + 11, 1, 1, '#9aa3b2'); R(c, X + 25, Y + 11, 1, 1, '#9aa3b2');
+      } },
+    { id: 'camera', x: 10, y: 6, w: 1, h: 1, say: ['A Sony FX30 on a tripod. The red light is blinking.', '@camera'],
+      draw(c, t) {
+        const X = this.x * T + 8, Y = this.y * T + 14;
+        c.fillStyle = 'rgba(40,24,30,.25)'; c.fillRect(X - 7, Y - 1, 14, 3);
+        R(c, X - 1, Y - 13, 2, 12, '#4a4a58'); R(c, X - 6, Y - 3, 2, 4, '#4a4a58'); R(c, X + 4, Y - 3, 2, 4, '#4a4a58'); R(c, X - 5, Y - 4, 10, 2, '#4a4a58');
+        // compact cinema body (no viewfinder), top handle, big lens pointing right
+        R(c, X - 5, Y - 28, 9, 1, OUT); R(c, X - 5, Y - 27, 1, 3, OUT); R(c, X + 3, Y - 27, 1, 3, OUT); R(c, X - 4, Y - 27, 7, 1, '#3a3c48');
+        sb(c, X - 7, Y - 24, 11, 11, '#22232b', '#3d3f4c', '#15161c');
+        R(c, X - 6, Y - 21, 3, 4, '#2d3a4a'); R(c, X - 6, Y - 21, 1, 1, '#6fb8ff');
+        R(c, X - 3, Y - 23, 3, 1, '#8a8e9c');
+        sb(c, X + 4, Y - 23, 5, 9, '#2a2b33', '#4a4c5a', '#17181e'); R(c, X + 5, Y - 23, 1, 9, '#55576a');
+        R(c, X + 9, Y - 22, 1, 7, '#55576a'); R(c, X + 9, Y - 20, 1, 3, '#6fb8ff');
+        if (Math.floor(t * 1.5) % 2 === 0) R(c, X - 2, Y - 21, 2, 2, '#ff4136');
+      } },
+    { id: 'bed', x: 1, y: 7, w: 2, h: 3, say: ["In Woo's bed. Not sleepy yet."],
+      draw(c) {
+        const X = this.x * T, Y = this.y * T;
+        shadow(c, X + 2, Y + 46, 30, 3);
+        sb(c, X, Y - 8, 32, 12, ...WOOD);
+        sb(c, X + 1, Y, 30, 46, '#f6f1e8', '#ffffff', '#d9d2c3');
+        sb(c, X + 5, Y + 2, 22, 10, '#ffffff', '#ffffff', '#dcdce6');
+        box(c, X + 1, Y + 15, 30, 31, '#3d6ec4'); R(c, X + 2, Y + 16, 28, 3, '#7fa6ec');
+        for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) { const qx = X + 4 + xx * 9, qy = Y + 22 + yy * 8; R(c, qx, qy, 6, 5, (xx + yy) % 2 ? '#7fa6ec' : '#2b4f97'); }
+        R(c, X + 1, Y + 44, 30, 2, '#24427f');
+        sb(c, X, Y + 45, 32, 4, ...WOOD);
+      } },
+    { id: 'walkman', x: 3, y: 7, w: 1, h: 1, say: ['A Walkman with headphones plugged in.', '@walkman'],
+      draw(c, t) {
+        const X = this.x * T, Y = this.y * T;
+        shadow(c, X + 2, Y + 15, 13, 3);
+        sb(c, X + 1, Y + 1, 14, 9, ...WOOD); box(c, X + 2, Y + 9, 12, 7, '#9c6138'); R(c, X + 6, Y + 12, 4, 1, '#f6d77a');
+        sb(c, X + 2, Y - 4, 7, 6, '#e8eaee', '#ffffff', '#aeb4c0'); R(c, X + 3, Y - 3, 4, 2, '#3a3a48');
+        R(c, X + 9, Y - 6, 6, 1, OUT); box(c, X + 8, Y - 5, 3, 5, '#d93f33'); box(c, X + 13, Y - 5, 3, 5, '#d93f33');
+        if (music.playing) { const k = Math.floor(t * 4) % 2; R(c, X + 11 + k, Y - 14 - k, 1, 5, OUT); R(c, X + 12 + k, Y - 14 - k, 2, 1, OUT); R(c, X + 10 + k, Y - 10 - k, 2, 2, OUT); }
+      } },
+    { id: 'plant', x: 12, y: 9, w: 1, h: 1, say: ['A plant. It looks well watered.'],
+      draw(c) {
+        const X = this.x * T, Y = this.y * T;
+        shadow(c, X + 3, Y + 15, 11, 2);
+        sb(c, X + 3, Y + 5, 10, 11, '#c8643a', '#e88a5c', '#94431f'); R(c, X + 2, Y + 4, 12, 3, OUT); R(c, X + 3, Y + 5, 10, 1, '#e88a5c');
+        const leaf = (x, y, w, h) => { box(c, x, y, w, h, '#3d9c4d'); R(c, x + 1, y + 1, w - 2, 1, '#6cc46f'); };
+        leaf(X + 1, Y - 8, 6, 7); leaf(X + 9, Y - 10, 6, 8); leaf(X + 5, Y - 14, 6, 9); leaf(X + 2, Y - 2, 5, 5); leaf(X + 10, Y - 3, 5, 5);
+      } }
+  ];
+
+  const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
+  const walkable = (x, y) => {
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
+    if (MAP[y][x] === 'W') return false;
+    return !objAt(x, y) && !(typeof komi !== 'undefined' && komi.x === x && komi.y === y);
+  };
+
+  // ---------- Room drawing (cached) ----------
+  const bg = document.createElement('canvas'); bg.width = COLS * T; bg.height = ROWS * T;
+  (function paintRoom() {
+    const c = bg.getContext('2d');
+    R(c, 0, 0, bg.width, bg.height, '#0f0c14');
+    const inX = T, inW = (COLS - 2) * T, floorY = 2 * T, floorH = (ROWS - 3) * T;
+    // back wall: panels, top trim and ceiling edge, baseboard
+    R(c, inX, 2, inW, 2 * T - 2, '#f4f4f1');
+    R(c, inX, 2, inW, 3, '#ffffff'); R(c, inX, 5, inW, 1, '#dcdcd5');
+    for (let x = inX; x < inX + inW; x += 8) { R(c, x, 8, 1, 2 * T - 14, '#e8e8e3'); R(c, x + 1, 8, 1, 2 * T - 14, '#fbfbf8'); }
+    R(c, inX, 2 * T - 6, inW, 1, '#d6d6cf'); R(c, inX, 2 * T - 5, inW, 5, '#ebebe5'); R(c, inX, 2 * T - 5, inW, 1, '#ffffff'); R(c, inX, 2 * T - 1, inW, 1, '#b9b9b0');
+    R(c, inX, 0, inW, 2, '#5a6378');
+    // electric skateboard mounted on the wall (underside: battery box, hub-motor wheels)
+    { const X = 6 * T + 1, Y = 12;
+      R(c, X + 5, Y - 2, 2, 11, '#c9c9c0'); R(c, X + 23, Y - 2, 2, 11, '#c9c9c0');            // wall hooks
+      box(c, X + 1, Y - 3, 5, 3, '#26262e'); box(c, X + 1, Y + 6, 5, 3, '#26262e'); box(c, X + 24, Y - 3, 5, 3, '#26262e'); box(c, X + 24, Y + 6, 5, 3, '#26262e');
+      R(c, X + 2, Y - 2, 3, 1, '#5a5c68'); R(c, X + 25, Y - 2, 3, 1, '#5a5c68');
+      box(c, X, Y, 30, 7, '#1d1d23'); R(c, X + 1, Y + 1, 28, 1, '#3a3a44');
+      box(c, X + 8, Y + 1, 14, 5, '#3d404c'); R(c, X + 9, Y + 2, 12, 1, '#5d6170'); R(c, X + 19, Y + 4, 2, 1, '#4fd0ff'); }
+    // big window (spans most of the right wall), panes, and a sill lined with little toys
+    const wx = 8 * T, wy = 4, ww = 78, wh = 21;
+    box(c, wx, wy, ww, wh, '#dcdcd4');
+    R(c, wx + 2, wy + 2, ww - 4, wh - 4, '#8fd0ff'); R(c, wx + 2, wy + 2, ww - 4, 6, '#bfe6ff');
+    R(c, wx + 2, wy + wh - 8, ww - 4, 2, '#a7d98f'); R(c, wx + 2, wy + wh - 6, ww - 4, 4, '#7fc46a');
+    for (let i = 0; i < 3; i++) R(c, wx + 12 + i * 22, wy + wh - 12, 5, 6, '#5aa357');       // distant trees
+    R(c, wx + 20, wy + 6, 7, 2, '#ffffff'); R(c, wx + 52, wy + 9, 9, 2, '#ffffff');        // clouds
+    R(c, wx + 26, wy + 2, 2, wh - 4, '#dcdcd4'); R(c, wx + 51, wy + 2, 2, wh - 4, '#dcdcd4');
+    R(c, wx + 2, wy + 2, ww - 4, 1, '#ffffff');
+    box(c, wx - 2, wy + wh - 1, ww + 2, 4, '#f6f6f2');                                        // sill
+    const toys = [['#e53935', '#ffd54f'], ['#ffd54f', '#e53935'], ['#43a047', '#ffcc80'], ['#1e88e5', '#ffffff'], ['#8e24aa', '#ffcc80'], ['#fb8c00', '#6d4c41'], ['#e53935', '#ffffff'], ['#00acc1', '#ffd54f'], ['#ffd54f', '#43a047']];
+    toys.forEach(([body, head], i) => { const tx = wx + 4 + i * 8 + (i % 2), ty = wy + wh - 1;
+      box(c, tx, ty - 7, 5, 4, head); box(c, tx, ty - 4, 5, 4, body); R(c, tx + 1, ty - 6, 1, 1, OUT); R(c, tx + 3, ty - 6, 1, 1, OUT); });
+    // wood planks: horizontal boards, staggered seams, grain
+    for (let y = floorY; y < floorY + floorH; y += 6) {
+      const row = (y - floorY) / 6;
+      R(c, inX, y, inW, 6, row % 2 ? '#d8c3a0' : '#dfcba8');
+      R(c, inX, y, inW, 1, '#ecdcbe'); R(c, inX, y + 5, inW, 1, '#b9a27c');
+      for (let x = inX + ((row * 29) % 40); x < inX + inW; x += 40) { R(c, x, y, 1, 6, '#b9a27c'); R(c, x + 1, y + 1, 1, 4, '#ecdcbe'); }
+      for (let x = inX + ((row * 13) % 23) + 5; x < inX + inW; x += 23) R(c, x, y + 3, 5, 1, '#cbb58f');
+    }
+    // patterned rug
+    const rug = []; MAP.forEach((row, y) => [...row].forEach((ch, x) => ch === 'r' && rug.push([x, y])));
+    const rx = Math.min(...rug.map(p => p[0])) * T, ry = Math.min(...rug.map(p => p[1])) * T;
+    const rw = (Math.max(...rug.map(p => p[0])) + 1) * T - rx, rh = (Math.max(...rug.map(p => p[1])) + 1) * T - ry;
+    box(c, rx, ry, rw, rh, '#e9eef6'); R(c, rx + 3, ry + 3, rw - 6, rh - 6, '#3d6ec4');
+    R(c, rx + 3, ry + 3, rw - 6, 1, '#5d8be0');
+    for (let y = ry + 6; y < ry + rh - 6; y += 8) for (let x = rx + 6; x < rx + rw - 6; x += 8) {
+      const odd = ((x - rx) / 8 + (y - ry) / 8) % 2;
+      R(c, x + 3, y, 2, 1, '#8fb3ee'); R(c, x + 2, y + 1, 4, 1, '#8fb3ee'); R(c, x + 1, y + 2, 6, 2, odd ? '#8fb3ee' : '#5d8be0'); R(c, x + 2, y + 4, 4, 1, '#8fb3ee'); R(c, x + 3, y + 5, 2, 1, '#8fb3ee');
+      R(c, x + 3, y + 2, 2, 2, '#2b4f97');
+    }
+    for (let x = rx + 2; x < rx + rw - 2; x += 3) { R(c, x, ry - 1, 1, 1, '#e9eef6'); R(c, x, ry + rh, 1, 1, '#e9eef6'); }
+    R(c, 0, floorY, inX, floorH, '#0f0c14'); R(c, inX + inW, floorY, T, floorH, '#0f0c14');
+    // sunlight from the window
+    c.fillStyle = 'rgba(255,246,210,.16)';
+    c.beginPath(); c.moveTo(wx + 4, floorY); c.lineTo(wx + ww - 4, floorY); c.lineTo(wx + ww - 30, floorY + 50); c.lineTo(wx - 26, floorY + 50); c.closePath(); c.fill();
+    // ambient shadows under the back wall and along the sides
+    c.fillStyle = 'rgba(30,20,40,.18)'; c.fillRect(inX, floorY, inW, 3); c.fillRect(inX, floorY, 3, floorH); c.fillRect(inX + inW - 3, floorY, 3, floorH);
+    // door mat
+    MAP.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch !== 'm') return; const X = x * T, Y = y * T;
+      R(c, X, Y, T, T, '#0f0c14'); box(c, X, Y, T, 10, '#6a9a52'); R(c, X + 1, Y + 1, 14, 1, '#8cc06e'); R(c, X + 3, Y + 4, 10, 1, '#4e7a3c'); R(c, X + 3, Y + 7, 10, 1, '#4e7a3c');
+    }));
+    // frame edges
+    R(c, inX - 1, 0, 1, bg.height - T, '#2c2534'); R(c, inX + inW, 0, 1, bg.height - T, '#2c2534'); R(c, inX, floorY + floorH, inW, 1, '#2c2534');
+  })();
+
+
+  // ---------- Actors ----------
+  const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dur: STEP, dir, step: 0 });
+  const hero = mk('hero', 6, 4, 'down');
+  if (/[?&]test\b/.test(location.search)) window.__hero = hero;   // for automated checks
+  const komi = mk('komi', 8, 3, 'up');   // she hangs out at the PC, back to the room
+  const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  function startMove(a, nx, ny) { a.run = running; a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.5 : 1); if (running) setTimeout(() => puff(a), 0); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
+  const moving = a => a.t < 1;
+  const dirTo = (a, x, y) => x > a.x ? 'right' : x < a.x ? 'left' : y > a.y ? 'down' : 'up';
+
+  let held = null;
+  // Turn vs walk: from a standstill, a very quick tap (< TAP) of a new direction only turns you.
+  // Hold a bit longer, or press while already walking, and you walk. Quick presses made mid-step are
+  // remembered and walked as soon as the current step lands, so up-left-up-left walks a staircase.
+  const TAP = 0.055, CHAIN = 0.15;
+  const now = () => performance.now() / 1000;
+  let pressAt = 0, pressKey = null, pressVec = null, pressChain = false, pressStepped = false, pressTurn = false, moveEndAt = -1;
+  const queue = [];   // quick presses that still owe a step
+  const currentWant = () => keysDown.length ? (([dx, dy]) => ({ dx, dy }))(DV[keysDown[keysDown.length - 1]]) : held;
+  function inputChanged() {
+    const want = modalOpen ? null : currentWant(), wkey = want ? want.dx + ',' + want.dy : null;
+    if (wkey === pressKey) return;
+    const t = now();
+    if (pressKey && !pressStepped) {
+      if ((pressChain || t - pressAt >= TAP) && queue.length < 2) queue.push(pressVec);   // owed a step: walk it
+      else if (!moving(hero)) hero.dir = faceOf(pressVec.dx, pressVec.dy);                // quick tap: just turn
+    }
+    pressKey = wkey; pressVec = want; pressAt = t; pressStepped = false;
+    pressChain = moving(hero) || t - moveEndAt < CHAIN;
+    pressTurn = !!want && hero.dir !== faceOf(want.dx, want.dy);   // started facing another way
+  }
+  // Input is a vector: dx, dy in -1..1, diagonals allowed.
+  const faceOf = (dx, dy) => dx ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  function tryStep(v, force) {
+    if (moving(hero)) return false;
+    const face = faceOf(v.dx, v.dy);
+    const chain = force || pressChain || now() - moveEndAt < CHAIN;
+    if (!force && pressTurn && !chain && now() - pressAt < TAP) { hero.dir = face; return false; }
+    hero.dir = face; if (!force) pressStepped = true;
+    let dx = v.dx, dy = v.dy;
+    if (dx && dy && !(walkable(hero.x + dx, hero.y + dy) && (walkable(hero.x + dx, hero.y) || walkable(hero.x, hero.y + dy)))) {
+      if (walkable(hero.x + dx, hero.y)) dy = 0; else if (walkable(hero.x, hero.y + dy)) dx = 0;
+    }
+    const nx = hero.x + dx, ny = hero.y + dy;
+    if (!walkable(nx, ny)) { bump(); return; }
+    if (dx && !dy) hero.dir = faceOf(dx, 0); else if (dy && !dx) hero.dir = faceOf(0, dy);
+        if (!dlg.hidden) dlg.hidden = true;
+    startMove(hero, nx, ny);
+    if (MAP[ny][nx] === 'm') pendingMat = true;
+  }
+  let bumpT = 0; function bump() { bumpT = 0.25; }
+  let pendingMat = false;
+
+  // ---------- Quick captions (never block, never need a click) ----------
+  const dlg = document.getElementById('dialog'), dlgText = document.getElementById('dialogText');
+  let captionTimer = null;
+  function caption(text) {
+    dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done');
+    clearTimeout(captionTimer);   // stays up until A closes it (or you walk away)
+  }
+  const talking = () => false;
+
+  // Komi doesn't talk. Very rarely (1 in 100) she manages an "ah".
+  const komiLine = () => Math.random() < 0.01 ? 'Komi: ah' : 'Komi: .....';
+  let heartT = 0;
+  // Check the thing in front of you: pop-ups open right away.
+  function checkObject(o) {
+    if (!o.say.length) return;   // decoration only
+    const pop = o.say.find(l => l.startsWith('@'));
+    if (pop) open(pop.slice(1)); else caption(o.say[0]);
+  }
+  function interact() {
+    if (modalOpen) return;
+    // A again closes an open caption instead of starting it over.
+    if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; return; }
+    const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
+    if (komi.x === fx && komi.y === fy) {
+      komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];   // face you
+      heartT = 1.2; caption(komiLine()); return;
+    }
+    const o = objAt(fx, fy);
+    if (o) checkObject(o);
+  }
+  // A quick click or tap right on a piece of furniture opens it, wherever you're standing.
+  // Komi turns toward you; when the textbox closes she goes back to her screen.
+  const komiFace = () => Math.abs(hero.x - komi.x) > Math.abs(hero.y - komi.y) ? (hero.x > komi.x ? 'right' : 'left') : (hero.y > komi.y ? 'down' : 'up');
+  function komiAtScreen(cx, cy) {
+    const r = cv.getBoundingClientRect(), x = (cx - r.left) * VW / r.width, y = (cy - r.top) * VH / r.height;
+    return Math.floor(x / T) === komi.x && y >= (komi.y - 1) * T && y < (komi.y + 1) * T;
+  }
+  function objectAtScreen(cx, cy) {
+    const r = cv.getBoundingClientRect(), x = (cx - r.left) * VW / r.width, y = (cy - r.top) * VH / r.height;
+    const tx = Math.floor(x / T), ty = Math.floor(y / T);
+    for (const o of objects) {
+      const top = o.wall ? o.y : o.y - 1;   // furniture art reaches about one tile above its footprint
+      if (tx >= o.x && tx < o.x + o.w && ty >= top && ty < o.y + o.h) return o;
+    }
+    return null;
+  }
+
+  // ---------- Input: keyboard ----------
+  const keyDir = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right' };
+  const keysDown = [];
+  addEventListener('keydown', e => {
+    if (document.body.classList.contains('classic-on')) return;
+    if (modalOpen) { if (e.key === 'Escape') closeModal(); return; }
+    const k = e.key.toLowerCase();
+    if (keyDir[k]) { e.preventDefault(); if (!keysDown.includes(keyDir[k])) { keysDown.push(keyDir[k]); inputChanged(); } }
+    else if (['e', 'z', 'enter', ' '].includes(k)) { e.preventDefault(); if (!e.repeat) interact(); }
+    else if (k === 'x' || k === 'shift') running = true;
+  });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'x' || k === 'shift') running = false; const d = keyDir[k]; if (d && keysDown.includes(d)) { keysDown.splice(keysDown.indexOf(d), 1); inputChanged(); } });
+
+  // ---------- Input: click furniture (mouse) ----------
+  cv.addEventListener('click', e => {
+    if (modalOpen) return;
+    if (komiAtScreen(e.clientX, e.clientY)) { komi.dir = komiFace(); heartT = 1.2; caption(komiLine()); return; }
+    const o = objectAtScreen(e.clientX, e.clientY);
+    if (o) { hero.dir = faceOf(Math.sign(o.x - hero.x), Math.sign(o.y - hero.y)); checkObject(o); }
+  });
+
+  // ---------- Input: on-screen handheld controls (touch) ----------
+  const padEl = document.getElementById('pad'), dpad = document.getElementById('dpad');
+  let running = false;
+  const buzz = () => { if (navigator.vibrate) navigator.vibrate(8); };
+  function dpadAt(e) {
+    const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    if (Math.hypot(dx, dy) < r.width * 0.12) return null;
+    return Math.abs(dx) > Math.abs(dy) ? { dx: Math.sign(dx), dy: 0 } : { dx: 0, dy: Math.sign(dy) };
+  }
+  function setPad(v) {
+    const prev = held ? held.dx + ',' + held.dy : '', next = v ? v.dx + ',' + v.dy : '';
+    if (prev !== next && v) buzz();
+    held = v; inputChanged();
+    dpad.dataset.dir = v ? [v.dy < 0 ? 'up' : v.dy > 0 ? 'down' : '', v.dx < 0 ? 'left' : v.dx > 0 ? 'right' : ''].filter(Boolean).join(' ') : '';
+    if (v && modalOpen && v.dy) sheet.scrollBy({ top: v.dy * 90, behavior: 'smooth' });
+  }
+  let dpadId = null;
+  dpad.addEventListener('pointerdown', e => { e.preventDefault(); dpadId = e.pointerId; dpad.setPointerCapture(e.pointerId); resumeAudio(); setPad(dpadAt(e)); });
+  dpad.addEventListener('pointermove', e => { if (e.pointerId === dpadId) setPad(dpadAt(e)); });
+  const dpadUp = e => { if (e.pointerId === dpadId) { dpadId = null; setPad(null); } };
+  dpad.addEventListener('pointerup', dpadUp); dpad.addEventListener('pointercancel', dpadUp);
+  const press = (id, down, up) => {
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); buzz(); down(); });
+    const end = () => { el.classList.remove('on'); if (up) up(); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  };
+  press('btnA', () => { if (!modalOpen) interact(); });
+  press('btnB', () => { if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
+  press('btnStart', () => { modalOpen ? closeModal() : open('menu'); });
+  press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
+  // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
+  padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
+  if (touch) { padEl.hidden = false; document.body.classList.add('has-pad'); }
+
+  // ---------- Loop ----------
+  let modalOpen = false, last = performance.now(), cam = { x: 0, y: 0 }, bubbleT = 4;
+  function update(dt) {
+    bumpT = Math.max(0, bumpT - dt);
+    if (dlg.hidden && komi.dir !== 'up') komi.dir = 'up';   // back to the computer
+    for (const a of [hero, komi]) if (a.t < 1) {
+      a.t = Math.min(1, a.t + dt / a.dur);
+      a.px = a.fx + (a.x - a.fx) * a.t; a.py = a.fy + (a.y - a.fy) * a.t;
+      if (a.t >= 1) { a.px = a.x; a.py = a.y; if (a === hero) moveEndAt = now(); }
+    }
+    if (pendingMat && !moving(hero)) { pendingMat = false; caption("Not heading out yet. There's more to see in here!"); }
+    let want = null;
+    if (!talking() && !modalOpen) {
+      if (keysDown.length) {
+        const [kx, ky] = DV[keysDown[keysDown.length - 1]];
+        want = { dx: kx, dy: ky };
+      } else want = held;
+    }
+    if (!moving(hero) && queue.length) tryStep(queue.shift(), true);
+    else if (want) tryStep(want);
+    bubbleT -= dt; heartT = Math.max(0, heartT - dt); if (bubbleT < -1.6) bubbleT = 5 + Math.random() * 5;
+  }
+  // Walking alternates a step pose with standing; sprinting stays in stride the whole way.
+  function frameOf(a) { if (a.t >= 1) return 0; if (a.run) return a.t < 0.5 ? a.step : 3 - a.step; return a.t < 0.5 ? a.step : 0; }
+  const dust = [];
+  function puff(a) {
+    const [dx, dy] = DV[a.dir];
+    dust.push({ x: a.fx * T + 8 - dx * 4 + (Math.random() * 4 - 2), y: a.fy * T + 15 - dy * 2, life: 0.35 });
+  }
+  function draw(t) {
+    const hx = hero.px * T + 8, hy = hero.py * T + 8;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    R(ctx, 0, 0, VW, VH, '#0f0c14');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(bg, 0, 0);
+    const list = [];
+    for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
+    for (const a of [komi, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
+      const spr = sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x = Math.round(a.px * T), y = Math.round(a.py * T) + T + 1 - spr.height;
+      ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
+      const lean = a.run && moving(a) ? DV[a.dir][0] : 0, hop = a.run && moving(a) && a.t > 0.25 && a.t < 0.75 ? -1 : 0;
+      ctx.drawImage(spr, x + lean, y + hop);
+      if (a === komi && heartT > 0) {
+        const hx2 = x + 11, hy2 = y - 4 - Math.round((1.2 - heartT) * 4);
+        R(ctx, hx2, hy2, 2, 1, OUT); R(ctx, hx2 + 3, hy2, 2, 1, OUT); R(ctx, hx2 - 1, hy2 + 1, 7, 2, OUT); R(ctx, hx2, hy2 + 3, 5, 1, OUT); R(ctx, hx2 + 1, hy2 + 4, 3, 1, OUT); R(ctx, hx2 + 2, hy2 + 5, 1, 1, OUT);
+        R(ctx, hx2, hy2 + 1, 2, 2, '#ff5a7a'); R(ctx, hx2 + 3, hy2 + 1, 2, 2, '#ff5a7a'); R(ctx, hx2 + 1, hy2 + 3, 3, 1, '#ff5a7a'); R(ctx, hx2 + 2, hy2 + 2, 1, 2, '#ff5a7a');
+      } else if (a === komi && bubbleT < 0) {
+        const bx = x + 10, by = y - 5; box(ctx, bx, by, 13, 9, '#ffffff'); R(ctx, bx + 3, by + 4, 1, 1, OUT); R(ctx, bx + 6, by + 4, 1, 1, OUT); R(ctx, bx + 9, by + 4, 1, 1, OUT); R(ctx, bx + 2, by + 8, 2, 2, '#ffffff');
+      }
+    } });
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const d = dust[i]; d.life -= 1 / 60; if (d.life <= 0) { dust.splice(i, 1); continue; }
+      const r = d.life > 0.2 ? 2 : 1; ctx.fillStyle = `rgba(240,232,220,${Math.min(1, d.life * 3)})`;
+      ctx.fillRect(Math.round(d.x - r), Math.round(d.y - r - (0.35 - d.life) * 8), r * 2, r * 2);
+    }
+    list.sort((a, b) => a.z - b.z).forEach(i => i.f());
+  }
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw(now / 1000);
+    requestAnimationFrame(loop);
+  }
+
+  function fit() {
+    const padOn = !padEl.hidden, land = padOn && innerWidth > innerHeight;
+    document.body.classList.toggle('pad-land', land);
+    document.body.classList.toggle('pad-port', padOn && !land);
+    const g = gameEl.getBoundingClientRect();
+    let s;
+    if (padOn && !land) {
+      const st = stage.getBoundingClientRect();
+      s = Math.min(st.width / VW, (st.height - 8) / VH);       // full width, as big as fits
+    } else if (land) {
+      s = Math.min((g.width - 2 * 190) / VW, (g.height - 56) / VH);
+    } else {
+      s = Math.min((g.width - 24) / VW, (g.height - 64) / VH);
+      if (s >= 2) s = Math.floor(s);
+    }
+    s = Math.max(1, s);
+    cv.style.width = Math.round(VW * s) + 'px'; cv.style.height = Math.round(VH * s) + 'px';
+    stage.style.setProperty('--s', s);
+  }
+  addEventListener('resize', fit);
+
+  // ---------- Pop-ups ----------
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const views = {
+    menu: () => ({
+      kicker: 'START', title: 'Menu',
+      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Resume'], ['cart', 'Achievements'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
+        .map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join('') + '</div>'
+    }),
+    computer: () => ({
+      kicker: 'COMPUTER', title: "Things I've built",
+      body: '<div class="list">' + S.projects.map(p =>
+        `<a class="item" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="meta">GITHUB</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></a>`).join('') + '</div>'
+    }),
+    camera: () => ({
+      kicker: 'CAMERA', title: 'On camera',
+      body: S.videos.length
+        ? '<div class="list">' + S.videos.map(v => `<div class="item"><iframe class="video" src="https://www.youtube-nocookie.com/embed/${esc(v.id)}" title="${esc(v.title)}" allowfullscreen loading="lazy"></iframe><h3>${esc(v.title)}</h3></div>`).join('') + '</div>'
+        : '<p class="empty">Videos coming soon.' + (S.links.youtube ? ` Meanwhile, see the <a href="${esc(S.links.youtube)}" target="_blank" rel="noopener">channel</a>.` : '') + '</p>'
+    }),
+    closet: () => ({
+      kicker: 'CLOSET', title: "What I've designed",
+      body: S.designs.length
+        ? '<div class="list">' + S.designs.map(d => `<${d.url ? `a href="${esc(d.url)}" target="_blank" rel="noopener"` : 'div'} class="item design">${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.name)}">` : ''}<h3>${esc(d.name)}</h3><p>${esc(d.text || '')}</p></${d.url ? 'a' : 'div'}>`).join('') + '</div>'
+        : '<p class="empty">Brand designs coming soon.</p>'
+    }),
+    resume: () => ({
+      kicker: 'RESUME', title: S.name,
+      body: `<div class="resume"><p>${esc(S.title)}. ${esc(S.intro)}</p><div class="btns"><a class="primary" href="${esc(S.links.resume)}" target="_blank" rel="noopener">Open resume</a><a href="mailto:${esc(S.email)}">Email me</a><a href="${esc(S.links.linkedin)}" target="_blank" rel="noopener">LinkedIn</a><a href="${esc(S.links.github)}" target="_blank" rel="noopener">GitHub</a></div><p class="small">${esc(S.email)}</p></div>`
+    }),
+    cart: () => ({
+      kicker: 'ACHIEVEMENTS', title: 'Timeline',
+      body: '<p class="legend"><span><i style="background:#2f5fd0"></i>Education</span><span><i style="background:#2a2733"></i>Work</span><span><i style="background:#d62d20"></i>Certification</span></p><ol class="timeline">' +
+        S.achievements.map((a, i) => `<li class="tl ${i % 2 ? 'right' : 'left'} ${esc(a.kind)}"><span class="tl-dot" aria-hidden="true"></span><div class="tl-card"><span class="tl-year">${esc(a.year)}</span><h3>${esc(a.name)}</h3><p>${esc(a.text)}</p></div></li>`).join('') + '</ol>'
+    })
+  };
+
+  const modal = document.getElementById('modal');
+  const sheet = modal.querySelector('.sheet');
+  // Timeline entries slide in from their side as they scroll into view.
+  function revealTimeline(root, scroller) {
+    const items = root.querySelectorAll('.tl');
+    if (!items.length) return;
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { items.forEach(el => el.classList.add('in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { root: scroller, threshold: 0.15 });
+    items.forEach(el => io.observe(el));
+  }
+  let lastFocus = null;
+  function open(id) {
+    if (id === 'walkman') {
+      if (song.info) { song.toggle(); caption(song.playing ? 'Now playing: ' + song.label() + '.' : 'Music off.'); return; }
+      if (dock.url) { dock.toggle(); caption(dock.open ? 'Headphones on. Press play.' : 'Music off.'); return; }
+      music.toggle();
+      caption(music.playing ? 'Now playing: ' + music.current() : 'Music off.');
+      return;
+    }
+    const v = views[id] && views[id]();
+    if (!v) return;
+    document.getElementById('modalKicker').textContent = v.kicker;
+    document.getElementById('modalTitle').textContent = v.title;
+    document.getElementById('modalBody').innerHTML = v.body;
+    revealTimeline(document.getElementById('modalBody'), sheet);
+    lastFocus = document.activeElement;
+    modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0; queue.length = 0;
+    document.getElementById('modalClose').focus();
+  }
+  function closeModal() {
+    modal.hidden = true; modalOpen = false;
+    document.getElementById('modalBody').innerHTML = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    const id = b.dataset.go; closeModal();
+    if (id === 'music') musicToggle();
+    else if (id === 'classic') setClassic(true);
+    else open(id);
+  });
+
+  // Swipe the card down to dismiss it, like an iPhone sheet.
+  let sw = null;
+  const swStart = (y, target) => { if (sheet.scrollTop <= 0 && !target.closest('iframe')) sw = { y0: y, dy: 0, t: performance.now() }; };
+  const swMove = (y, e) => {
+    if (!sw) return;
+    sw.dy = Math.max(0, y - sw.y0);
+    if (sw.dy > 0 && sheet.scrollTop <= 0) {
+      if (e.cancelable) e.preventDefault();
+      sheet.style.transition = 'none';
+      sheet.style.transform = `translateY(${sw.dy}px)`;
+      modal.style.background = `rgba(17,17,17,${0.55 * Math.max(0, 1 - sw.dy / 400)})`;
+    }
+  };
+  const swEnd = () => {
+    if (!sw) return;
+    const fast = sw.dy / Math.max(1, performance.now() - sw.t) > 0.6;
+    const go = sw.dy > 110 || (fast && sw.dy > 40);
+    sheet.style.transition = 'transform .22s ease-out';
+    if (go) {
+      sheet.style.transform = 'translateY(110vh)';
+      setTimeout(() => { closeModal(); sheet.style.transition = ''; sheet.style.transform = ''; modal.style.background = ''; }, 200);
+    } else { sheet.style.transform = ''; modal.style.background = ''; }
+    sw = null;
+  };
+  sheet.addEventListener('touchstart', e => swStart(e.touches[0].clientY, e.target), { passive: true });
+  sheet.addEventListener('touchmove', e => swMove(e.touches[0].clientY, e), { passive: false });
+  sheet.addEventListener('touchend', swEnd);
+  sheet.addEventListener('touchcancel', swEnd);
+  // Mouse drag on the handle does the same on desktop.
+  const grab = sheet.querySelector('.grab');
+  grab.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; grab.setPointerCapture(e.pointerId); swStart(e.clientY, e.target); });
+  grab.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') swMove(e.clientY, e); });
+  grab.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') swEnd(); });
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+  // ---------- Music ----------
+  let actx = null;
+  function resumeAudio() { if (actx && actx.state === 'suspended') actx.resume(); }
+  const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+  const CHIP = [
+    { title: 'Server Room Sunrise', tempo: 132, mel: [[72,1],[76,1],[79,1],[76,1],[74,1],[77,1],[81,2],[79,1],[76,1],[72,1],[74,1],[76,2],[0,2]], bass: [48,48,55,55,53,53,55,55] },
+    { title: 'Ticket Queue Shuffle', tempo: 116, mel: [[67,0.5],[69,0.5],[72,1],[69,1],[67,1],[64,1],[67,2],[72,0.5],[74,0.5],[76,1],[74,1],[72,1],[69,1],[72,2]], bass: [45,45,52,52,43,43,50,50] },
+    { title: 'Island Uptime', tempo: 100, mel: [[76,1.5],[74,0.5],[72,1],[67,1],[69,2],[72,1],[74,1],[76,1],[79,1],[77,2],[76,2]], bass: [48,52,53,55,48,52,50,55] }
+  ];
+  const music = {
+    playing: false, queue: [], idx: 0, audio: null, timer: null, master: null,
+    list() { return S.music.length ? S.music : CHIP; },
+    current() { const tr = this.list()[this.queue[this.idx]]; return tr.title + (tr.artist ? ' by ' + tr.artist : ''); },
+    shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    toggle() { this.playing ? this.stop() : this.start(); },
+    start() { this.queue = this.shuffle(this.list().length); this.idx = 0; this.playing = true; this.play(); },
+    play() {
+      this.clear();
+      const tr = this.list()[this.queue[this.idx]];
+      setNP(this.current());
+      if (S.music.length) { this.audio = new Audio(tr.src); this.audio.play().catch(() => {}); this.audio.onended = () => this.next(); }
+      else this.chip(tr);
+    },
+    chip(tr) {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      resumeAudio();
+      const beat = 60 / tr.tempo, t0 = actx.currentTime + 0.05;
+      const master = actx.createGain(); master.gain.value = 0.08; master.connect(actx.destination); this.master = master;
+      const tone = (f, s, d, type, vol) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(0.001, s + d * 0.95);
+        o.connect(g).connect(master); o.start(s); o.stop(s + d);
+      };
+      let total = 0;
+      for (let rep = 0; rep < 4; rep++) {
+        let t = t0 + total;
+        for (const [n, b] of tr.mel) { if (n) tone(NOTE(n), t, b * beat, 'square', 0.6); t += b * beat; }
+        tr.bass.forEach((n, i) => tone(NOTE(n), t0 + total + i * beat * 2, beat * 1.8, 'triangle', 1));
+        total += Math.max(tr.mel.reduce((s, m) => s + m[1], 0), tr.bass.length * 2) * beat;
+      }
+      this.timer = setTimeout(() => this.next(), total * 1000 + 300);
+    },
+    next() { this.idx = (this.idx + 1) % this.queue.length; if (this.idx === 0) this.queue = this.shuffle(this.queue.length); this.play(); },
+    clear() { clearTimeout(this.timer); if (this.audio) { this.audio.pause(); this.audio = null; } if (this.master) { this.master.disconnect(); this.master = null; } },
+    stop() { this.clear(); this.playing = false; setNP(null); }
+  };
+  const musicBtn = document.getElementById('musicBtn');
+  function setNP(text) {
+    const np = document.getElementById('nowPlaying');
+    if (text) { document.getElementById('npText').textContent = text; np.hidden = false; musicBtn.textContent = 'Music: on'; }
+    else { np.hidden = true; musicBtn.textContent = 'Music: off'; }
+  }
+  const musicToggle = () => song.info ? song.toggle() : dock.url ? dock.toggle() : music.toggle();
+  musicBtn.addEventListener('click', musicToggle);
+
+  // Streaming playlist docked at the bottom, so it keeps playing while you walk around.
+  function embedUrl(u) {
+    if (!u) return '';
+    try {
+      const url = new URL(u);
+      if (url.hostname === 'music.apple.com') { url.hostname = 'embed.music.apple.com'; return url.href; }
+      if (url.hostname === 'embed.music.apple.com') return url.href;
+      if (url.hostname === 'open.spotify.com') { if (!url.pathname.startsWith('/embed/')) url.pathname = '/embed' + url.pathname.replace(/^\/intl-[a-z]+/, ''); return url.href; }
+    } catch (e) {}
+    return '';
+  }
+  // One song's Apple Music preview, played with a plain <audio> so it works without signing in.
+  const song = {
+    info: S.song || null, src: '', audio: null, playing: false,
+    label() { return this.info.title + ' by ' + this.info.artist; },
+    lookup() {   // iTunes Search via JSONP (no CORS needed); done at load so a tap can start playback right away
+      if (!this.info) return Promise.resolve('');
+      if (this._p) return this._p;
+      return this._p = new Promise(res => {
+        const cb = '__songCb' + Date.now(), sc = document.createElement('script');
+        const done = v => { delete window[cb]; sc.remove(); res(v); };
+        window[cb] = data => {
+          const want = this.info.artist.toLowerCase(), t = this.info.title.toLowerCase();
+          const hits = (data && data.results || []).filter(r => r.previewUrl && (r.artistName || '').toLowerCase().includes(want));
+          const best = hits.find(r => (r.trackName || '').toLowerCase().includes(t)) || hits[0];
+          this.src = best ? best.previewUrl : ''; done(this.src);
+        };
+        sc.onerror = () => done('');
+        sc.src = 'https://itunes.apple.com/search?entity=song&limit=10&callback=' + cb + '&term=' + encodeURIComponent(this.info.title + ' ' + this.info.artist);
+        document.head.appendChild(sc); setTimeout(() => done(this.src), 8000);
+      });
+    },
+    toggle() { this.playing ? this.stop() : this.start(); },
+    start() {
+      this.playing = true; music.playing = true; setNP(this.info.title + ' · ' + this.info.artist); document.getElementById('npSkip').hidden = true;
+      if (!this.audio) { this.audio = new Audio(); this.audio.loop = true; }
+      const go = () => { if (!this.playing) return; if (!this.src) { this.stop(); caption("Couldn't load the song preview."); return; } if (this.audio.src !== this.src) this.audio.src = this.src; this.audio.play().catch(() => {}); };
+      if (this.src) go(); else { this.audio.play().catch(() => {}); this.lookup().then(go); }   // play() inside the tap unlocks audio on iPhone
+    },
+    stop() { this.playing = false; music.playing = false; if (this.audio) this.audio.pause(); setNP(null); document.getElementById('npSkip').hidden = false; }
+  };
+  song.lookup();
+  const dockEl = document.getElementById('dock');
+  const dock = {
+    url: embedUrl(S.playlist && S.playlist.url), open: false,
+    toggle() { this.open ? this.close() : this.show(); },
+    show() {
+      const f = document.createElement('iframe');
+      f.src = this.url; f.title = (S.playlist.title || 'Playlist') + ' player';
+      f.allow = 'autoplay *; encrypted-media *; fullscreen *; clipboard-write';
+      f.loading = 'lazy';
+      document.getElementById('dockFrame').replaceChildren(f);
+      document.getElementById('dockTitle').textContent = S.playlist.title || 'Playlist';
+      dockEl.hidden = false; this.open = true; music.playing = true; musicBtn.textContent = 'Music: on';
+    },
+    close() {
+      document.getElementById('dockFrame').replaceChildren();
+      dockEl.hidden = true; this.open = false; music.playing = false; musicBtn.textContent = 'Music: off';
+    }
+  };
+  document.getElementById('dockClose').addEventListener('click', () => dock.close());
+  document.getElementById('npSkip').addEventListener('click', () => { if (song.playing) { song.audio.currentTime = 0; song.audio.play().catch(() => {}); } else music.next(); });
+  document.getElementById('npStop').addEventListener('click', () => song.playing ? song.stop() : music.stop());
+
+  // ---------- Classic view ----------
+  const classic = document.getElementById('classic');
+  const classicBtn = document.getElementById('classicBtn');
+  function renderClassic() {
+    const sec = id => { const v = views[id](); return `<section><h2>${esc(v.title)}</h2>${v.body}</section>`; };
+    classic.innerHTML = `<p class="kicker">${esc(S.title)}</p><h1 class="hero">${esc(S.name)}<span>.</span></h1><p class="lead">${esc(S.intro)}</p>` +
+      ['resume', 'computer', 'cart', 'camera', 'closet'].map(sec).join('');
+  }
+  function setClassic(on) {
+    document.body.classList.toggle('classic-on', on);
+    classic.hidden = !on; gameEl.hidden = on;
+    classicBtn.textContent = on ? 'Back to the room' : 'Classic view';
+    if (on) { renderClassic(); revealTimeline(classic, null); scrollTo(0, 0); } else fit();
+    history.replaceState(null, '', on ? '#classic' : location.pathname);
+  }
+  classicBtn.addEventListener('click', () => setClassic(!document.body.classList.contains('classic-on')));
+  document.getElementById('brand').addEventListener('click', e => { e.preventDefault(); setClassic(false); });
+  if (location.hash === '#classic') setClassic(true);
+
+  document.getElementById('hint').textContent = touch
+    ? 'D-pad to walk. A to check things, hold B to run. START for the menu, SELECT for music.'
+    : 'Arrow keys or WASD to walk, hold Shift to run. Click anything in the room, or press E next to it, to open it.';
+
+  fit();
+  requestAnimationFrame(loop);
+})();
