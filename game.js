@@ -120,10 +120,10 @@
         const X = this.x * T, bot = (this.y + this.h) * T - 1, top = bot - 44;
         shadow(c, X + 2, bot, 30, 3);
         sb(c, X, top, 32, bot - top, ...WHITE);
-        R(c, X + 1, top + 1, 30, 4, '#ffffff'); R(c, X, top + 5, 32, 1, OUT);
-        sb(c, X + 3, top + 8, 13, bot - top - 13, ...WHITEL); sb(c, X + 16, top + 8, 13, bot - top - 13, ...WHITEL);
-        for (let i = 0; i < 3; i++) { R(c, X + 6, top + 13 + i * 6, 7, 1, '#dcdcd4'); R(c, X + 19, top + 13 + i * 6, 7, 1, '#dcdcd4'); }
-        R(c, X + 13, top + 18, 2, 5, OUT); R(c, X + 17, top + 18, 2, 5, OUT); R(c, X + 13, top + 18, 1, 4, '#b9bcc6'); R(c, X + 17, top + 18, 1, 4, '#b9bcc6');
+        // turned around: its doors face into the room, so from here we see the top and the plain back
+        R(c, X + 1, top + 1, 30, 10, '#ffffff'); R(c, X + 2, top + 2, 28, 1, '#f1f1ee'); R(c, X + 15, top + 2, 2, 8, '#ececE6'); R(c, X, top + 11, 32, 1, OUT);
+        R(c, X + 2, top + 12, 28, bot - top - 15, '#e9e9e3'); R(c, X + 2, top + 12, 28, 1, '#d6d6cf');
+        for (let i = 0; i < 4; i++) R(c, X + 3, top + 18 + i * 7, 26, 1, '#dcdcd4');
         R(c, X + 2, bot - 3, 28, 2, '#c4c4bb');
       } },
     { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
@@ -215,6 +215,8 @@
       } },
   ];
 
+  // A second wardrobe right next to the first one.
+  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: c1.x - 2 }); }
   const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
   const walkable = (x, y) => {
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
@@ -307,7 +309,7 @@
     if (wkey === pressKey) return;
     const t = now();
     if (pressKey && !pressStepped) {
-      if ((pressChain || t - pressAt >= TAP) && queue.length < 2) queue.push(pressVec);   // owed a step: walk it
+      if ((pressChain || t - pressAt >= TAP) && queue.length < 2 && !wakeHold && sleepT <= 0) queue.push(pressVec);   // owed a step: walk it
       else if (!moving(hero)) hero.dir = faceOf(pressVec.dx, pressVec.dy);                // quick tap: just turn
     }
     pressKey = wkey; pressVec = want; pressAt = t; pressStepped = false;
@@ -348,15 +350,26 @@
   // Komi doesn't talk. Very rarely (1 in 100) she manages an "ah".
   const komiLine = () => Math.random() < 0.01 ? 'Komi: ah' : 'Komi: .....';
   let heartT = 0;
+  // Rare nap: In Woo lies down, Z's float up, and a dream bubble shows a little guy jamming out.
+  let sleepT = 0, wakeHold = false;
+  function startSleep() {
+    if (sleepT > 0) return;
+    sleepT = 6; hero.t = 1; queue.length = 0;
+    caption('Zzz... In Woo is dreaming.'); SFX('dream');
+  }
+  function endSleep() { if (sleepT <= 0) return; sleepT = 0; wakeHold = true; queue.length = 0; if (!dlg.hidden) dlg.hidden = true; }
+  if (/[?&]test\b/.test(location.search)) window.__sleep = startSleep;
   // Check the thing in front of you: pop-ups open right away.
   function checkObject(o) {
-    SFX(o.id === 'table' ? 'tcg' : o.id);
+    if (o.id === 'bed' && Math.random() < 0.1) { startSleep(); return; }   // rare: take a nap
+    SFX(o.id === 'table' ? 'tcg' : o.id.replace(/\d+$/, ''));
     if (!o.say.length) return;   // decoration only
     const pop = o.say.find(l => l.startsWith('@'));
     if (pop) open(pop.slice(1)); else caption(o.say[0]);
   }
   function interact() {
     if (modalOpen) return;
+    if (sleepT > 0) { endSleep(); return; }
     // A again closes an open caption instead of starting it over.
     if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; SFX('tick'); return; }
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
@@ -465,7 +478,9 @@
         want = { dx: kx, dy: ky };
       } else want = held;
     }
-    if (!moving(hero) && queue.length) tryStep(queue.shift(), true);
+    if (sleepT > 0) { sleepT -= dt; if (sleepT <= 0 || want) endSleep(); }
+    else if (wakeHold) { if (!want) wakeHold = false; }   // the press that woke you doesn't also walk
+    else if (!moving(hero) && queue.length) tryStep(queue.shift(), true);
     else if (want) tryStep(want);
     bubbleT -= dt; heartT = Math.max(0, heartT - dt); if (bubbleT < -1.6) bubbleT = 5 + Math.random() * 5;
   }
@@ -484,7 +499,30 @@
     ctx.drawImage(bg, 0, 0);
     const list = [];
     for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
-    for (const a of [komi, hero]) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
+    if (sleepT > 0) {
+      const bed = objects.find(o => o.id === 'bed'), bx = bed.x * T, by = bed.y * T - 4;
+      list.push({ z: (bed.y + bed.h) * T + 0.2, f: () => {
+        const spr = sprites['hero-down-0'];
+        ctx.save(); ctx.translate(bx + 9, by + 4 + spr.width); ctx.rotate(-Math.PI / 2); ctx.drawImage(spr, 0, 0, spr.width, 12); ctx.restore();   // head on the pillow
+        R(ctx, bx + 20, by + 1, bed.w * T - 22, 30, '#3d6ec4'); R(ctx, bx + 20, by + 1, 2, 30, '#7fa6ec');                                    // blanket pulled up
+        const k = performance.now() / 1000;
+        for (let i = 0; i < 3; i++) { const p = (k * 0.6 + i / 3) % 1, zx = bx + 14 + p * 10 + i * 2, zy = by - 2 - p * 16; ctx.globalAlpha = 1 - p;
+          R(ctx, zx, zy, 4, 1, OUT); R(ctx, zx + 2, zy + 1, 1, 1, OUT); R(ctx, zx + 1, zy + 2, 1, 1, OUT); R(ctx, zx, zy + 3, 4, 1, OUT); ctx.globalAlpha = 1; }
+        // dream bubble
+        const dx = bx + 26, dy = 6, f = Math.floor(k * 5) % 2;
+        box(ctx, bx + 18, by + 2, 3, 3, '#ffffff'); box(ctx, bx + 21, dy + 30, 5, 4, '#ffffff');
+        box(ctx, dx, dy, 34, 30, '#ffffff'); R(ctx, dx + 1, dy + 1, 32, 28, '#f3f0ff');
+        R(ctx, dx + 2, dy + 2, 30, 26, f ? '#ffd6f5' : '#d6f0ff');            // party lights
+        const gx = dx + 12, gy = dy + 6 + f;                                    // a little guy jamming out
+        R(ctx, gx + 2, gy, 6, 2, '#5b3a1e'); R(ctx, gx + 2, gy + 2, 6, 4, '#f4c08e'); R(ctx, gx + 3, gy + 3, 1, 1, OUT); R(ctx, gx + 6, gy + 3, 1, 1, OUT);
+        R(ctx, gx + 4, gy + 5, 2, 1, '#c0392b');
+        R(ctx, gx + 2, gy + 6, 6, 6, '#3f73d9');
+        if (f) { R(ctx, gx, gy - 1, 2, 7, '#f4c08e'); R(ctx, gx + 8, gy + 6, 2, 4, '#f4c08e'); } else { R(ctx, gx, gy + 6, 2, 4, '#f4c08e'); R(ctx, gx + 8, gy - 1, 2, 7, '#f4c08e'); }
+        R(ctx, gx + 2 + f, gy + 12, 2, 4, '#2a2733'); R(ctx, gx + 6 - f, gy + 12, 2, 4, '#2a2733');
+        const nx = dx + 4 + (f ? 0 : 22), ny = dy + 4; R(ctx, nx + 1, ny, 1, 5, OUT); R(ctx, nx + 2, ny, 2, 1, OUT); R(ctx, nx - 1, ny + 4, 2, 2, OUT);
+      } });
+    }
+    for (const a of [komi, hero]) if (!(a === hero && sleepT > 0)) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
       const spr = sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x = Math.round(a.px * T), y = Math.round(a.py * T) + T + 1 - spr.height;
       ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
       const lean = a.run && moving(a) ? DV[a.dir][0] : 0, hop = a.run && moving(a) && a.t > 0.25 && a.t < 0.75 ? -1 : 0;
@@ -700,6 +738,7 @@
       flip: () => { noise(0, 0.08, 0.45, 3000, 1.2, 1200); },
       rare: () => { [79, 83, 86, 91].forEach((n, i) => tone(N(n), i * 0.07, 0.3, 'triangle', 0.4)); noise(0, 0.5, 0.08, 8000, 1); },
       secret: () => { [72, 76, 79, 84, 88, 91, 96].forEach((n, i) => tone(N(n), i * 0.06, 0.45, 'square', 0.25)); },
+      dream: () => { [[72, 0], [79, 0.15], [76, 0.3], [84, 0.45], [79, 0.6], [76, 0.75], [72, 0.9]].forEach(([n, t]) => tone(N(n), t, 0.12, 'square', 0.25)); [0, 0.3, 0.6, 0.9].forEach(t => tone(N(48), t, 0.14, 'triangle', 0.5)); },
       fanfare: () => { [[72, 0], [76, 0.1], [79, 0.2], [84, 0.32]].forEach(([n, t]) => tone(N(n), t, n === 84 ? 0.4 : 0.12, 'square', 0.3)); }
     };
     return name => { try { (lib[name] || lib.tick)(); } catch (e) { if (window.__hero) console.error('sfx', name, e); } };
