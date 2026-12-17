@@ -15,16 +15,16 @@
   const touch = matchMedia('(pointer: coarse)').matches;
 
   // ---------- Map ----------
-  // W wall/frame, . floor, r rug, m door mat (walkable). Compact room in a dark frame.
+  // W wall/frame, . floor, m door mat (walkable). Compact room in a dark frame.
   const MAP = [
     'WWWWWWWWWWWWWW',
     'WWWWWWWWWWWWWW',
     'W............W',
     'W............W',
     'W............W',
-    'W...rrrrr....W',
-    'W...rrrrr....W',
-    'W...rrrrr....W',
+    'W............W',
+    'W............W',
+    'W............W',
     'W............W',
     'W............W',
     'WWWWWWmmWWWWWW'
@@ -55,12 +55,12 @@
     komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
-    hero: {   // spiky anime hair with a shine band + white windbreaker (black zip, red sleeve stripes)
-      down: ['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhHhhhhHHhhh.', '.hhhhhhhhhhhh.', '.hhhhshhhshhh.', '.hhhsssshssshh', '.hhsksssskshh.', '.hHsksssskshH.', '..hpssssssph..', '...ssssssss...',
+    hero: {   // big fluffy hair + white windbreaker (black zip, red sleeve stripes)
+      down: ['hhhhhhhhhhhhhh', 'hhhHHhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhshhhhshhhh', 'hhhsssssssshhh', 'hhhsksssskshhh', 'hhhsksssskshhh', '.hhpssssssphh.', '..hssssssssh..',
              '...bbwwwwbb...', '..wwwwbbwwww..', '.WwrwwbbwwrwW.', '.WwrwwbbwwrwW.', '.s.wwwbbwww.s.', '...bbbbbbbb...'],
-      up:   ['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhHhhhhHHhhh.', '.hhhhhhhhhhhh.', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..', '...shhhhhhs...',
+      up:   ['hhhhhhhhhhhhhh', 'hhhHHhhhhHHhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..',
              '...wwbbbbww...', '..wwwwwwwwww..', '.WwrwwwwwwrwW.', '.WwrwwwwwwrwW.', '.s.wwwwwwww.s.', '...bbbbbbbb...'],
-      right:['..hhhhhhhhhh..', '..hhHHHHhhhh..', '.hhhhhhhHhhhh.', 'hhhhhhhhhhhhh.', '.hhhhhhhssshs.', 'hhhhhhhssssss.', '.hHhhhhssskss.', '.hhHhhhssskss.', '..hhhhhsssssp.', '...hhhssssss..',
+      right:['hhhhhhhhhhhhh.', 'hhHHhhhhhhhhh.', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhsshh.', 'hhhhhhhssssss.', 'hhhhhhhssskss.', 'hhhhhhhssskss.', '.hhhhhhsssssp.', '..hhhhssssss..',
              '....bbwwww....', '...wwwwwwbww..', '...wwwrwwbww..', '...wwwrwwbww..', '...wwwsswww...', '....bbbbbb....']
     },
     komi: {
@@ -81,10 +81,10 @@
   };
   // Komi's cat ears sit on top of her head.
   const EARS = {
-  hero: {   // spiky anime tufts on top
-    down:  ['.....h...h....', '....hhh.hhh...', '...hhhhhhhhh..'],
-    up:    ['....h...h.....', '...hhh.hhh....', '..hhhhhhhhh...'],
-    right: ['...h...h......', '..hhh.hhh.....', '.hhhhhhhhhh...']
+  hero: {   // big, fluffy hair: a round dome on top
+    down:  ['....hhhhhh....', '..hhhhhhhhhh..', '.hhhhHHHhhhhh.'],
+    up:    ['....hhhhhh....', '..hhhhhhhhhh..', '.hhhhHHHhhhhh.'],
+    right: ['...hhhhhh.....', '.hhhhhhhhhh...', 'hhhhHHHHhhhh..']
   },
   komi: {
     down:  ['..h........h..', '..hh......hh..', '..hgh....hgh..'],
@@ -117,7 +117,7 @@
 
   // Tile rects. Every object is solid. "say" lines show in the text box; "@id" then opens that pop-up.
   const objects = [
-    { id: 'closet', x: 1, y: 8, w: 2, h: 2, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
+    { id: 'closet', x: 11, y: 8, w: 2, h: 2, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
       draw(c) {
         const X = this.x * T, bot = (this.y + this.h) * T - 1, top = bot - 44;
         shadow(c, X + 2, bot, 30, 3);
@@ -139,9 +139,9 @@
     { id: 'computer', x: 8, y: 2, w: 2, h: 1, say: ["It's In Woo's PC. The fans are humming.", '@computer'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
-        shadow(c, X + 2, Y + 15, 30, 3);
-        sb(c, X, Y - 1, 32, 9, '#e9e2d3', '#ffffff', '#c7bea9');      // desk top
-        box(c, X + 1, Y + 7, 4, 9, '#c7bea9'); box(c, X + 18, Y + 7, 13, 9, '#d8d0bd'); R(c, X + 19, Y + 11, 11, 1, '#a99f88'); R(c, X + 23, Y + 9, 3, 1, '#8a826d');
+        shadow(c, X - 14, Y + 15, 46, 3);
+        sb(c, X - 16, Y - 1, 48, 9, '#e9e2d3', '#ffffff', '#c7bea9');      // long desk top
+        box(c, X - 15, Y + 7, 4, 9, '#c7bea9'); box(c, X + 18, Y + 7, 13, 9, '#d8d0bd'); R(c, X + 19, Y + 11, 11, 1, '#a99f88'); R(c, X + 23, Y + 9, 3, 1, '#8a826d');
         // monitor
         sb(c, X + 6, Y - 18, 20, 15, '#3a3d4c', '#5a5e72', '#24262f');
         const on = Math.floor(t * 2) % 2;
@@ -152,6 +152,25 @@
         box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
         box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
       } },
+    { id: 'camera', x: 7, y: 2, w: 1, h: 1, say: ['A Sony FX30 on the desk, pointed at Komi. The red light is blinking.', '@camera'],
+      draw(c, t) {   // on the left end of the desk, angled toward Komi's seat
+        const X = this.x * T + 3, Y = this.y * T + 4;
+        R(c, X + 1, Y - 1, 1, 4, '#4a4a58'); R(c, X + 7, Y - 1, 1, 4, '#4a4a58'); R(c, X + 4, Y - 3, 1, 5, '#4a4a58');   // mini tripod
+        R(c, X + 1, Y - 17, 7, 1, OUT); R(c, X + 1, Y - 16, 1, 2, OUT); R(c, X + 7, Y - 16, 1, 2, OUT);                 // top handle
+        sb(c, X, Y - 14, 10, 11, '#22232b', '#3d3f4c', '#15161c');
+        R(c, X + 1, Y - 11, 2, 3, '#2d3a4a');
+        sb(c, X + 8, Y - 10, 6, 8, '#2a2b33', '#4a4c5a', '#17181e'); R(c, X + 13, Y - 8, 1, 4, '#6fb8ff');            // lens toward Komi
+        if (Math.floor(t * 1.5) % 2 === 0) R(c, X + 3, Y - 13, 2, 2, '#ff4136');
+      } },
+    { id: 'cart', x: 6, y: 1, w: 1, h: 1, wall: true, say: ['Another sheet on the wall: a timeline of milestones.', '@cart'],
+      draw(c) {   // achievements, pinned next to the resume
+        const X = this.x * T + 2, Y = 6;
+        R(c, X + 2, Y + 2, 13, 17, 'rgba(40,30,60,.25)');
+        box(c, X, Y, 12, 16, '#fffdf4'); R(c, X + 1, Y + 14, 10, 1, '#e7e1cf');
+        R(c, X + 4, Y - 1, 4, 3, OUT); R(c, X + 5, Y, 2, 1, '#3f73d9');
+        R(c, X + 5, Y + 3, 1, 10, '#9aa0b0');
+        for (let i = 0; i < 4; i++) { R(c, X + 4, Y + 3 + i * 3, 3, 1, i % 2 ? '#3f73d9' : '#e53935'); R(c, i % 2 ? X + 7 : X + 2, Y + 3 + i * 3, 3, 1, '#c9ccd6'); }
+      } },
     { id: 'ps5', x: 10, y: 2, w: 1, h: 1, say: [],   // decoration
       draw(c) {
         const X = this.x * T + 4, Y = this.y * T + 15;
@@ -160,7 +179,7 @@
         R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
         R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
       } },
-    { id: 'table', x: 10, y: 8, w: 2, h: 1, say: ['A card pack roller. Feeling lucky?', '@tcg'],
+    { id: 'table', x: 1, y: 6, w: 2, h: 1, say: ['A card pack roller. Feeling lucky?', '@tcg'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
         shadow(c, X + 2, Y + 15, 30, 3);
@@ -176,30 +195,6 @@
         box(c, X + 20, Y - 3, 6, 8, '#fffdf4'); R(c, X + 21, Y - 2, 4, 3, '#6f9be8');
         box(c, X + 24, Y - 2, 6, 8, '#ffe082'); R(c, X + 25, Y - 1, 4, 3, '#e53935');
       } },
-    { id: 'cart', x: 11, y: 4, w: 2, h: 1, say: ['A rolling cart. Badges are lined up on it!', '@cart'],
-      draw(c) {
-        const X = this.x * T, Y = this.y * T;
-        shadow(c, X + 2, Y + 15, 30, 3);
-        sb(c, X + 1, Y - 12, 30, 22, '#cfd5de', '#eef1f5', '#9aa3b2');
-        R(c, X + 2, Y - 2, 28, 1, '#9aa3b2');
-        const cols = [['#3f73d9', '#7ea6ff'], ['#3f73d9', '#7ea6ff'], ['#3a3a48', '#7a7a90'], ['#3a3a48', '#7a7a90'], ['#3a3a48', '#7a7a90'], ['#d93f33', '#ff8a7a'], ['#d93f33', '#ff8a7a'], ['#d93f33', '#ff8a7a']];
-        cols.forEach(([col, hi], i) => { const bx = X + 4 + (i % 4) * 6, by = Y - 9 + Math.floor(i / 4) * 9; R(c, bx + 1, by, 3, 5, OUT); R(c, bx, by + 1, 5, 3, OUT); R(c, bx + 1, by + 1, 3, 3, col); R(c, bx + 1, by + 1, 1, 1, hi); });
-        box(c, X + 3, Y + 10, 5, 5, '#3a3a48'); box(c, X + 24, Y + 10, 5, 5, '#3a3a48'); R(c, X + 4, Y + 11, 1, 1, '#9aa3b2'); R(c, X + 25, Y + 11, 1, 1, '#9aa3b2');
-      } },
-    { id: 'camera', x: 10, y: 6, w: 1, h: 1, say: ['A Sony FX30 on a tripod. The red light is blinking.', '@camera'],
-      draw(c, t) {
-        const X = this.x * T + 8, Y = this.y * T + 14;
-        c.fillStyle = 'rgba(40,24,30,.25)'; c.fillRect(X - 7, Y - 1, 14, 3);
-        R(c, X - 1, Y - 13, 2, 12, '#4a4a58'); R(c, X - 6, Y - 3, 2, 4, '#4a4a58'); R(c, X + 4, Y - 3, 2, 4, '#4a4a58'); R(c, X - 5, Y - 4, 10, 2, '#4a4a58');
-        // compact cinema body (no viewfinder), top handle, big lens pointing right
-        R(c, X - 5, Y - 28, 9, 1, OUT); R(c, X - 5, Y - 27, 1, 3, OUT); R(c, X + 3, Y - 27, 1, 3, OUT); R(c, X - 4, Y - 27, 7, 1, '#3a3c48');
-        sb(c, X - 7, Y - 24, 11, 11, '#22232b', '#3d3f4c', '#15161c');
-        R(c, X - 6, Y - 21, 3, 4, '#2d3a4a'); R(c, X - 6, Y - 21, 1, 1, '#6fb8ff');
-        R(c, X - 3, Y - 23, 3, 1, '#8a8e9c');
-        sb(c, X + 4, Y - 23, 5, 9, '#2a2b33', '#4a4c5a', '#17181e'); R(c, X + 5, Y - 23, 1, 9, '#55576a');
-        R(c, X + 9, Y - 22, 1, 7, '#55576a'); R(c, X + 9, Y - 20, 1, 3, '#6fb8ff');
-        if (Math.floor(t * 1.5) % 2 === 0) R(c, X - 2, Y - 21, 2, 2, '#ff4136');
-      } },
     { id: 'bed', x: 1, y: 2, w: 4, h: 2, say: ["In Woo's queen bed. Not sleepy yet."],
       draw(c) {   // headboard on the left, lying left to right
         const X = this.x * T, Y = this.y * T - 4, W = 64, H = 34;
@@ -213,23 +208,13 @@
         R(c, X + W - 3, Y + 1, 2, H - 2, '#24427f');
         sb(c, X + W - 2, Y + 2, 4, H - 2, ...WOOD);                                // footboard
       } },
-    { id: 'walkman', x: 5, y: 2, w: 1, h: 1, say: ['A Walkman with headphones plugged in.', '@walkman'],
-      draw(c, t) {
-        const X = this.x * T, Y = this.y * T;
-        shadow(c, X + 2, Y + 15, 13, 3);
-        sb(c, X + 1, Y + 1, 14, 9, ...WOOD); box(c, X + 2, Y + 9, 12, 7, '#9c6138'); R(c, X + 6, Y + 12, 4, 1, '#f6d77a');
-        sb(c, X + 2, Y - 4, 7, 6, '#e8eaee', '#ffffff', '#aeb4c0'); R(c, X + 3, Y - 3, 4, 2, '#3a3a48');
-        R(c, X + 9, Y - 6, 6, 1, OUT); box(c, X + 8, Y - 5, 3, 5, '#d93f33'); box(c, X + 13, Y - 5, 3, 5, '#d93f33');
-        if (music.playing) { const k = Math.floor(t * 4) % 2; R(c, X + 11 + k, Y - 14 - k, 1, 5, OUT); R(c, X + 12 + k, Y - 14 - k, 2, 1, OUT); R(c, X + 10 + k, Y - 10 - k, 2, 2, OUT); }
+    { id: 'walkman', x: 12, y: 1, w: 1, h: 1, wall: true, say: ['A Walkman with headphones, sitting on the windowsill.', '@walkman'],
+      draw(c, t) {   // on the sill at the right end of the window
+        const X = this.x * T - 5, Y = 24;
+        sb(c, X + 1, Y - 7, 8, 7, '#e8eaee', '#ffffff', '#aeb4c0'); R(c, X + 2, Y - 6, 5, 2, '#3a3a48');
+        R(c, X + 9, Y - 9, 6, 1, OUT); box(c, X + 8, Y - 8, 3, 6, '#d93f33'); box(c, X + 13, Y - 8, 3, 6, '#d93f33');
+        if (music.playing) { const k = Math.floor(t * 4) % 2; R(c, X + 11 + k, Y - 17 - k, 1, 5, OUT); R(c, X + 12 + k, Y - 17 - k, 2, 1, OUT); R(c, X + 10 + k, Y - 13 - k, 2, 2, OUT); }
       } },
-    { id: 'plant', x: 12, y: 9, w: 1, h: 1, say: ['A plant. It looks well watered.'],
-      draw(c) {
-        const X = this.x * T, Y = this.y * T;
-        shadow(c, X + 3, Y + 15, 11, 2);
-        sb(c, X + 3, Y + 5, 10, 11, '#c8643a', '#e88a5c', '#94431f'); R(c, X + 2, Y + 4, 12, 3, OUT); R(c, X + 3, Y + 5, 10, 1, '#e88a5c');
-        const leaf = (x, y, w, h) => { box(c, x, y, w, h, '#3d9c4d'); R(c, x + 1, y + 1, w - 2, 1, '#6cc46f'); };
-        leaf(X + 1, Y - 8, 6, 7); leaf(X + 9, Y - 10, 6, 8); leaf(X + 5, Y - 14, 6, 9); leaf(X + 2, Y - 2, 5, 5); leaf(X + 10, Y - 3, 5, 5);
-      } }
   ];
 
   const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
@@ -252,7 +237,7 @@
     R(c, inX, 2 * T - 6, inW, 1, '#d6d6cf'); R(c, inX, 2 * T - 5, inW, 5, '#ebebe5'); R(c, inX, 2 * T - 5, inW, 1, '#ffffff'); R(c, inX, 2 * T - 1, inW, 1, '#b9b9b0');
     R(c, inX, 0, inW, 2, '#5a6378');
     // electric skateboard mounted vertically on the wall: black grip, brown deck edge, black wheels
-    { const X = 6 * T + 4, Y = 3;
+    { const X = 4 * T + 4, Y = 3;
       R(c, X - 2, Y + 7, 13, 2, '#c9c9c0'); R(c, X - 2, Y + 16, 13, 2, '#c9c9c0');               // wall brackets
       [[X - 3, Y + 2], [X + 9, Y + 2], [X - 3, Y + 18], [X + 9, Y + 18]].forEach(([x, y]) => { box(c, x, y, 3, 5, '#1d1d22'); R(c, x + 1, y + 1, 1, 1, '#3a3a44'); });
       box(c, X, Y, 9, 25, '#8c5430'); R(c, X + 1, Y + 1, 7, 1, '#b8743f');                      // brown rim
@@ -267,34 +252,27 @@
     R(c, wx + 20, wy + 6, 7, 2, '#ffffff'); R(c, wx + 52, wy + 9, 9, 2, '#ffffff');        // clouds
     R(c, wx + 26, wy + 2, 2, wh - 4, '#dcdcd4'); R(c, wx + 51, wy + 2, 2, wh - 4, '#dcdcd4');
     R(c, wx + 2, wy + 2, ww - 4, 1, '#ffffff');
-    box(c, wx - 2, wy + wh - 1, ww + 2, 4, '#f6f6f2');                                        // sill
-    const toys = [['#e53935', '#ffd54f'], ['#ffd54f', '#e53935'], ['#43a047', '#ffcc80'], ['#1e88e5', '#ffffff'], ['#8e24aa', '#ffcc80'], ['#fb8c00', '#6d4c41'], ['#e53935', '#ffffff'], ['#00acc1', '#ffd54f'], ['#ffd54f', '#43a047']];
+    box(c, wx - 6, wy + wh - 1, inX + inW - wx + 6, 4, '#f6f6f2');                                        // sill
+    const toys = [['#e53935', '#ffd54f'], ['#ffd54f', '#e53935'], ['#43a047', '#ffcc80'], ['#1e88e5', '#ffffff'], ['#8e24aa', '#ffcc80'], ['#fb8c00', '#6d4c41'], ['#00acc1', '#ffd54f']];
     toys.forEach(([body, head], i) => { const tx = wx + 4 + i * 8 + (i % 2), ty = wy + wh - 1;
       box(c, tx, ty - 7, 5, 4, head); box(c, tx, ty - 4, 5, 4, body); R(c, tx + 1, ty - 6, 1, 1, OUT); R(c, tx + 3, ty - 6, 1, 1, OUT); });
     // wood planks: horizontal boards, staggered seams, grain
     for (let y = floorY; y < floorY + floorH; y += 6) {
       const row = (y - floorY) / 6;
-      R(c, inX, y, inW, 6, row % 2 ? '#d8c3a0' : '#dfcba8');
-      R(c, inX, y, inW, 1, '#ecdcbe'); R(c, inX, y + 5, inW, 1, '#b9a27c');
-      for (let x = inX + ((row * 29) % 40); x < inX + inW; x += 40) { R(c, x, y, 1, 6, '#b9a27c'); R(c, x + 1, y + 1, 1, 4, '#ecdcbe'); }
-      for (let x = inX + ((row * 13) % 23) + 5; x < inX + inW; x += 23) R(c, x, y + 3, 5, 1, '#cbb58f');
+      R(c, inX, y, inW, 6, row % 2 ? '#f1eee8' : '#f6f3ee');
+      R(c, inX, y, inW, 1, '#fdfcf9'); R(c, inX, y + 5, inW, 1, '#d6d0c4');
+      for (let x = inX + ((row * 29) % 40); x < inX + inW; x += 40) { R(c, x, y, 1, 6, '#d6d0c4'); R(c, x + 1, y + 1, 1, 4, '#fdfcf9'); }
+      for (let x = inX + ((row * 13) % 23) + 5; x < inX + inW; x += 23) R(c, x, y + 3, 5, 1, '#e6e1d7');
     }
-    // patterned rug
-    const rug = []; MAP.forEach((row, y) => [...row].forEach((ch, x) => ch === 'r' && rug.push([x, y])));
-    const rx = Math.min(...rug.map(p => p[0])) * T, ry = Math.min(...rug.map(p => p[1])) * T;
-    const rw = (Math.max(...rug.map(p => p[0])) + 1) * T - rx, rh = (Math.max(...rug.map(p => p[1])) + 1) * T - ry;
-    box(c, rx, ry, rw, rh, '#e9eef6'); R(c, rx + 3, ry + 3, rw - 6, rh - 6, '#3d6ec4');
-    R(c, rx + 3, ry + 3, rw - 6, 1, '#5d8be0');
-    for (let y = ry + 6; y < ry + rh - 6; y += 8) for (let x = rx + 6; x < rx + rw - 6; x += 8) {
-      const odd = ((x - rx) / 8 + (y - ry) / 8) % 2;
-      R(c, x + 3, y, 2, 1, '#8fb3ee'); R(c, x + 2, y + 1, 4, 1, '#8fb3ee'); R(c, x + 1, y + 2, 6, 2, odd ? '#8fb3ee' : '#5d8be0'); R(c, x + 2, y + 4, 4, 1, '#8fb3ee'); R(c, x + 3, y + 5, 2, 1, '#8fb3ee');
-      R(c, x + 3, y + 2, 2, 2, '#2b4f97');
-    }
-    for (let x = rx + 2; x < rx + rw - 2; x += 3) { R(c, x, ry - 1, 1, 1, '#e9eef6'); R(c, x, ry + rh, 1, 1, '#e9eef6'); }
     R(c, 0, floorY, inX, floorH, '#0f0c14'); R(c, inX + inW, floorY, T, floorH, '#0f0c14');
     // sunlight from the window
     c.fillStyle = 'rgba(255,246,210,.16)';
     c.beginPath(); c.moveTo(wx + 4, floorY); c.lineTo(wx + ww - 4, floorY); c.lineTo(wx + ww - 30, floorY + 50); c.lineTo(wx - 26, floorY + 50); c.closePath(); c.fill();
+    // second window, same size, on the right wall
+    { const sx = inX + inW - 6, sy = 2 * T + 8, sh = 74;
+      c.fillStyle = 'rgba(255,246,210,.16)'; c.beginPath(); c.moveTo(sx, sy + 4); c.lineTo(sx, sy + sh - 4); c.lineTo(sx - 46, sy + sh + 20); c.lineTo(sx - 46, sy + 26); c.closePath(); c.fill();
+      box(c, sx, sy, 7, sh, '#dcdcd4'); R(c, sx + 2, sy + 2, 4, sh - 4, '#8fd0ff'); R(c, sx + 2, sy + 2, 2, sh - 4, '#bfe6ff');
+      R(c, sx + 2, sy + 24, 4, 2, '#dcdcd4'); R(c, sx + 2, sy + 48, 4, 2, '#dcdcd4'); box(c, sx - 3, sy - 1, 4, sh + 2, '#f6f6f2'); }
     // ambient shadows under the back wall and along the sides
     c.fillStyle = 'rgba(30,20,40,.18)'; c.fillRect(inX, floorY, inW, 3); c.fillRect(inX, floorY, 3, floorH); c.fillRect(inX + inW - 3, floorY, 3, floorH);
     // door mat
@@ -876,14 +854,13 @@
       { n: 'Komi', t: 'Partner', r: 4, a: artOf('komi', sprArt('komi')), f: '"ah"', p: 999 },
       { n: 'Komi at the PC', t: 'Partner', r: 3, a: artOf('komipc', g => { objArt('computer', 0, 20)(g); const s = sprites['komi-up-0']; g.drawImage(s, 8, 22); }), f: 'She is not looking at you. Probably.', p: 180 },
       { n: 'In Woo', t: 'Trainer', r: 3, a: artOf('hero', sprArt('hero')), f: 'Sr. IT Specialist. Collects certs like badges.', p: 200 },
-      { n: 'Sony FX30', t: 'Gear', r: 2, a: artOf('fx30', objArt('camera', 16, 18)), f: 'Rolling in 4K. The red light never lies.', p: 120 },
+      { n: 'Sony FX30', t: 'Gear', r: 2, a: artOf('fx30', objArt('camera', 4, 6, 1.6)), f: 'Rolling in 4K. The red light never lies.', p: 120 },
       { n: 'Electric Skateboard', t: 'Gear', r: 2, a: artOf('board', boardArt), f: 'Dual hub motors. Hawaiʻi hills, no problem.', p: 130 },
       { n: 'PS5', t: 'Gear', r: 1, a: artOf('ps5', objArt('ps5', 18, 18)), f: 'One more match.', p: 90 },
-      { n: 'Walkman', t: 'Gear', r: 1, a: artOf('walkman', objArt('walkman', 16, 22)), f: 'Now playing: Forrest Frank.', p: 80 },
+      { n: 'Walkman', t: 'Gear', r: 1, a: artOf('walkman', objArt('walkman', 7, -2, 1.6)), f: 'Now playing: Forrest Frank.', p: 80 },
       { n: 'Blue Battlestation', t: 'Gear', r: 1, a: artOf('pc', objArt('computer', 8, 20)), f: 'Blue desk pad, blue keyboard, zero dust.', p: 100 },
       { n: 'Window-Sill Toys', t: 'Item', r: 0, a: artOf('toys', toyArt), f: 'A whole squad, lined up in the sun.', p: 30 },
       { n: 'White Wardrobe', t: 'Item', r: 0, a: artOf('closet', objArt('closet', 12, 14, 0.8)), f: 'Fits, and brand designs.', p: 50 },
-      { n: 'Houseplant', t: 'Item', r: 0, a: artOf('plant', objArt('plant', 16, 20)), f: 'Well watered. Thriving, honestly.', p: 20 },
       { n: 'Queen Bed', t: 'Item', r: 0, a: artOf('bed', objArt('bed', 3, 16, 0.68)), f: 'Not sleepy yet.', p: 35 }
     ];
     (S.projects || []).forEach((p, i) => P.push({ n: p.name, t: 'Project', r: i % 2 ? 1 : 2, a: artOf('proj', iconArt('proj')), f: p.text, p: 110 + i * 15 }));
