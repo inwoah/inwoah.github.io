@@ -171,6 +171,22 @@
         R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
         R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
       } },
+    { id: 'table', x: 10, y: 8, w: 2, h: 1, say: ['A card pack roller. Feeling lucky?', '@tcg'],
+      draw(c, t) {
+        const X = this.x * T, Y = this.y * T;
+        shadow(c, X + 2, Y + 15, 30, 3);
+        box(c, X + 3, Y + 6, 3, 10, '#8c5430'); box(c, X + 26, Y + 6, 3, 10, '#8c5430');
+        sb(c, X, Y - 2, 32, 9, ...WOOD);
+        // the roller: a little red machine with a card slot, a crank and a blinking button
+        sb(c, X + 4, Y - 16, 14, 14, '#e8453a', '#ff8a7a', '#b5261c');
+        box(c, X + 6, Y - 14, 10, 6, '#ffffff'); R(c, X + 7, Y - 13, 8, 4, '#8fd0ff'); R(c, X + 9, Y - 12, 4, 2, '#ffd54f');
+        R(c, X + 6, Y - 6, 10, 1, OUT);
+        R(c, X + 18, Y - 12, 3, 1, OUT); R(c, X + 20, Y - 14, 1, 3, OUT); box(c, X + 19, Y - 16, 3, 3, '#ffd54f');
+        if (Math.floor(t * 2) % 2) R(c, X + 14, Y - 5, 2, 2, '#7CFC9A');
+        // a few cards fanned out on the table
+        box(c, X + 20, Y - 3, 6, 8, '#fffdf4'); R(c, X + 21, Y - 2, 4, 3, '#6f9be8');
+        box(c, X + 24, Y - 2, 6, 8, '#ffe082'); R(c, X + 25, Y - 1, 4, 3, '#e53935');
+      } },
     { id: 'cart', x: 11, y: 4, w: 2, h: 1, say: ['A rolling cart. Badges are lined up on it!', '@cart'],
       draw(c) {
         const X = this.x * T, Y = this.y * T;
@@ -406,6 +422,12 @@
   const keysDown = [];
   addEventListener('keydown', e => {
     if (document.body.classList.contains('classic-on')) return;
+    if (pack.open) {
+      const k = e.key.toLowerCase(); if (e.repeat) return;
+      if (['e', 'z', 'enter', ' ', 'arrowleft', 'arrowright', 'a', 'd'].includes(k)) { e.preventDefault(); pack.next(k === 'arrowright' || k === 'd' ? 1 : -1); }
+      else if (['escape', 'x', 'backspace'].includes(k)) pack.close();
+      return;
+    }
     if (modalOpen) { if (e.key === 'Escape') closeModal(); return; }
     const k = e.key.toLowerCase();
     if (keyDir[k]) { e.preventDefault(); if (!keysDown.includes(keyDir[k])) { keysDown.push(keyDir[k]); inputChanged(); } }
@@ -436,7 +458,7 @@
     if (prev !== next && v) buzz();
     held = v; inputChanged();
     dpad.dataset.dir = v ? [v.dy < 0 ? 'up' : v.dy > 0 ? 'down' : '', v.dx < 0 ? 'left' : v.dx > 0 ? 'right' : ''].filter(Boolean).join(' ') : '';
-    if (v && modalOpen && v.dy) sheet.scrollBy({ top: v.dy * 90, behavior: 'smooth' });
+    if (v && modalOpen && !pack.open && v.dy) sheet.scrollBy({ top: v.dy * 90, behavior: 'smooth' });
   }
   let dpadId = null;
   dpad.addEventListener('pointerdown', e => { e.preventDefault(); dpadId = e.pointerId; dpad.setPointerCapture(e.pointerId); resumeAudio(); setPad(dpadAt(e)); });
@@ -450,9 +472,9 @@
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
   };
-  press('btnA', () => { if (!modalOpen) interact(); });
-  press('btnB', () => { if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
-  press('btnStart', () => { modalOpen ? closeModal() : open('menu'); });
+  press('btnA', () => { if (pack.open) pack.next(); else if (!modalOpen) interact(); });
+  press('btnB', () => { if (pack.open) pack.close(); else if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
+  press('btnStart', () => { pack.open ? pack.close() : modalOpen ? closeModal() : open('menu'); });
   press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
   // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
   padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
@@ -529,7 +551,7 @@
     let s;
     if (padOn && !land) {
       const st = stage.getBoundingClientRect();
-      s = Math.min(st.width / VW, (st.height - 8) / VH);       // full width, as big as fits
+      s = Math.min(st.width / (VW - 2 * T + 6), (st.height - 8) / VH);   // fill the width; the dark side walls crop off
     } else if (land) {
       s = Math.min((g.width - 2 * 190) / VW, (g.height - 56) / VH);
     } else {
@@ -547,7 +569,7 @@
   const views = {
     menu: () => ({
       kicker: 'START', title: 'Menu',
-      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Resume'], ['cart', 'Achievements'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
+      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Resume'], ['cart', 'Achievements'], ['tcg', 'Open a card pack'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
         .map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join('') + '</div>'
     }),
     computer: () => ({
@@ -590,6 +612,7 @@
   }
   let lastFocus = null;
   function open(id) {
+    if (id === 'tcg') { pack.start(); return; }
     if (id === 'walkman') {
       if (song.info) { song.toggle(); caption(song.playing ? 'Now playing: ' + song.label() + '.' : 'Music off.'); return; }
       if (dock.url) { dock.toggle(); caption(dock.open ? 'Headphones on. Press play.' : 'Music off.'); return; }
@@ -774,6 +797,137 @@
   document.getElementById('dockClose').addEventListener('click', () => dock.close());
   document.getElementById('npSkip').addEventListener('click', () => { if (song.playing) { song.audio.currentTime = 0; song.audio.play().catch(() => {}); } else music.next(); });
   document.getElementById('npStop').addEventListener('click', () => song.playing ? song.stop() : music.stop());
+
+  // ---------- Card packs (original "Room TCG") ----------
+  // The table's roller opens a 5-card pack. A (or a tap / swipe) tears it open and flips through the cards.
+  const RAR = [
+    { id: 'c', name: 'Common', mark: '◆' },
+    { id: 'u', name: 'Uncommon', mark: '◆◆' },
+    { id: 'r', name: 'Rare', mark: '★' },
+    { id: 'ur', name: 'Ultra Rare', mark: '★★' },
+    { id: 'sr', name: 'Secret Rare', mark: '✦' }
+  ];
+  const artCache = {};
+  function artOf(key, paint) {
+    if (artCache[key]) return artCache[key];
+    const c = document.createElement('canvas'); c.width = 48; c.height = 40;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; paint(g);
+    return artCache[key] = c.toDataURL();
+  }
+  const objArt = (id, ox, oy, sc = 1) => g => {
+    const o = objects.find(o => o.id === id); if (!o) return;
+    g.save(); g.scale(sc, sc); g.translate(-o.x * T + ox, -o.y * T + oy); o.draw(g, 0.3); g.restore();
+  };
+  const sprArt = (name, sc = 2) => g => { const s = sprites[name + '-down-0']; g.save(); g.scale(sc, sc); g.drawImage(s, (48 / sc - s.width) / 2, (40 / sc - s.height) / 2 + 1); g.restore(); };
+  const iconArt = (kind) => g => {
+    if (kind === 'cert') { box(g, 16, 6, 16, 20, '#ffd54f'); R(g, 19, 10, 10, 2, '#b8860b'); R(g, 19, 14, 10, 1, '#b8860b'); box(g, 17, 26, 5, 9, '#e53935'); box(g, 26, 26, 5, 9, '#1e88e5'); }
+    else if (kind === 'edu') { box(g, 10, 14, 28, 6, '#2a2733'); R(g, 16, 10, 16, 4, '#2a2733'); R(g, 34, 18, 1, 10, '#ffd54f'); box(g, 32, 27, 4, 4, '#ffd54f'); box(g, 14, 22, 20, 12, '#fffdf4'); }
+    else if (kind === 'job') { box(g, 10, 14, 28, 18, '#6d4c41'); box(g, 19, 9, 10, 6, '#6d4c41'); R(g, 20, 10, 8, 4, 'transparent'); R(g, 11, 21, 26, 2, '#4e342e'); box(g, 22, 19, 4, 5, '#ffd54f'); }
+    else { box(g, 8, 6, 32, 22, '#3a3d4c'); R(g, 10, 8, 28, 18, '#1e6f9f'); for (let i = 0; i < 4; i++) R(g, 12, 10 + i * 4, 6 + (i * 7) % 16, 1, '#c9f1ff'); box(g, 20, 28, 8, 3, '#24262f'); box(g, 14, 31, 20, 3, '#6f9be8'); }
+  };
+  const toyArt = g => { [['#e53935', '#ffd54f'], ['#1e88e5', '#ffffff'], ['#43a047', '#ffcc80']].forEach(([b, h], i) => { const x = 8 + i * 12, y = 12 + (i % 2) * 4; box(g, x, y, 9, 8, h); box(g, x, y + 7, 9, 9, b); R(g, x + 2, y + 3, 1, 2, OUT); R(g, x + 6, y + 3, 1, 2, OUT); }); };
+  const boardArt = g => { box(g, 4, 16, 40, 9, '#1d1d23'); R(g, 5, 17, 38, 1, '#3a3a44'); box(g, 15, 18, 18, 5, '#3d404c'); R(g, 29, 21, 3, 1, '#4fd0ff'); [[6, 11], [6, 24], [36, 11], [36, 24]].forEach(([x, y]) => box(g, x, y, 6, 5, '#26262e')); };
+  function cardPool() {
+    const P = [
+      { n: 'Komi', t: 'Partner', r: 4, a: artOf('komi', sprArt('komi')), f: '"ah"', p: 999 },
+      { n: 'Komi at the PC', t: 'Partner', r: 3, a: artOf('komipc', g => { objArt('computer', 0, 20)(g); const s = sprites['komi-up-0']; g.drawImage(s, 8, 22); }), f: 'She is not looking at you. Probably.', p: 180 },
+      { n: 'In Woo', t: 'Trainer', r: 3, a: artOf('hero', sprArt('hero')), f: 'Sr. IT Specialist. Collects certs like badges.', p: 200 },
+      { n: 'Sony FX30', t: 'Gear', r: 2, a: artOf('fx30', objArt('camera', 16, 18)), f: 'Rolling in 4K. The red light never lies.', p: 120 },
+      { n: 'Electric Skateboard', t: 'Gear', r: 2, a: artOf('board', boardArt), f: 'Dual hub motors. Hawaiʻi hills, no problem.', p: 130 },
+      { n: 'PS5', t: 'Gear', r: 1, a: artOf('ps5', objArt('ps5', 18, 18)), f: 'One more match.', p: 90 },
+      { n: 'Walkman', t: 'Gear', r: 1, a: artOf('walkman', objArt('walkman', 16, 22)), f: 'Now playing: Forrest Frank.', p: 80 },
+      { n: 'Blue Battlestation', t: 'Gear', r: 1, a: artOf('pc', objArt('computer', 8, 20)), f: 'Blue desk pad, blue keyboard, zero dust.', p: 100 },
+      { n: 'Window-Sill Toys', t: 'Item', r: 0, a: artOf('toys', toyArt), f: 'A whole squad, lined up in the sun.', p: 30 },
+      { n: 'Bookshelf', t: 'Item', r: 0, a: artOf('shelf', objArt('shelf', 16, 20)), f: 'IT manuals, mostly. Some manga.', p: 40 },
+      { n: 'White Wardrobe', t: 'Item', r: 0, a: artOf('closet', objArt('closet', 8, 6, 0.95)), f: 'Fits, and brand designs.', p: 50 },
+      { n: 'Houseplant', t: 'Item', r: 0, a: artOf('plant', objArt('plant', 16, 20)), f: 'Well watered. Thriving, honestly.', p: 20 },
+      { n: 'Blue Bed', t: 'Item', r: 0, a: artOf('bed', objArt('bed', 8, -6, 0.8)), f: 'Not sleepy yet.', p: 35 }
+    ];
+    (S.projects || []).forEach((p, i) => P.push({ n: p.name, t: 'Project', r: i % 2 ? 1 : 2, a: artOf('proj', iconArt('proj')), f: p.text, p: 110 + i * 15 }));
+    (S.achievements || []).forEach(a => {
+      const big = /SecurityX|CySA|M\.S\./.test(a.name);
+      P.push({ n: a.name, t: a.kind === 'cert' ? 'Cert' : a.kind === 'edu' ? 'Degree' : 'Job', r: a.kind === 'edu' || big ? 3 : a.kind === 'cert' ? 2 : 1, a: artOf(a.kind, iconArt(a.kind)), f: (a.year && !/\[/.test(a.year) ? a.year + ' · ' : '') + a.text, p: a.kind === 'cert' ? 150 : 120 });
+    });
+    return P;
+  }
+  function rollRarity(slot) {
+    const x = Math.random();
+    if (slot < 3) return x < 0.72 ? 0 : 1;
+    if (slot === 3) return x < 0.6 ? 1 : 2;
+    return x < 0.03 ? 4 : x < 0.2 ? 3 : 2;   // last card: rare or better
+  }
+  const packEl = document.getElementById('pack');
+  const pack = {
+    open: false, cards: [], i: 0, stage: 'sealed', busy: false,
+    owned() { try { return JSON.parse(localStorage.getItem('roomtcg') || '{}'); } catch (e) { return {}; } },
+    start() {
+      const pool = cardPool(), owned = this.owned();
+      this.cards = [0, 1, 2, 3, 4].map(slot => {
+        const r = rollRarity(slot);
+        let opts = pool.filter(c => c.r === r); for (let k = r; !opts.length && k >= 0; k--) opts = pool.filter(c => c.r === k);
+        const c = opts[Math.floor(Math.random() * opts.length)];
+        return { ...c, isNew: !owned[c.n] };
+      });
+      this.cards.forEach(c => { owned[c.n] = (owned[c.n] || 0) + 1; });
+      try { localStorage.setItem('roomtcg', JSON.stringify(owned)); } catch (e) {}
+      this.i = 0; this.stage = 'sealed'; this.open = true; modalOpen = true; held = null; keysDown.length = 0; queue.length = 0;
+      packEl.innerHTML = `<div class="pk-pack" id="pkPack"><div class="pk-strip"></div><div class="pk-face"><span class="pk-logo">ROOM<br>TCG</span><img alt="" src="${artOf('komi', sprArt('komi'))}"><span class="pk-sub">5 cards · Series 1</span></div></div>
+        <div class="pk-stack" id="pkStack">${this.cards.map((c, k) => this.cardHTML(c, k)).reverse().join('')}</div>
+        <p class="pk-hint" id="pkHint">Press A or tap to open</p><button type="button" class="pk-x" id="pkX" aria-label="Close">✕</button>`;
+      packEl.hidden = false;
+      document.getElementById('pkX').addEventListener('click', e => { e.stopPropagation(); this.close(); });
+    },
+    cardHTML(c, k) {
+      const R0 = RAR[c.r];
+      return `<div class="tcard r-${R0.id}" data-k="${k}" style="z-index:${10 - k}"><div class="tc-in">
+        <div class="tc-top"><b>${esc(c.n)}</b><span>${c.p}</span></div>
+        <div class="tc-art"><img alt="" src="${c.a}"></div>
+        <div class="tc-type">${esc(c.t)}${c.isNew ? ' <em>NEW</em>' : ''}</div>
+        <p class="tc-f">${esc(c.f)}</p>
+        <div class="tc-foot"><span>${R0.mark}</span><span>${R0.name}</span></div></div></div>`;
+    },
+    hint(t) { const h = document.getElementById('pkHint'); if (h) h.textContent = t; },
+    next(dir = -1) {
+      if (!this.open || this.busy) return;
+      if (this.stage === 'sealed') {
+        this.stage = 'cards'; this.busy = true;
+        packEl.classList.add('torn'); buzz();
+        setTimeout(() => { packEl.classList.add('dealt'); this.busy = false; this.flagTop(); this.hint('A or swipe for the next card'); }, 650);
+        return;
+      }
+      if (this.stage === 'cards') {
+        const el = packEl.querySelector(`.tcard[data-k="${this.i}"]`);
+        if (el) { el.style.transition = ''; el.style.transform = ''; el.classList.add(dir > 0 ? 'gone-r' : 'gone'); }
+        this.i++; buzz();
+        if (this.i >= this.cards.length) { this.stage = 'done'; setTimeout(() => this.summary(), 300); }
+        else { this.flagTop(); this.hint(this.i === this.cards.length - 1 ? 'Last card!' : 'A or swipe for the next card'); }
+        return;
+      }
+      if (this.stage === 'done') this.close();
+    },
+    flagTop() { const el = packEl.querySelector(`.tcard[data-k="${this.i}"]`); if (el) el.classList.add('top'); },
+    summary() {
+      const st = document.getElementById('pkStack'); if (!st) return;
+      st.className = 'pk-sum'; st.innerHTML = this.cards.map((c, k) => this.cardHTML(c, k)).join('');
+      const best = this.cards.reduce((m, c) => c.r > m.r ? c : m, this.cards[0]);
+      this.hint(`Best pull: ${best.n} (${RAR[best.r].name}). A to close`);
+      const again = document.createElement('button'); again.type = 'button'; again.className = 'pk-again'; again.textContent = 'Open another pack';
+      again.addEventListener('click', e => { e.stopPropagation(); packEl.className = 'packv'; this.start(); });
+      packEl.appendChild(again);
+    },
+    close() { this.open = false; modalOpen = false; packEl.hidden = true; packEl.className = 'packv'; packEl.innerHTML = ''; }
+  };
+  // Tap to advance, or drag the top card sideways and let go to fling it.
+  let pkDrag = null;
+  packEl.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); pkDrag = { x: e.clientX, y: e.clientY, el: pack.stage === 'cards' ? packEl.querySelector(`.tcard[data-k="${pack.i}"]`) : null }; });
+  packEl.addEventListener('pointermove', e => { if (!pkDrag || !pkDrag.el) return; const dx = e.clientX - pkDrag.x; pkDrag.el.style.transition = 'none'; pkDrag.el.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`; });
+  const pkUp = e => {
+    if (!pkDrag) return; const dx = e.clientX - pkDrag.x, el = pkDrag.el; pkDrag = null;
+    if (Math.abs(dx) > 50 || Math.abs(dx) < 8) pack.next(dx > 0 ? 1 : -1);
+    else if (el) { el.style.transition = ''; el.style.transform = ''; }
+  };
+  packEl.addEventListener('pointerup', pkUp); packEl.addEventListener('pointercancel', pkUp);
+  packEl.addEventListener('touchstart', e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
 
   // ---------- Classic view ----------
   const classic = document.getElementById('classic');
