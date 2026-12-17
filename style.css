@@ -27,7 +27,7 @@ body.pad-port .np,body.pad-land .np{top:calc(8px + env(safe-area-inset-top))}
 
 .modal{position:fixed;inset:0;z-index:10;background:rgba(17,17,17,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #game[hidden],.dock[hidden],.modal[hidden],.classic[hidden],.dialog[hidden],.pad[hidden],.np[hidden],.packv[hidden]{display:none}
-.sheet{position:relative;background:var(--paper);width:min(880px,100%);max-height:calc(100% - 32px);overflow:auto;padding:40px;border:2px solid var(--ink);box-shadow:10px 10px 0 var(--ink);animation:pop .18s ease-out}
+.sheet{position:relative;background:var(--paper);width:min(880px,100%);max-height:calc(100% - 32px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:40px;border:2px solid var(--ink);box-shadow:10px 10px 0 var(--ink);animation:pop .18s ease-out}
 @keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center}
 .kicker{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
@@ -92,7 +92,7 @@ body{background:#2f5fd0}
 @media (max-width:600px){.modal{align-items:flex-end;padding:0}.sheet{width:100%;max-height:88%;border-radius:14px 14px 0 0;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #d62d20}}
 
 /* Achievement timeline: line down the middle, entries alternate sides */
-.timeline{position:relative;list-style:none;margin:8px 0 0;padding:0}
+.timeline{position:relative;list-style:none;margin:8px 0 0;padding:0;overflow-x:clip}
 .timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#2a2733;border-radius:2px}
 .tl{position:relative;width:50%;box-sizing:border-box;padding:0 30px 28px 0;text-align:right;opacity:0;transform:translateX(-24px);transition:opacity .45s ease-out,transform .45s ease-out}
 .tl.right{margin-left:50%;padding:0 0 28px 30px;text-align:left;transform:translateX(24px)}
