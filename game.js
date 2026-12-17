@@ -51,17 +51,17 @@
   // ---------- Characters (original designs) ----------
   // Tiny big-head overworld sprites, 14 x 19 before outline. Left = mirrored right.
   const PAL = {
-    hero: { h: '#2a1d18', H: '#5e4434', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', r: '#e0352a', R: '#b5261c', d: '#8e1c15', w: '#ffffff', n: '#2d3a5e' },
+    hero: { h: '#1e1719', H: '#4a3836', s: '#f4c08e', k: '#2a1d18', p: '#f59a8c', w: '#f6f6f3', W: '#c8ccd6', b: '#1c1c24', r: '#d8252d', n: '#24242c' },
     komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
-    hero: {
-      down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhsshhhhsshh.', '.hssssssssssh.', '.hssksssskssh.', '.hssksssskssh.', '..psssssssp...', '...ssssssss...',
-             '...rrwrrwrr...', '..rrrwrrwrrr..', '.Rrrrrrrrrrrd.', '.Rrrrrrrrrrrd.', '.s.rrrrrrrr.s.', '...dddddddd...'],
-      up:   ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.shhhhhhhhhhs.', '..hhhhhhhhhh..', '...hhhhhhhh...',
-             '...rrRRRRrr...', '..rrrRRRRrrr..', '.Rrrrrrrrrrrd.', '.Rrrrrrrrrrrd.', '.s.rrrrrrrr.s.', '...dddddddd...'],
-      right:['.....hhhhh....', '...hhhhhhhhh..', '..hhHHhhhhhhh.', '..hhhhhhhhhhh.', '..hhhhhhhsssh.', '..hhhhhhsssss.', '..hhhhhssskss.', '..hhhhhssskss.', '...hhhhsssssp.', '....hhssssss..',
-             '....rrrrrr....', '...rrrrrrrr...', '...rrrRRrrd...', '...rrrRRrrd...', '...rrrssrr....', '....dddddd....']
+    hero: {   // Korean middle-part perm + white windbreaker (black zip, red sleeve stripes)
+      down: ['....hhhhhh....', '..hhhHhhHhhh..', '.hhHhhhhhhHhh.', '.hhhhhsshhhhh.', '.hhhhsssshhhh.', '.hhhsssssshhh.', '.hhsksssskshh.', '.hHsksssskshH.', '.hhpssssssphh.', '..hssssssssh..',
+             '...bbwwwwbb...', '..wwwwbbwwww..', '.WwrwwbbwwrwW.', '.WwrwwbbwwrwW.', '.s.wwwbbwww.s.', '...bbbbbbbb...'],
+      up:   ['....hhhhhh....', '..hhhHhhHhhh..', '.hhHhhhhhhHhh.', '.hhhhHhhHhhhh.', '.hHhhhhhhhhHh.', '.hhhhhhhhhhhh.', '.hhHhhhhhhHhh.', '.shhhhhhhhhhs.', '..hhhHhhHhhh..', '...hhhhhhhh...',
+             '...wwbbbbww...', '..wwwwwwwwww..', '.WwrwwwwwwrwW.', '.WwrwwwwwwrwW.', '.s.wwwwwwww.s.', '...bbbbbbbb...'],
+      right:['.....hhhhh....', '...hhhHhhhh...', '..hhHhhhhHhh..', '..hhhhhhhhssh.', '..hhhhhhhssss.', '..hHhhhhsssss.', '..hhhhhssskss.', '..hHhhhssskss.', '...hhhhsssssp.', '....hhssssss..',
+             '....bbwwww....', '...wwwwwwbww..', '...wwwrwwbww..', '...wwwrwwbww..', '...wwwsswww...', '....bbbbbb....']
     },
     komi: {
       down: ['....hhhhhh....', '..hhhhhhhhhh..', '.hhHHhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hssssssssssh.', '.hssksssskssh.', '.hssksssskssh.', '.hpssssssssph.', '.hhsssssssshh.',
@@ -165,14 +165,19 @@
         cols.forEach(([col, hi], i) => { const bx = X + 4 + (i % 4) * 6, by = Y - 9 + Math.floor(i / 4) * 9; R(c, bx + 1, by, 3, 5, OUT); R(c, bx, by + 1, 5, 3, OUT); R(c, bx + 1, by + 1, 3, 3, col); R(c, bx + 1, by + 1, 1, 1, hi); });
         box(c, X + 3, Y + 10, 5, 5, '#3a3a48'); box(c, X + 24, Y + 10, 5, 5, '#3a3a48'); R(c, X + 4, Y + 11, 1, 1, '#9aa3b2'); R(c, X + 25, Y + 11, 1, 1, '#9aa3b2');
       } },
-    { id: 'camera', x: 10, y: 6, w: 1, h: 1, say: ['A camera on a tripod. The red light is blinking.', '@camera'],
+    { id: 'camera', x: 10, y: 6, w: 1, h: 1, say: ['A Sony FX30 on a tripod. The red light is blinking.', '@camera'],
       draw(c, t) {
         const X = this.x * T + 8, Y = this.y * T + 14;
         c.fillStyle = 'rgba(40,24,30,.25)'; c.fillRect(X - 7, Y - 1, 14, 3);
         R(c, X - 1, Y - 13, 2, 12, '#4a4a58'); R(c, X - 6, Y - 3, 2, 4, '#4a4a58'); R(c, X + 4, Y - 3, 2, 4, '#4a4a58'); R(c, X - 5, Y - 4, 10, 2, '#4a4a58');
-        sb(c, X - 7, Y - 23, 14, 10, '#33343f', '#55576a', '#1f2028');
-        box(c, X - 3, Y - 21, 7, 7, '#55576a'); R(c, X - 1, Y - 19, 3, 3, '#6fb8ff'); R(c, X - 1, Y - 19, 1, 1, '#ffffff');
-        if (Math.floor(t * 1.5) % 2 === 0) R(c, X + 4, Y - 22, 2, 2, '#ff4136');
+        // compact cinema body (no viewfinder), top handle, big lens pointing right
+        R(c, X - 5, Y - 28, 9, 1, OUT); R(c, X - 5, Y - 27, 1, 3, OUT); R(c, X + 3, Y - 27, 1, 3, OUT); R(c, X - 4, Y - 27, 7, 1, '#3a3c48');
+        sb(c, X - 7, Y - 24, 11, 11, '#22232b', '#3d3f4c', '#15161c');
+        R(c, X - 6, Y - 21, 3, 4, '#2d3a4a'); R(c, X - 6, Y - 21, 1, 1, '#6fb8ff');
+        R(c, X - 3, Y - 23, 3, 1, '#8a8e9c');
+        sb(c, X + 4, Y - 23, 5, 9, '#2a2b33', '#4a4c5a', '#17181e'); R(c, X + 5, Y - 23, 1, 9, '#55576a');
+        R(c, X + 9, Y - 22, 1, 7, '#55576a'); R(c, X + 9, Y - 20, 1, 3, '#6fb8ff');
+        if (Math.floor(t * 1.5) % 2 === 0) R(c, X - 2, Y - 21, 2, 2, '#ff4136');
       } },
     { id: 'bed', x: 1, y: 7, w: 2, h: 3, say: ["In Woo's bed. Not sleepy yet."],
       draw(c) {
@@ -292,6 +297,7 @@
     if (!walkable(nx, ny)) { bump(); return; }
     if (dx && !dy) hero.dir = faceOf(dx, 0); else if (dy && !dx) hero.dir = faceOf(0, dy);
     const ox = hero.x, oy = hero.y;
+    if (!dlg.hidden) dlg.hidden = true;
     startMove(hero, nx, ny);
     if (!(komi.x === ox && komi.y === oy)) { komi.dir = dirTo(komi, ox, oy); startMove(komi, ox, oy); }
     if (MAP[ny][nx] === 'm') pendingMat = true;
@@ -304,12 +310,13 @@
   let captionTimer = null;
   function caption(text) {
     dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done');
-    clearTimeout(captionTimer); captionTimer = setTimeout(() => { dlg.hidden = true; }, 1800);
+    clearTimeout(captionTimer);   // stays up until A closes it (or you walk away)
   }
   const talking = () => false;
 
-  const NORI_LINES = ['Komi: ...', 'Komi: ...h-hi.', '(Komi gives a tiny wave.)', 'Komi: ...the badges are cool.'];
-  let noriIdx = 0, heartT = 0;
+  // Komi doesn't talk. Very rarely (1 in 100) she manages an "ah".
+  const komiLine = () => Math.random() < 0.01 ? 'Komi: ah' : 'Komi: .....';
+  let heartT = 0;
   // Check the thing in front of you: pop-ups open right away.
   function checkObject(o) {
     const pop = o.say.find(l => l.startsWith('@'));
@@ -317,10 +324,12 @@
   }
   function interact() {
     if (modalOpen) return;
+    // A again closes an open caption instead of starting it over.
+    if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; return; }
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
     if (komi.x === fx && komi.y === fy) {
       komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];
-      heartT = 1.2; caption(NORI_LINES[noriIdx++ % NORI_LINES.length]); return;
+      heartT = 1.2; caption(komiLine()); return;
     }
     const o = objAt(fx, fy);
     if (o) checkObject(o);

@@ -35,7 +35,7 @@ window.SITE = {
     { year: "2021", name: "B.S. Computer Science", text: "Bachelor's degree in computer science.", kind: "edu" },
     { year: "2023", name: "M.S. Computer Science", text: "Master's degree in computer science.", kind: "edu" },
     { year: "[YEAR]", name: "IT Systems Support", text: "Migrated websites, tracked malware, configured servers, and led DevOps projects like an ELK Stack deployment.", kind: "job" },
-    { year: "[YEAR]", name: "Communications Focal Point", text: "Monitored operational security trends and wrote the SOP for onboarding, training and Tier 2 troubleshooting.", kind: "job" },
+    { year: "2023", name: "IT Specialist: Customer Support", text: "Monitored operational security trends and wrote the SOP for onboarding, training and Tier 2 troubleshooting.", kind: "job" },
     { year: "[YEAR]", name: "Sr. IT Specialist · Telecom Administrator", text: "Managing desk phones, SVoIPs, iPhones and tablets, and ECVoIP phones across HQ-INDOPACOM.", kind: "job" },
     { year: "[YEAR]", name: "CompTIA Linux+", text: "Linux administration and operation.", kind: "cert" },
     { year: "[YEAR]", name: "CompTIA Security+", text: "Core cybersecurity principles and practice.", kind: "cert" },
