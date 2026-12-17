@@ -801,18 +801,18 @@
   }
   // One song's Apple Music preview, played with a plain <audio> so it works without signing in.
   const song = {
-    info: S.song || null, src: '', audio: null, playing: false,
+    info: S.song || null, src: (S.song && S.song.preview) || '', audio: null, playing: false,
     label() { return this.info.title + ' by ' + this.info.artist; },
     lookup() {   // iTunes Search via JSONP (no CORS needed); done at load so a tap can start playback right away
-      if (!this.info) return Promise.resolve('');
+      if (!this.info || this.src) return Promise.resolve(this.src);
       if (this._p) return this._p;
       return this._p = new Promise(res => {
         const cb = '__songCb' + Date.now(), sc = document.createElement('script');
         const done = v => { delete window[cb]; sc.remove(); res(v); };
         window[cb] = data => {
-          const want = this.info.artist.toLowerCase(), t = this.info.title.toLowerCase();
-          const hits = (data && data.results || []).filter(r => r.previewUrl && (r.artistName || '').toLowerCase().includes(want));
-          const best = hits.find(r => (r.trackName || '').toLowerCase().includes(t)) || hits[0];
+          const norm = x => (x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ''), want = norm(this.info.artist), t = norm(this.info.title);
+          const hits = (data && data.results || []).filter(r => r.previewUrl && norm(r.artistName).includes(want));
+          const best = hits.find(r => norm(r.trackName).includes(t)) || hits[0];
           this.src = best ? best.previewUrl : ''; done(this.src);
         };
         sc.onerror = () => done('');

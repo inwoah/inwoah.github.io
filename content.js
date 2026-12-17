@@ -49,7 +49,7 @@ window.SITE = {
 
   // Walkman: plays this song's 30-second Apple Music preview right in the page (looped).
   // Looked up by name on Apple's public iTunes Search. Set to null to use the playlist below instead.
-  song: { title: "Revival in the Air", artist: "Forrest Frank" },
+  song: { title: "REVIVAL'S IN THE AIR", artist: "Forrest Frank", preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/dc/e0/8d/dce08d36-6254-7c56-5284-850679de843b/mzaf_3539992652588454857.plus.aac.p.m4a" },
 
   // Walkman. The headphones open this playlist in a player docked at the bottom.
   // Paste any Apple Music or Spotify playlist/album/artist link here.
