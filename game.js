@@ -521,18 +521,25 @@
         const k = performance.now() / 1000;
         for (let i = 0; i < 3; i++) { const p = (k * 0.6 + i / 3) % 1, zx = bx + 14 + p * 10 + i * 2, zy = by - 2 - p * 16; ctx.globalAlpha = 1 - p;
           R(ctx, zx, zy, 4, 1, OUT); R(ctx, zx + 2, zy + 1, 1, 1, OUT); R(ctx, zx + 1, zy + 2, 1, 1, OUT); R(ctx, zx, zy + 3, 4, 1, OUT); ctx.globalAlpha = 1; }
-        // dream bubble
-        const dx = bx + 26, dy = 6, f = Math.floor(k * 5) % 2;
-        box(ctx, bx + 18, by + 2, 3, 3, '#ffffff'); box(ctx, bx + 21, dy + 30, 5, 4, '#ffffff');
-        box(ctx, dx, dy, 34, 30, '#ffffff'); R(ctx, dx + 1, dy + 1, 32, 28, '#f3f0ff');
-        R(ctx, dx + 2, dy + 2, 30, 26, f ? '#ffd6f5' : '#d6f0ff');            // party lights
-        const gx = dx + 12, gy = dy + 6 + f;                                    // a little guy jamming out
-        R(ctx, gx + 2, gy, 6, 2, '#5b3a1e'); R(ctx, gx + 2, gy + 2, 6, 4, '#f4c08e'); R(ctx, gx + 3, gy + 3, 1, 1, OUT); R(ctx, gx + 6, gy + 3, 1, 1, OUT);
-        R(ctx, gx + 4, gy + 5, 2, 1, '#c0392b');
-        R(ctx, gx + 2, gy + 6, 6, 6, '#3f73d9');
-        if (f) { R(ctx, gx, gy - 1, 2, 7, '#f4c08e'); R(ctx, gx + 8, gy + 6, 2, 4, '#f4c08e'); } else { R(ctx, gx, gy + 6, 2, 4, '#f4c08e'); R(ctx, gx + 8, gy - 1, 2, 7, '#f4c08e'); }
-        R(ctx, gx + 2 + f, gy + 12, 2, 4, '#2a2733'); R(ctx, gx + 6 - f, gy + 12, 2, 4, '#2a2733');
-        const nx = dx + 4 + (f ? 0 : 22), ny = dy + 4; R(ctx, nx + 1, ny, 1, 5, OUT); R(ctx, nx + 2, ny, 2, 1, OUT); R(ctx, nx - 1, ny + 4, 2, 2, OUT);
+        // dream bubble: a blonde guy losing it over a bobbing chicken: "CHEETO!"
+        const dx = bx + 24, dy = 4, f = Math.floor(k * 5) % 2;
+        box(ctx, bx + 17, by + 2, 3, 3, '#ffffff'); box(ctx, bx + 20, dy + 32, 5, 4, '#ffffff');
+        box(ctx, dx, dy, 50, 33, '#ffffff'); R(ctx, dx + 2, dy + 2, 46, 29, f ? '#fff3c4' : '#ffe9a8');
+        { const px = dx + 4, py = dy + 4;                                                   // generic blonde guy, mouth open, hands up
+          R(ctx, px + 1, py, 8, 3, '#ffd54f'); R(ctx, px, py + 1, 2, 4, '#ffd54f'); R(ctx, px + 8, py + 1, 2, 4, '#ffd54f');
+          R(ctx, px + 2, py + 3, 6, 6, '#f4c08e'); R(ctx, px + 3, py + 4, 1, 1, OUT); R(ctx, px + 6, py + 4, 1, 1, OUT);
+          R(ctx, px + 4, py + 6, 2, 2 + f, '#7a1f1f');
+          R(ctx, px + 2, py + 9, 6, 6, '#3a3d4c');
+          R(ctx, px, py + 4 - f, 2, 6, '#f4c08e'); R(ctx, px + 8, py + 4 - f, 2, 6, '#f4c08e'); }
+        const cx = dx + 24, cy = dy + 6 + f;
+        R(ctx, cx + 5, cy, 3, 2, '#e53935');                                                // comb
+        box(ctx, cx + 3, cy + 1, 7, 7, '#ffffff'); R(ctx, cx + 7, cy + 3, 1, 1, OUT);        // head + eye
+        R(ctx, cx + 10, cy + 4, 3, 2, '#ff9800'); R(ctx, cx + 8, cy + 7, 2, 2, '#e53935');    // beak + wattle
+        box(ctx, cx, cy + 7, 11, 8, '#ffffff');                                             // body
+        if (f) R(ctx, cx - 3, cy + 5, 4, 3, '#ffffff'); else R(ctx, cx + 2, cy + 9, 5, 3, '#eeeeee');   // wing flap
+        R(ctx, cx + 3, cy + 15, 1, 3 - f, '#ff9800'); R(ctx, cx + 7, cy + 15, 1, 2 + f, '#ff9800');
+        ctx.font = '6px "Press Start 2P", monospace'; ctx.textBaseline = 'top'; ctx.fillStyle = f ? '#e53935' : '#ff6f00';
+        ctx.fillText('CHEETO!', dx + 4, dy + 25);
       } });
     }
     for (const a of [komi, hero]) if (!(a === hero && sleepT > 0)) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
