@@ -178,10 +178,10 @@
         R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
         R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
       } },
-    { id: 'printer', x: 1, y: 6, w: 1, h: 1, say: ['A Snapmaker U1, mid-print. Four toolheads, swapping colors.'],
+    { id: 'printer', x: 3, y: 5, w: 1, h: 1, say: ['A Snapmaker U1, mid-print. Four toolheads, swapping colors.'],
       draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
-        const X = this.x * T, Y = this.y * T + 15;
-        shadow(c, X + 1, Y, 15, 2);
+        const X = this.x * T, TY = this.y * T;   // sits on the far end of the card table
+        const Y = TY + 1;
         box(c, X, Y - 24, 15, 24, '#2b2d35'); R(c, X + 2, Y - 22, 11, 19, '#9fb6c8'); R(c, X + 2, Y - 22, 11, 2, '#c9d8e4');   // frame + glass
         R(c, X + 1, Y - 24, 13, 1, '#5a5e6c');
         [['#e53935', 0], ['#ffd54f', 3], ['#1e88e5', 6], ['#43a047', 9]].forEach(([col, i]) => R(c, X + 2 + i, Y - 21, 2, 2, col));   // four parked toolheads
@@ -194,9 +194,9 @@
     { id: 'table', x: 1, y: 5, w: 2, h: 1, say: ['A card pack roller. Feeling lucky?', '@tcg'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
-        shadow(c, X + 2, Y + 15, 30, 3);
-        box(c, X + 3, Y + 6, 3, 10, '#8c5430'); box(c, X + 26, Y + 6, 3, 10, '#8c5430');
-        sb(c, X, Y - 2, 32, 9, ...WOOD);
+        shadow(c, X + 2, Y + 15, 46, 3);   // long table: card roller on the left, the 3D printer on the right end
+        box(c, X + 3, Y + 6, 3, 10, '#8c5430'); box(c, X + 42, Y + 6, 3, 10, '#8c5430');
+        sb(c, X, Y - 2, 48, 9, ...WOOD);
         // the roller: a little red machine with a card slot, a crank and a blinking button
         sb(c, X + 4, Y - 16, 14, 14, '#e8453a', '#ff8a7a', '#b5261c');
         box(c, X + 6, Y - 14, 10, 6, '#ffffff'); R(c, X + 7, Y - 13, 8, 4, '#8fd0ff'); R(c, X + 9, Y - 12, 4, 2, '#ffd54f');
@@ -220,12 +220,20 @@
         R(c, X + W - 3, Y + 1, 2, H - 2, '#24427f');
         sb(c, X + W - 2, Y + 2, 4, H - 2, ...WOOD);                                // footboard
       } },
-    { id: 'walkman', x: 9, y: 1, w: 1, h: 1, wall: true, say: ['A Walkman with headphones, sitting on the windowsill.', '@walkman'],
-      draw(c, t) {   // on the sill at the right end of the window
-        const X = this.x * T - 5, Y = 24;
-        sb(c, X + 1, Y - 7, 8, 7, '#e8eaee', '#ffffff', '#aeb4c0'); R(c, X + 2, Y - 6, 5, 2, '#3a3a48');
-        R(c, X + 9, Y - 9, 6, 1, OUT); box(c, X + 8, Y - 8, 3, 6, '#d93f33'); box(c, X + 13, Y - 8, 3, 6, '#d93f33');
-        if (music.playing) { const k = Math.floor(t * 4) % 2; R(c, X + 11 + k, Y - 17 - k, 1, 5, OUT); R(c, X + 12 + k, Y - 17 - k, 2, 1, OUT); R(c, X + 10 + k, Y - 13 - k, 2, 2, OUT); }
+    { id: 'sill', x: 9, y: 3, w: 1, h: 2, say: ['Little toys lined up on the windowsill, soaking up the sun.'],
+      draw(c) {   // narrow sill under the right-wall window, toys standing in a row along it
+        const X = 150, Y = this.y * T - 1;
+        box(c, X, Y, 6, this.h * T + T + 2, '#f6f6f2'); R(c, X + 1, Y + 1, 1, this.h * T + T, '#ffffff');
+        const toys = [['#e53935', '#ffd54f'], ['#ffd54f', '#e53935'], ['#43a047', '#ffcc80'], ['#1e88e5', '#ffffff'], ['#8e24aa', '#ffcc80']];
+        toys.forEach(([body, head], i) => { const ty = Y + 2 + i * 6;
+          box(c, X + 1, ty, 4, 4, head); box(c, X + 1, ty + 3, 4, 4, body); R(c, X + 2, ty + 1, 1, 1, OUT); });
+      } },
+    { id: 'walkman', x: 9, y: 5, w: 1, h: 1, say: ['A Walkman with headphones, sitting on the windowsill.', '@walkman'],
+      draw(c, t) {   // at the end of the right windowsill
+        const X = 149, Y = this.y * T + 11;
+        sb(c, X, Y - 8, 7, 9, '#e8eaee', '#ffffff', '#aeb4c0'); R(c, X + 1, Y - 6, 4, 3, '#3a3a48');
+        box(c, X + 1, Y - 13, 5, 3, '#d93f33'); R(c, X + 3, Y - 10, 1, 2, OUT);
+        if (music.playing) { const k = Math.floor(t * 4) % 2; R(c, X - 3 - k, Y - 19 - k, 1, 5, OUT); R(c, X - 2 - k, Y - 19 - k, 2, 1, OUT); R(c, X - 4 - k, Y - 15 - k, 2, 2, OUT); }
       } },
   ];
 
@@ -250,14 +258,7 @@
     for (let x = inX; x < inX + inW; x += 8) { R(c, x, 8, 1, 2 * T - 14, '#e8e8e3'); R(c, x + 1, 8, 1, 2 * T - 14, '#fbfbf8'); }
     R(c, inX, 2 * T - 6, inW, 1, '#d6d6cf'); R(c, inX, 2 * T - 5, inW, 5, '#ebebe5'); R(c, inX, 2 * T - 5, inW, 1, '#ffffff'); R(c, inX, 2 * T - 1, inW, 1, '#b9b9b0');
     R(c, inX, 0, inW, 2, '#5a6378');
-    // electric skateboard mounted vertically on the wall: black grip, brown deck edge, black wheels
-    { const X = 3 * T + 4, Y = 3;
-      R(c, X - 2, Y + 7, 13, 2, '#c9c9c0'); R(c, X - 2, Y + 16, 13, 2, '#c9c9c0');               // wall brackets
-      [[X - 3, Y + 2], [X + 9, Y + 2], [X - 3, Y + 18], [X + 9, Y + 18]].forEach(([x, y]) => { box(c, x, y, 3, 5, '#1d1d22'); R(c, x + 1, y + 1, 1, 1, '#3a3a44'); });
-      box(c, X, Y, 9, 25, '#8c5430'); R(c, X + 1, Y + 1, 7, 1, '#b8743f');                      // brown rim
-      R(c, X + 2, Y + 2, 5, 21, '#141418'); R(c, X + 2, Y + 2, 1, 21, '#26262c');               // black grip tape
-      R(c, X + 3, Y + 1, 3, 1, '#8c5430'); R(c, X + 3, Y + 23, 3, 1, '#8c5430'); }
-    // big window (spans most of the right wall), panes, and a sill lined with little toys
+    // big window (spans most of the right wall), panes, and a plain sill
     const wx = 6 * T, wy = 4, ww = 4 * T - 2, wh = 21;
     box(c, wx, wy, ww, wh, '#dcdcd4');
     R(c, wx + 2, wy + 2, ww - 4, wh - 4, '#8fd0ff'); R(c, wx + 2, wy + 2, ww - 4, 6, '#bfe6ff');
@@ -267,9 +268,6 @@
     R(c, wx + 20, wy + 2, 2, wh - 4, '#dcdcd4'); R(c, wx + 40, wy + 2, 2, wh - 4, '#dcdcd4');
     R(c, wx + 2, wy + 2, ww - 4, 1, '#ffffff');
     box(c, wx - 6, wy + wh - 1, inX + inW - wx + 6, 4, '#f6f6f2');                                        // sill
-    const toys = [['#e53935', '#ffd54f'], ['#ffd54f', '#e53935'], ['#43a047', '#ffcc80'], ['#1e88e5', '#ffffff'], ['#8e24aa', '#ffcc80']];
-    toys.forEach(([body, head], i) => { const tx = wx + 4 + i * 8 + (i % 2), ty = wy + wh - 1;
-      box(c, tx, ty - 7, 5, 4, head); box(c, tx, ty - 4, 5, 4, body); R(c, tx + 1, ty - 6, 1, 1, OUT); R(c, tx + 3, ty - 6, 1, 1, OUT); });
     // wood planks: horizontal boards, staggered seams, grain
     for (let y = floorY; y < floorY + floorH; y += 6) {
       const row = (y - floorY) / 6;
@@ -283,10 +281,10 @@
     c.fillStyle = 'rgba(255,246,210,.16)';
     c.beginPath(); c.moveTo(wx + 4, floorY); c.lineTo(wx + ww - 4, floorY); c.lineTo(wx + ww - 30, floorY + 50); c.lineTo(wx - 26, floorY + 50); c.closePath(); c.fill();
     // second window, same size, on the right wall
-    { const sx = inX + inW - 6, sy = 2 * T + 14, sh = 36;
+    { const sx = inX + inW - 4, sy = 3 * T, sh = 3 * T - 2;
       c.fillStyle = 'rgba(255,246,210,.16)'; c.beginPath(); c.moveTo(sx, sy + 4); c.lineTo(sx, sy + sh - 4); c.lineTo(sx - 46, sy + sh + 20); c.lineTo(sx - 46, sy + 26); c.closePath(); c.fill();
-      box(c, sx, sy, 7, sh, '#dcdcd4'); R(c, sx + 2, sy + 2, 4, sh - 4, '#8fd0ff'); R(c, sx + 2, sy + 2, 2, sh - 4, '#bfe6ff');
-      R(c, sx + 2, sy + 24, 4, 2, '#dcdcd4'); R(c, sx + 2, sy + 48, 4, 2, '#dcdcd4'); box(c, sx - 3, sy - 1, 4, sh + 2, '#f6f6f2'); }
+      box(c, sx, sy, 5, sh, '#dcdcd4'); R(c, sx + 1, sy + 2, 3, sh - 4, '#8fd0ff'); R(c, sx + 1, sy + 2, 1, sh - 4, '#bfe6ff');
+      R(c, sx + 1, sy + 22, 3, 2, '#dcdcd4'); }
     // ambient shadows under the back wall and along the sides
     c.fillStyle = 'rgba(30,20,40,.18)'; c.fillRect(inX, floorY, inW, 3); c.fillRect(inX, floorY, 3, floorH); c.fillRect(inX + inW - 3, floorY, 3, floorH);
     // door mat
@@ -894,7 +892,6 @@
       { n: 'Komi at the PC', t: 'Partner', r: 3, a: artOf('komipc', g => { objArt('computer', 0, 20)(g); const s = sprites['komi-up-0']; g.drawImage(s, 8, 22); }), f: 'She is not looking at you. Probably.', p: 180 },
       { n: 'In Woo', t: 'Trainer', r: 3, a: artOf('hero', sprArt('hero')), f: 'Sr. IT Specialist. Collects certs like badges.', p: 200 },
       { n: 'Sony FX30', t: 'Gear', r: 2, a: artOf('fx30', objArt('camera', 4, 6, 1.6)), f: 'Rolling in 4K. The red light never lies.', p: 120 },
-      { n: 'Electric Skateboard', t: 'Gear', r: 2, a: artOf('board', boardArt), f: 'Dual hub motors. Hawaiʻi hills, no problem.', p: 130 },
       { n: 'Snapmaker U1', t: 'Gear', r: 2, a: artOf('u1', objArt('printer', 16, 12, 1.2)), f: 'Four toolheads. Prints in color while you sleep.', p: 140 },
       { n: 'PS5', t: 'Gear', r: 1, a: artOf('ps5', objArt('ps5', 18, 18)), f: 'One more match.', p: 90 },
       { n: 'Walkman', t: 'Gear', r: 1, a: artOf('walkman', objArt('walkman', 7, -2, 1.6)), f: 'Now playing: Forrest Frank.', p: 80 },
