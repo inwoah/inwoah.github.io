@@ -117,14 +117,14 @@
   const objects = [
     { id: 'closet', x: 8, y: 7, w: 2, h: 1, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
       draw(c) {
-        const X = this.x * T, bot = (this.y + this.h) * T - 1, top = bot - 24;
+        const X = this.x * T, bot = (this.y + this.h) * T - 1, top = bot - 31;
         shadow(c, X + 2, bot, 30, 3);
         sb(c, X, top, 32, bot - top, ...WHITE);
         // turned around: its doors face into the room, so from here we see the top and the plain back
         // one tile deep, so you can step behind it and vanish
         R(c, X + 1, top + 1, 30, 5, '#ffffff'); R(c, X + 2, top + 2, 28, 1, '#f1f1ee'); R(c, X + 15, top + 2, 2, 3, '#ececE6'); R(c, X, top + 6, 32, 1, OUT);
         R(c, X + 2, top + 7, 28, bot - top - 10, '#e9e9e3'); R(c, X + 2, top + 7, 28, 1, '#d6d6cf');
-        for (let i = 0; i < 2; i++) R(c, X + 3, top + 12 + i * 5, 26, 1, '#dcdcd4');
+        for (let i = 0; i < 3; i++) R(c, X + 3, top + 12 + i * 5, 26, 1, '#dcdcd4');
         R(c, X + 2, bot - 3, 28, 2, '#c4c4bb');
       } },
     { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
