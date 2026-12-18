@@ -139,25 +139,31 @@
         shadow(c, X - 14, Y + 15, 46, 3);
         sb(c, X - 16, Y - 1, 48, 9, '#e9e2d3', '#ffffff', '#c7bea9');      // long desk top
         box(c, X - 15, Y + 7, 4, 9, '#c7bea9'); box(c, X + 18, Y + 7, 13, 9, '#d8d0bd'); R(c, X + 19, Y + 11, 11, 1, '#a99f88'); R(c, X + 23, Y + 9, 3, 1, '#8a826d');
-        // monitor
-        sb(c, X + 6, Y - 18, 20, 15, '#3a3d4c', '#5a5e72', '#24262f');
+        // 34" ultrawide: same height, twice as wide, white bezel and white stand
+        R(c, X + 9, Y - 3, 6, 2, '#dcdcd4'); R(c, X + 7, Y - 2, 10, 1, '#cfcfc7');
+        sb(c, X - 7, Y - 18, 38, 15, '#f6f6f2', '#ffffff', '#cfcfc7');
         const on = Math.floor(t * 2) % 2;
-        R(c, X + 8, Y - 16, 16, 10, '#1e6f9f'); R(c, X + 8, Y - 16, 16, 3, '#3a9fd6');
-        for (let i = 0; i < 2; i++) R(c, X + 10, Y - 12 + i * 3, 4 + ((i * 5 + Math.floor(t * 3)) % 9), 1, i && on ? '#1e6f9f' : '#c9f1ff');
-        R(c, X + 14, Y - 3, 4, 2, '#24262f');
+        R(c, X - 5, Y - 16, 34, 10, '#1e6f9f'); R(c, X - 5, Y - 16, 34, 3, '#3a9fd6');
+        for (let i = 0; i < 2; i++) R(c, X - 2, Y - 12 + i * 3, 4 + ((i * 5 + Math.floor(t * 3)) % 9), 1, i && on ? '#1e6f9f' : '#c9f1ff');
+        R(c, X + 14, Y - 12, 12, 5, '#2a5f8a'); R(c, X + 15, Y - 11, 4, 1, '#7fd0ff'); R(c, X + 15, Y - 9, 9, 1, '#7fd0ff');   // a second window open, since there's room
         R(c, X + 2, Y + 1, 28, 6, '#2f5fb8'); R(c, X + 2, Y + 1, 28, 1, '#4a78cc');   // blue desk pad
         box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
         box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
       } },
-    { id: 'camera', x: 7, y: 2, w: 1, h: 1, say: ['A Sony FX30 on the desk, pointed at Komi. The red light is blinking.', '@camera'],
-      draw(c, t) {   // on the left end of the desk, angled toward Komi's seat
-        const X = this.x * T + 3, Y = this.y * T + 4;
-        R(c, X + 1, Y - 1, 1, 4, '#4a4a58'); R(c, X + 7, Y - 1, 1, 4, '#4a4a58'); R(c, X + 4, Y - 3, 1, 5, '#4a4a58');   // mini tripod
-        R(c, X + 1, Y - 17, 7, 1, OUT); R(c, X + 1, Y - 16, 1, 2, OUT); R(c, X + 7, Y - 16, 1, 2, OUT);                 // top handle
-        sb(c, X, Y - 14, 10, 11, '#22232b', '#3d3f4c', '#15161c');
-        R(c, X + 1, Y - 11, 2, 3, '#2d3a4a');
-        sb(c, X + 8, Y - 10, 6, 8, '#2a2b33', '#4a4c5a', '#17181e'); R(c, X + 13, Y - 8, 1, 4, '#6fb8ff');            // lens toward Komi
-        if (Math.floor(t * 1.5) % 2 === 0) R(c, X + 3, Y - 13, 2, 2, '#ff4136');
+    { id: 'camera', x: 6, y: 2, w: 1, h: 1, say: ['A Sony FX30 on a tripod, pointed at Komi. The red light is blinking.', '@camera'],
+      draw(c, t) {   // cinema camera on a tripod, just left of the desk, lens toward Komi
+        const X = this.x * T, Y = this.y * T + 15;
+        shadow(c, X + 1, Y, 15, 2);
+        for (let i = 0; i < 12; i++) { R(c, X + 7 - Math.round(i * 0.5), Y - 11 + i, 1, 1, '#4a4a58'); R(c, X + 9 + Math.round(i * 0.5), Y - 11 + i, 1, 1, '#4a4a58'); }   // splayed legs
+        R(c, X + 8, Y - 11, 1, 12, '#5a5d6a'); R(c, X + 2, Y, 2, 1, OUT); R(c, X + 14, Y, 2, 1, OUT); R(c, X + 7, Y + 1, 3, 1, OUT);   // centre leg + feet
+        R(c, X + 5, Y - 13, 7, 2, '#3a3a48'); R(c, X + 3, Y - 14, 3, 1, '#3a3a48'); R(c, X + 1, Y - 15, 3, 1, '#3a3a48');                  // pan head + handle
+        box(c, X + 3, Y - 25, 10, 11, '#2b2c34'); R(c, X + 4, Y - 24, 8, 1, '#4a4c5a'); R(c, X + 4, Y - 23, 2, 8, '#1d1e24');            // body + grip
+        R(c, X + 5, Y - 28, 6, 1, OUT); R(c, X + 5, Y - 27, 1, 2, OUT); R(c, X + 10, Y - 27, 1, 2, OUT);                                 // top handle
+        box(c, X, Y - 23, 3, 6, '#3a3d48'); R(c, X + 1, Y - 22, 1, 4, '#7fb2d8');                                                         // flip-out screen
+        R(c, X + 13, Y - 23, 1, 7, '#c0c4cc');                                                                                               // silver mount ring
+        box(c, X + 14, Y - 24, 5, 9, '#1f2026'); R(c, X + 15, Y - 23, 3, 1, '#5a5d6a'); R(c, X + 15, Y - 19, 3, 1, '#5a5d6a');            // lens barrel + rings
+        R(c, X + 18, Y - 22, 1, 5, '#6fb8ff'); R(c, X + 18, Y - 22, 1, 1, '#ffffff');                                                       // glass
+        if (Math.floor(t * 1.5) % 2 === 0) R(c, X + 11, Y - 24, 1, 1, '#ff4136');                                                          // recording
       } },
     { id: 'cart', x: 5, y: 1, w: 1, h: 1, wall: true, say: ['Another sheet on the wall: a timeline of milestones.', '@cart'],
       draw(c) {   // achievements, pinned next to the resume
@@ -181,21 +187,21 @@
         box(c, X + 13, Y - 12, 4, 6, '#ffd54f'); R(c, X + 14, Y - 10, 2, 2, '#b8860b');                                      // spool on the side
         R(c, X + 1, Y - 2, 13, 1, '#3a3d48'); if (Math.floor(t * 2) % 2) R(c, X + 11, Y - 2, 2, 1, '#7CFC9A');
       } },
-    { id: 'table', x: 1, y: 5, w: 2, h: 1, say: ['A card pack roller. Feeling lucky?', '@tcg'],
+    { id: 'table', x: 1, y: 5, w: 2, h: 1, say: ['A booster box. Feeling lucky?', '@tcg'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
         shadow(c, X + 2, Y + 15, 46, 3);   // long table: card roller on the left, the 3D printer on the right end
         box(c, X + 3, Y + 6, 3, 10, '#8c5430'); box(c, X + 42, Y + 6, 3, 10, '#8c5430');
         sb(c, X, Y - 2, 48, 9, ...WOOD);
-        // the roller: a little red machine with a card slot, a crank and a blinking button
-        sb(c, X + 4, Y - 16, 14, 14, '#e8453a', '#ff8a7a', '#b5261c');
-        box(c, X + 6, Y - 14, 10, 6, '#ffffff'); R(c, X + 7, Y - 13, 8, 4, '#8fd0ff'); R(c, X + 9, Y - 12, 4, 2, '#ffd54f');
-        R(c, X + 6, Y - 6, 10, 1, OUT);
-        R(c, X + 18, Y - 12, 3, 1, OUT); R(c, X + 20, Y - 14, 1, 3, OUT); box(c, X + 19, Y - 16, 3, 3, '#ffd54f');
-        if (Math.floor(t * 2) % 2) R(c, X + 14, Y - 5, 2, 2, '#7CFC9A');
-        // a few cards fanned out on the table
-        box(c, X + 20, Y - 3, 6, 8, '#fffdf4'); R(c, X + 21, Y - 2, 4, 3, '#6f9be8');
-        box(c, X + 24, Y - 2, 6, 8, '#ffe082'); R(c, X + 25, Y - 1, 4, 3, '#e53935');
+        // a booster box with packs poking out, plus a couple of loose packs
+        R(c, X + 4, Y - 16, 16, 3, '#1c2c6b');                                                                     // open lid behind
+        [['#e53935', 0], ['#ffd54f', 3], ['#1e88e5', 6], ['#43a047', 9], ['#8e24aa', 12]].forEach(([col, i], k) => {
+          const ph = k % 2 ? 0 : 1; box(c, X + 4 + i, Y - 15 - ph, 4, 7, col); R(c, X + 5 + i, Y - 14 - ph, 1, 4, 'rgba(255,255,255,.55)'); });
+        box(c, X + 3, Y - 10, 18, 9, '#2a3f8f'); R(c, X + 4, Y - 9, 16, 1, '#4a63b8'); R(c, X + 4, Y - 6, 16, 2, '#ffd54f'); R(c, X + 9, Y - 6, 6, 2, '#e53935');
+        if (Math.floor(t * 2) % 2) R(c, X + 18, Y - 9, 1, 1, '#ffffff');                                            // foil glint
+        // a little stack of loose packs lying flat
+        box(c, X + 21, Y - 2, 9, 5, '#e53935'); R(c, X + 22, Y - 1, 7, 1, 'rgba(255,255,255,.5)'); R(c, X + 21, Y - 2, 1, 5, '#b71c1c');
+        box(c, X + 22, Y - 5, 9, 5, '#1e88e5'); R(c, X + 23, Y - 4, 7, 1, 'rgba(255,255,255,.5)'); R(c, X + 22, Y - 5, 1, 5, '#0d47a1');
       } },
     { id: 'bed', x: 1, y: 2, w: 3, h: 2, say: ["In Woo's queen bed. Not sleepy yet."],
       draw(c) {   // headboard on the left, lying left to right
