@@ -135,7 +135,7 @@
         R(c, X + 4, Y - 1, 4, 3, OUT); R(c, X + 5, Y, 2, 1, '#e8453a');
         R(c, X + 2, Y + 3, 6, 2, '#2a2733'); for (let i = 0; i < 3; i++) R(c, X + 2, Y + 7 + i * 2, 8 - (i % 2) * 3, 1, '#9aa0b0');
       } },
-    { id: 'computer', x: 7, y: 2, w: 2, h: 1, say: ["It's In Woo's PC. The fans are humming.", '@computer'],
+    { id: 'computer', x: 8, y: 2, w: 2, h: 1, say: ["It's In Woo's PC. The fans are humming.", '@computer'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
         shadow(c, X - 14, Y + 15, 46, 3);
@@ -151,7 +151,7 @@
         box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
         box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
       } },
-    { id: 'camera', x: 6, y: 2, w: 1, h: 1, say: ['A Sony FX30 on the desk, pointed at Komi. The red light is blinking.', '@camera'],
+    { id: 'camera', x: 7, y: 2, w: 1, h: 1, say: ['A Sony FX30 on the desk, pointed at Komi. The red light is blinking.', '@camera'],
       draw(c, t) {   // on the left end of the desk, angled toward Komi's seat
         const X = this.x * T + 3, Y = this.y * T + 4;
         R(c, X + 1, Y - 1, 1, 4, '#4a4a58'); R(c, X + 7, Y - 1, 1, 4, '#4a4a58'); R(c, X + 4, Y - 3, 1, 5, '#4a4a58');   // mini tripod
@@ -169,14 +169,6 @@
         R(c, X + 4, Y - 1, 4, 3, OUT); R(c, X + 5, Y, 2, 1, '#3f73d9');
         R(c, X + 5, Y + 3, 1, 10, '#9aa0b0');
         for (let i = 0; i < 4; i++) { R(c, X + 4, Y + 3 + i * 3, 3, 1, i % 2 ? '#3f73d9' : '#e53935'); R(c, i % 2 ? X + 7 : X + 2, Y + 3 + i * 3, 3, 1, '#c9ccd6'); }
-      } },
-    { id: 'ps5', x: 9, y: 2, w: 1, h: 1, say: [],   // decoration
-      draw(c) {
-        const X = this.x * T + 4, Y = this.y * T + 15;
-        shadow(c, X, Y, 10, 2);
-        box(c, X, Y - 20, 9, 20, '#f6f6f8'); R(c, X + 1, Y - 19, 1, 18, '#ffffff');
-        R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
-        R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
       } },
     { id: 'printer', x: 3, y: 5, w: 1, h: 1, say: ['A Snapmaker U1. Pick something to print.', '@printer'],
       draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
@@ -220,18 +212,25 @@
         R(c, X + W - 3, Y + 1, 2, H - 2, '#24427f');
         sb(c, X + W - 2, Y + 2, 4, H - 2, ...WOOD);                                // footboard
       } },
-    { id: 'sill', x: 9, y: 3, w: 1, h: 2, say: ['Little toys lined up on the windowsill, soaking up the sun.'],
-      draw(c) {   // narrow sill under the right-wall window, toys standing in a row along it
-        const X = 150, Y = this.y * T - 1;
-        box(c, X, Y, 6, this.h * T + T + 2, '#f6f6f2'); R(c, X + 1, Y + 1, 1, this.h * T + T, '#ffffff');
-        const toys = [['#e53935', '#ffd54f'], ['#ffd54f', '#e53935'], ['#43a047', '#ffcc80'], ['#1e88e5', '#ffffff'], ['#8e24aa', '#ffcc80']];
-        toys.forEach(([body, head], i) => { const ty = Y + 2 + i * 6;
-          box(c, X + 1, ty, 4, 4, head); box(c, X + 1, ty + 3, 4, 4, body); R(c, X + 2, ty + 1, 1, 1, OUT); });
+    { id: 'sill', x: 9, y: 3, w: 1, h: 2, say: ['@shelf'],
+      draw(c) {   // narrow shelf flush against the right wall, knickknacks lined up along it
+        const X = 153, Y = this.y * T - 1, H = this.h * T + T + 2;
+        box(c, X, Y, 7, H, '#f6f6f2'); R(c, X + 1, Y + 1, 1, H - 2, '#ffffff');
+        // lava lamp
+        R(c, X + 2, Y + 1, 2, 1, '#3a3a48'); R(c, X + 1, Y + 2, 4, 3, '#ff7043'); R(c, X + 2, Y + 3, 1, 1, '#ffd54f'); R(c, X + 1, Y + 5, 4, 2, '#3a3a48');
+        // Happy Meal cup: red lid, yellow cup, green band
+        R(c, X + 1, Y + 8, 5, 1, '#e53935'); R(c, X + 1, Y + 9, 5, 4, '#ffd54f'); R(c, X + 1, Y + 10, 5, 1, '#2e9e4f'); R(c, X + 3, Y + 10, 1, 1, '#1e5bb8'); R(c, X + 4, Y + 6, 1, 2, '#e53935');
+        // two little figures
+        R(c, X + 1, Y + 15, 2, 2, '#1d1a26'); R(c, X + 1, Y + 17, 2, 2, '#9b59d0'); R(c, X + 4, Y + 15, 2, 2, '#1d1a26'); R(c, X + 4, Y + 17, 2, 2, '#ffffff');
+        // green notebook + giant crayon
+        R(c, X + 1, Y + 21, 4, 5, '#3fbf5f'); R(c, X + 1, Y + 21, 1, 5, '#2a8a43'); R(c, X + 5, Y + 20, 1, 6, '#9b59d0');
+        // chibi ninja figurine on a base
+        R(c, X + 1, Y + 28, 5, 4, '#f6c9a0'); R(c, X + 1, Y + 27, 5, 2, '#1d1a26'); R(c, X + 5, Y + 26, 1, 3, '#1d1a26'); R(c, X + 2, Y + 29, 1, 1, OUT); R(c, X + 4, Y + 29, 1, 1, OUT); R(c, X + 1, Y + 30, 5, 2, '#2a2733'); R(c, X + 2, Y + 32, 3, 2, '#1f8a80'); R(c, X + 1, Y + 34, 5, 1, '#3a3a48');
       } },
-    { id: 'walkman', x: 9, y: 5, w: 1, h: 1, say: ['A Walkman with headphones, sitting on the windowsill.', '@walkman'],
+    { id: 'walkman', x: 9, y: 5, w: 1, h: 1, say: ['A pink cassette player with headphones.', '@walkman'],
       draw(c, t) {   // at the end of the right windowsill
-        const X = 149, Y = this.y * T + 11;
-        sb(c, X, Y - 8, 7, 9, '#e8eaee', '#ffffff', '#aeb4c0'); R(c, X + 1, Y - 6, 4, 3, '#3a3a48');
+        const X = 153, Y = this.y * T + 11;   // pink cassette player
+        sb(c, X, Y - 8, 7, 9, '#f48fb1', '#f8bbd0', '#c2185b'); R(c, X + 1, Y - 6, 4, 3, '#3a3a48'); R(c, X + 2, Y - 5, 2, 1, '#f8bbd0');
         box(c, X + 1, Y - 13, 5, 3, '#d93f33'); R(c, X + 3, Y - 10, 1, 2, OUT);
         if (music.playing) { const k = Math.floor(t * 4) % 2; R(c, X - 3 - k, Y - 19 - k, 1, 5, OUT); R(c, X - 2 - k, Y - 19 - k, 2, 1, OUT); R(c, X - 4 - k, Y - 15 - k, 2, 2, OUT); }
       } },
@@ -280,17 +279,12 @@
     // sunlight from the window
     c.fillStyle = 'rgba(255,246,210,.16)';
     c.beginPath(); c.moveTo(wx + 4, floorY); c.lineTo(wx + ww - 4, floorY); c.lineTo(wx + ww - 30, floorY + 50); c.lineTo(wx - 26, floorY + 50); c.closePath(); c.fill();
-    // second window, same size, on the right wall
-    { const sx = inX + inW - 4, sy = 3 * T, sh = 3 * T - 2;
-      c.fillStyle = 'rgba(255,246,210,.16)'; c.beginPath(); c.moveTo(sx, sy + 4); c.lineTo(sx, sy + sh - 4); c.lineTo(sx - 46, sy + sh + 20); c.lineTo(sx - 46, sy + 26); c.closePath(); c.fill();
-      box(c, sx, sy, 5, sh, '#dcdcd4'); R(c, sx + 1, sy + 2, 3, sh - 4, '#8fd0ff'); R(c, sx + 1, sy + 2, 1, sh - 4, '#bfe6ff');
-      R(c, sx + 1, sy + 22, 3, 2, '#dcdcd4'); }
     // ambient shadows under the back wall and along the sides
     c.fillStyle = 'rgba(30,20,40,.18)'; c.fillRect(inX, floorY, inW, 3); c.fillRect(inX, floorY, 3, floorH); c.fillRect(inX + inW - 3, floorY, 3, floorH);
     // door mat
     MAP.forEach((row, y) => [...row].forEach((ch, x) => {
       if (ch !== 'm') return; const X = x * T, Y = y * T;
-      R(c, X, Y, T, T, '#0f0c14'); box(c, X, Y, T, 10, '#6a9a52'); R(c, X + 1, Y + 1, 14, 1, '#8cc06e'); R(c, X + 3, Y + 4, 10, 1, '#4e7a3c'); R(c, X + 3, Y + 7, 10, 1, '#4e7a3c');
+      R(c, X, Y, T, T, '#0f0c14'); box(c, X, Y, T, 10, '#c62828'); R(c, X + 1, Y + 1, 14, 1, '#ef5350'); R(c, X + 3, Y + 4, 10, 1, '#8e1c1c'); R(c, X + 3, Y + 7, 10, 1, '#8e1c1c');
     }));
     // frame edges
     R(c, inX - 1, 0, 1, bg.height - T, '#2c2534'); R(c, inX + inW, 0, 1, bg.height - T, '#2c2534'); R(c, inX, floorY + floorH, inW, 1, '#2c2534');
@@ -301,7 +295,7 @@
   const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dur: STEP, dir, step: 0 });
   const hero = mk('hero', 5, 4, 'down');
   if (/[?&]test\b/.test(location.search)) window.__hero = hero;   // for automated checks
-  const komi = mk('komi', 7, 3, 'up');   // she hangs out at the PC, back to the room
+  const komi = mk('komi', 8, 3, 'up');   // she hangs out at the PC, back to the room
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function startMove(a, nx, ny) { a.run = running; a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.5 : 1); if (running) setTimeout(() => puff(a), 0); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
@@ -466,7 +460,7 @@
           for (let i = 0; i < 7; i++) R(c, 11 + i, 20 - i, 4, 4, i % 3 ? W1 : W2);
           for (let a = 200; a <= 300; a += 4) { const r = a * Math.PI / 180, th = Math.max(1, Math.round((300 - a) / 30) + 1);
             R(c, 25 + Math.cos(r) * 9, 22 + Math.sin(r) * 9, th, th, W1); R(c, 25 + Math.cos(r) * 8, 22 + Math.sin(r) * 8, 1, 1, W2); } } },
-      { n: 'CS:GO butterfly knife', f: 'Two split handles that flip around the blade.', d(c) {
+      { n: 'CS:GO balisong', f: 'Butterfly knife: two split handles that flip around the blade.', d(c) {
           R(c, 3, 13, 16, 3, W1); R(c, 3, 18, 16, 3, W1); for (let x = 5; x < 18; x += 4) { R(c, x, 14, 2, 1, W3); R(c, x, 19, 2, 1, W3); }
           R(c, 2, 15, 2, 4, W2); R(c, 18, 15, 3, 4, W2);
           for (let x = 0; x < 10; x++) { const h = x < 6 ? 4 : 4 - (x - 5); R(c, 21 + x, 15 + (4 - h), 1, h, W1); }
@@ -550,6 +544,52 @@
       }
     }
     return { view, mount, items, stop: () => cancelAnimationFrame(raf) };
+  })();
+
+  // ---------- Knickknack shelf: a gallery of pixel art, nothing else ----------
+  const shelf = (() => {
+    const rows = (c, x0, y0, spec) => spec.forEach(([y, x, w, col]) => R(c, x0 + x, y0 + y, w, 1, col));
+    const items = [
+      { n: 'Lava lamp', d(c) {
+          R(c, 13, 2, 6, 4, '#3a3a48'); R(c, 14, 2, 4, 1, '#5a5e6c');
+          for (let y = 6; y < 22; y++) { const w = 6 + Math.round((y - 6) * 0.55); R(c, 16 - w / 2, y, w, 1, y % 5 ? '#ff7043' : '#ff8a65'); }
+          [[14, 9, 3, 3], [17, 13, 3, 4], [13, 17, 4, 3], [16, 19, 3, 2]].forEach(([x, y, w, h]) => R(c, x, y, w, h, '#ffd54f'));
+          R(c, 12, 22, 8, 1, '#5a5e6c');
+          for (let y = 23; y < 30; y++) { const w = 8 + (y - 23) * 1.2; R(c, 16 - w / 2, y, w, 1, '#3a3a48'); } R(c, 9, 29, 14, 1, '#24242c'); } },
+      { n: 'Happy Meal Brazil cup', d(c) {
+          R(c, 18, 0, 2, 6, '#e53935'); R(c, 8, 5, 16, 3, '#e53935'); R(c, 9, 5, 14, 1, '#ff6f61');
+          for (let y = 8; y < 30; y++) { const w = 15 - Math.round((y - 8) * 0.2); R(c, 16 - w / 2, y, w, 1, '#ffd54f'); }
+          R(c, 9, 14, 14, 7, '#2e9e4f'); for (let y = 0; y < 5; y++) R(c, 16 - (5 - Math.abs(2 - y) * 2) / 2 - 1, 15 + y, 5 - Math.abs(2 - y) * 2 + 2, 1, '#ffd54f');
+          R(c, 14, 16, 4, 3, '#1e5bb8'); R(c, 10, 9, 1, 18, '#fff3a0'); R(c, 11, 25, 10, 2, '#e53935'); } },
+      { n: 'BTS Happy Meal figures', d(c) {
+          [[3, '#9b59d0'], [12, '#ffffff'], [21, '#1d1a26']].forEach(([x, top], i) => {
+            R(c, x, 6 + (i % 2) * 2, 8, 3, '#1d1a26'); R(c, x, 9 + (i % 2) * 2, 8, 6, '#f6c9a0'); R(c, x + 2, 11 + (i % 2) * 2, 1, 2, OUT); R(c, x + 5, 11 + (i % 2) * 2, 1, 2, OUT);
+            R(c, x + 1, 15 + (i % 2) * 2, 6, 7, top); R(c, x + 1, 15 + (i % 2) * 2, 6, 1, '#d0b0e8'); R(c, x + 1, 22 + (i % 2) * 2, 2, 4, '#2a2733'); R(c, x + 5, 22 + (i % 2) * 2, 2, 4, '#2a2733'); });
+          R(c, 2, 28, 28, 2, '#9b59d0'); R(c, 15, 1, 2, 2, '#e05fa8'); R(c, 14, 2, 4, 1, '#e05fa8'); } },
+      { n: 'Green notebook and giant crayon', d(c) {
+          R(c, 3, 7, 18, 22, '#3fbf5f'); R(c, 3, 7, 3, 22, '#2a8a43'); R(c, 7, 8, 13, 1, '#7fe09a');
+          for (let y = 9; y < 28; y += 3) R(c, 4, y, 1, 1, '#d8d8d0');
+          [[12, 13], [10, 16], [14, 16], [12, 19]].forEach(([x, y]) => R(c, x, y, 2, 2, '#2a8a43'));
+          for (let i = 0; i < 16; i++) R(c, 16 + Math.round(i * 0.6), 28 - i * 1.5, 5, 2, i > 12 ? '#ffd54f' : '#9b59d0');
+          R(c, 25, 4, 2, 2, '#7a3fb0'); } },
+      { n: 'Akali chibi figure', d(c) {   // chibi ninja: high ponytail, face mask, teal outfit, curved blade
+          R(c, 9, 4, 14, 5, '#1d1a26'); R(c, 20, 1, 4, 5, '#1d1a26'); R(c, 23, 4, 3, 7, '#1d1a26');
+          R(c, 8, 7, 16, 10, '#f6c9a0'); R(c, 8, 7, 16, 2, '#1d1a26'); R(c, 8, 7, 2, 6, '#1d1a26');
+          R(c, 12, 10, 2, 2, OUT); R(c, 18, 10, 2, 2, OUT); R(c, 12, 10, 1, 1, '#4dd0c4'); R(c, 18, 10, 1, 1, '#4dd0c4');
+          R(c, 10, 13, 12, 4, '#2a2733'); R(c, 11, 13, 10, 1, '#3d3a48');
+          R(c, 11, 17, 10, 7, '#1f8a80'); R(c, 11, 19, 10, 1, '#e53935'); R(c, 9, 18, 2, 5, '#f6c9a0'); R(c, 21, 18, 2, 5, '#f6c9a0');
+          for (let i = 0; i < 6; i++) R(c, 4 + i, 14 + Math.round(Math.abs(i - 3) * 0.8), 2, 1, '#cfd8dc'); R(c, 8, 17, 2, 4, '#6a3d2a');
+          R(c, 12, 24, 3, 3, '#2a2733'); R(c, 17, 24, 3, 3, '#2a2733'); R(c, 6, 27, 20, 3, '#3a3a48'); R(c, 6, 27, 20, 1, '#5a5e6c'); } },
+      { n: 'Pink cassette player', d(c) {
+          R(c, 4, 6, 24, 20, '#f48fb1'); R(c, 4, 6, 24, 2, '#f8bbd0'); R(c, 4, 24, 24, 2, '#c2185b');
+          R(c, 7, 10, 18, 9, '#3a3a48'); R(c, 8, 11, 16, 7, '#5a4a5c'); [[10, 13], [19, 13]].forEach(([x, y]) => { R(c, x, y, 3, 3, '#f8bbd0'); R(c, x + 1, y + 1, 1, 1, OUT); }); R(c, 13, 14, 6, 1, '#8d6e63');
+          [8, 13, 18, 23].forEach(x => R(c, x, 21, 3, 2, '#c2185b')); R(c, 6, 3, 20, 2, OUT); R(c, 4, 1, 3, 6, OUT); R(c, 25, 1, 3, 6, OUT); } }
+    ];
+    const art = it => it._a || (it._a = outlined(32, 32, g => it.d(g)));
+    const view = () => ({ kicker: 'SHELF', title: 'Knickknacks',
+      body: `<div class="kgrid">${items.map((it, i) => `<div class="kcard" style="animation-delay:${i * 90}ms" role="img" aria-label="${esc(it.n)}" title="${esc(it.n)}"><canvas width="34" height="34"></canvas></div>`).join('')}</div>` });
+    const mount = root => root.querySelectorAll('.kcard canvas').forEach((cv, i) => cv.getContext('2d').drawImage(art(items[i]), 0, 0));
+    return { view, mount, items };
   })();
 
   // ---------- Loop ----------
@@ -723,7 +763,7 @@
       caption(music.playing ? 'Now playing: ' + music.current() : 'Music off.');
       return;
     }
-    const v = id === 'printer' ? printShop.view() : views[id] && views[id]();
+    const v = id === 'printer' ? printShop.view() : id === 'shelf' ? shelf.view() : views[id] && views[id]();
     if (!v) return;
     if (id === 'menu') SFX('menu');
     document.getElementById('modalKicker').textContent = v.kicker;
@@ -731,6 +771,7 @@
     document.getElementById('modalBody').innerHTML = v.body;
     revealTimeline(document.getElementById('modalBody'), sheet);
     if (id === 'printer') printShop.mount(document.getElementById('modalBody'));
+    if (id === 'shelf') shelf.mount(document.getElementById('modalBody'));
     lastFocus = document.activeElement;
     modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0;
     document.getElementById('modalClose').focus({ preventScroll: true });
@@ -995,7 +1036,6 @@
       { n: 'In Woo', t: 'Trainer', r: 3, a: artOf('hero', sprArt('hero')), f: 'Sr. IT Specialist. Collects certs like badges.', p: 200 },
       { n: 'Sony FX30', t: 'Gear', r: 2, a: artOf('fx30', objArt('camera', 4, 6, 1.6)), f: 'Rolling in 4K. The red light never lies.', p: 120 },
       { n: 'Snapmaker U1', t: 'Gear', r: 2, a: artOf('u1', objArt('printer', 16, 12, 1.2)), f: 'Four toolheads. Prints in color while you sleep.', p: 140 },
-      { n: 'PS5', t: 'Gear', r: 1, a: artOf('ps5', objArt('ps5', 18, 18)), f: 'One more match.', p: 90 },
       { n: 'Walkman', t: 'Gear', r: 1, a: artOf('walkman', objArt('walkman', 7, -2, 1.6)), f: 'Now playing: Forrest Frank.', p: 80 },
       { n: 'Blue Battlestation', t: 'Gear', r: 1, a: artOf('pc', objArt('computer', 8, 20)), f: 'Blue desk pad, blue keyboard, zero dust.', p: 100 },
       { n: 'Window-Sill Toys', t: 'Item', r: 0, a: artOf('toys', toyArt), f: 'A whole squad, lined up in the sun.', p: 30 },
