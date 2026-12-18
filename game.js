@@ -192,8 +192,8 @@
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
         shadow(c, X + 2, Y + 15, 46, 3);   // long table: card roller on the left, the 3D printer on the right end
-        box(c, X + 3, Y + 6, 3, 10, '#8c5430'); box(c, X + 42, Y + 6, 3, 10, '#8c5430');
-        sb(c, X, Y - 2, 48, 9, ...WOOD);
+        box(c, X + 3, Y + 6, 3, 10, '#c7bea9'); box(c, X + 42, Y + 6, 3, 10, '#c7bea9');   // same white as the computer desk
+        sb(c, X, Y - 2, 48, 9, '#e9e2d3', '#ffffff', '#c7bea9');
         // a booster box with packs poking out, plus a couple of loose packs
         R(c, X + 4, Y - 16, 16, 3, '#1c2c6b');                                                                     // open lid behind
         [['#e53935', 0], ['#ffd54f', 3], ['#1e88e5', 6], ['#43a047', 9], ['#8e24aa', 12]].forEach(([col, i], k) => {
