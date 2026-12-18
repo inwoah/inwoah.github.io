@@ -115,15 +115,15 @@
 
   // Tile rects. Every object is solid. "say" lines show in the text box; "@id" then opens that pop-up.
   const objects = [
-    { id: 'closet', x: 8, y: 7, w: 2, h: 1, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
+    { id: 'closet', x: 9, y: 7, w: 1, h: 1, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
       draw(c) {
-        const X = this.x * T, bot = (this.y + this.h) * T - 1, top = bot - 31;
-        shadow(c, X + 2, bot, 30, 3);
-        sb(c, X, top, 32, bot - top, ...WHITE);
+        const X = this.x * T, W = this.w * T, bot = (this.y + this.h) * T - 1, top = bot - 31;
+        shadow(c, X + 2, bot, W - 2, 3);
+        sb(c, X, top, W, bot - top, ...WHITE);
         // turned around: its doors face into the room, so from here we see the top and the plain back
         // one tile deep, so you can step behind it and vanish
-        R(c, X + 1, top + 1, 30, 5, '#ffffff'); R(c, X + 2, top + 2, 28, 1, '#f1f1ee'); R(c, X + 15, top + 2, 2, 3, '#ececE6'); R(c, X, top + 6, 32, 1, OUT);
-        R(c, X + 1, top + 7, 30, bot - top - 8, '#ffffff');   // plain white back
+        R(c, X + 1, top + 1, W - 2, 5, '#ffffff'); R(c, X + 2, top + 2, W - 4, 1, '#f1f1ee'); R(c, X, top + 6, W, 1, OUT);
+        R(c, X + 1, top + 7, W - 2, bot - top - 8, '#ffffff');   // plain white back
       } },
     { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
       draw(c) {
@@ -172,7 +172,7 @@
       draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
         const X = this.x * T, TY = this.y * T;   // sits on the far end of the card table
         const Y = TY + 1;
-        box(c, X, Y - 24, 15, 24, '#f6f6f2'); R(c, X + 2, Y - 22, 11, 19, '#9fb6c8'); R(c, X + 2, Y - 22, 11, 2, '#c9d8e4');   // frame + glass
+        box(c, X, Y - 24, 15, 24, '#f6f6f2'); R(c, X + 2, Y - 22, 11, 19, '#ffffff'); R(c, X + 2, Y - 22, 11, 2, '#ececE6');   // frame + glass
         R(c, X + 1, Y - 23, 13, 1, '#ffffff'); R(c, X + 1, Y - 1, 13, 1, '#cfcfc7');
         [['#e53935', 0], ['#ffd54f', 3], ['#1e88e5', 6], ['#43a047', 9]].forEach(([col, i]) => R(c, X + 2 + i, Y - 21, 2, 2, col));   // four parked toolheads
         R(c, X + 2, Y - 8, 11, 1, '#3a3d48'); R(c, X + 2, Y - 7, 11, 2, '#22242b');                                         // print bed
@@ -231,7 +231,7 @@
   ];
 
   // A second wardrobe right next to the first one.
-  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: c1.x - 2 }); }
+  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: c1.x - 1 }); }
   const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
   const walkable = (x, y) => {
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
@@ -530,7 +530,7 @@
           const t = performance.now() / 1000 - t0;
           g.clearRect(0, 0, 64, 64);
           // printer: dark frame, glass chamber, bed, gantry
-          box(g, 4, 4, 56, 56, '#f6f6f2'); R(g, 7, 9, 50, 44, '#9fb6c8'); R(g, 7, 9, 50, 3, '#c9d8e4'); R(g, 5, 5, 54, 2, '#ffffff'); R(g, 5, 57, 54, 2, '#cfcfc7');
+          box(g, 4, 4, 56, 56, '#f6f6f2'); R(g, 7, 9, 50, 44, '#ffffff'); R(g, 7, 9, 50, 3, '#ececE6'); R(g, 5, 5, 54, 2, '#ffffff'); R(g, 5, 57, 54, 2, '#cfcfc7');
           [['#e53935', 9], ['#ffd54f', 13], ['#1e88e5', 17], ['#43a047', 21]].forEach(([col, x]) => R(g, x, 13, 3, 3, col));
           R(g, 9, 48, 46, 2, '#3a3d48'); R(g, 9, 50, 46, 2, '#22242b');
           let headY = null;
