@@ -9,7 +9,7 @@ window.SITE = {
     github: "https://github.com/inwoah",
     linkedin: "https://www.linkedin.com/in/inwoopark/",
     resume: "https://drive.google.com/file/d/1ZhVfGvIJAl4fgeYftpUZkD0DeSm3zKnM/view?usp=sharing",
-    youtube: "" // [YOUR YOUTUBE CHANNEL URL]
+    youtube: "https://www.youtube.com/@inwoah"
   },
 
   // Computer
@@ -21,8 +21,20 @@ window.SITE = {
   ],
 
   // Camera. Use the ID from a YouTube link: youtube.com/watch?v=THIS_PART
+  // From the playlist https://www.youtube.com/playlist?list=PL3CrFUktxCZSH3IWU-Jb4WXzNHgOjrIAq
+  channel: { name: "INWOAH", handle: "@inwoah", playlist: "PL3CrFUktxCZSH3IWU-Jb4WXzNHgOjrIAq" },
   videos: [
-    // { title: "Video title", id: "dQw4w9WgXcQ" }
+    { title: "A Modded PSP in 2026 Can Do WHAT?!", id: "aUeiXNk1RlM" },
+    { title: "The $60 Retro Headphones Everyone Is Buying", id: "Cx7dRdOWLuM" },
+    { title: "Is the DJI Pocket 4 Actually Worth It? (3 Months Later)", id: "0vAXNkmhmuw" },
+    { title: "MacBook Neo 1 Month Review: The ULTIMATE Travel Laptop?", id: "CpKaIq79E1g" },
+    { title: "Desk Cable Management Guide | Under $1000", id: "1bOGMSL1KcI" },
+    { title: "Downsizing my GAMING PC in 10 minutes ?! (ft. Kendrick Lamar)", id: "fCbvk8GaN8I" },
+    { title: "I spent $400 to find your next mouse", id: "WB2hp7jjcPc" },
+    { title: "3 reasons why the cloud SUCKS (i built a NAS to prove it)", id: "XQpOv94n7TU" },
+    { title: "i quit my job as a senior IT specialist to live in the mountains of Alaska (100 SUBSCRIBER SPECIAL!)", id: "SVORQY5WhOo" },
+    { title: "i broke my iphone while sleeping??? (GENUINE CRASH OUT)", id: "2t_fBkCB0pQ" },
+    { title: "8 Things to Know BEFORE Studying CS (2025 YAP EDITION)", id: "ExNq9IGW3_M" },
   ],
 
   // Closet

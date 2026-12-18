@@ -261,3 +261,23 @@ body.pad-on .modal{padding:0;align-items:stretch;justify-content:stretch;backgro
 body.pad-on .sheet{width:100%;max-height:100%;height:100%;padding:18px 14px 22px;border-radius:6px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #d62d20}
 body.pad-on .sheet h2{font-size:16px;margin-bottom:12px}
 body.pad-on .grab{display:none}
+/* D-pad highlight inside pop-ups */
+.navsel{outline:3px solid #ffb300 !important;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,179,0,.25) !important}
+/* camera: pixel-art channel page */
+.yt{display:flex;flex-direction:column;gap:10px}
+.yt-banner{width:100%;height:auto;aspect-ratio:6/1;image-rendering:pixelated;border:3px solid #2a2733;border-radius:6px}
+.yt-head{display:flex;align-items:center;gap:10px}
+.yt-av{width:56px;height:auto;aspect-ratio:48/40;image-rendering:pixelated;border:3px solid #2a2733;border-radius:50%;background:#fff3c4;object-fit:cover}
+.yt-id{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.yt-id b{font:400 14px 'Press Start 2P',monospace}
+.yt-id span{font:400 8px/1.4 'Press Start 2P',monospace;color:var(--muted)}
+.yt-sub{font:400 8px 'Press Start 2P',monospace;background:#2a2733;color:#fff;padding:8px 10px;border-radius:999px;text-decoration:none}
+.yt-tabs{display:flex;gap:14px;border-bottom:3px solid #2a2733;font:400 8px 'Press Start 2P',monospace;padding-bottom:6px}
+.yt-tabs .on{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+.yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.yt-vid{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#2a2733;border-radius:6px;padding:4px}
+.yt-th{width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:3px solid #2a2733;border-radius:6px;background:#22222b}
+.yt-vid span{font:400 8px/1.5 'Press Start 2P',monospace;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.shelfv{flex-direction:column}
+.pcard small{display:none}
+.shelfv .pcard small{display:block;font:400 clamp(8px,1.9vw,11px)/1.2 Inter,sans-serif;color:#5a5566;text-align:center}
