@@ -178,7 +178,7 @@
         R(c, X + 3, Y - 18, 3, 16, '#1c1c24'); R(c, X + 4, Y - 17, 1, 14, '#2f3550');
         R(c, X + 1, Y - 1, 7, 1, '#c9cad3'); R(c, X + 2, Y - 6, 1, 1, '#5aa0ff');
       } },
-    { id: 'printer', x: 3, y: 5, w: 1, h: 1, say: ['A Snapmaker U1, mid-print. Four toolheads, swapping colors.'],
+    { id: 'printer', x: 3, y: 5, w: 1, h: 1, say: ['A Snapmaker U1. Pick something to print.', '@printer'],
       draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
         const X = this.x * T, TY = this.y * T;   // sits on the far end of the card table
         const Y = TY + 1;
@@ -452,6 +452,106 @@
   padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
   if (touch) { padEl.hidden = false; document.body.classList.add('has-pad'); }
 
+  // ---------- 3D printer: things I've printed, with a print animation ----------
+  // Every print is white for now. Each item is drawn on a 32x32 grid and then outlined.
+  const printShop = (() => {
+    const W1 = '#f6f6f1', W2 = '#dcdcd4', W3 = '#b9b9b0';
+    const disc = (c, cx, cy, r, col) => { for (let y = -r; y <= r; y++) { const h = Math.floor(Math.sqrt(r * r - y * y)); R(c, cx - h, cy + y, h * 2 + 1, 1, col); } };
+    const items = [
+      { n: 'Harry Potter wand', f: 'Swish and flick.', d(c) {
+          for (let i = 0; i < 22; i++) { const t = i < 8 ? 3 : i < 16 ? 2 : 1; R(c, 5 + i, 26 - i, t, t, i % 4 === 0 && i < 8 ? W2 : W1); }
+          [[6, 25], [9, 22], [12, 19]].forEach(([x, y]) => R(c, x, y, 4, 1, W3)); } },
+      { n: 'Valorant karambit', f: 'Curved blade, finger ring, spins on the finger.', d(c) {
+          disc(c, 8, 24, 5, W1); c.clearRect(6, 22, 5, 5);
+          for (let i = 0; i < 7; i++) R(c, 11 + i, 20 - i, 4, 4, i % 3 ? W1 : W2);
+          for (let a = 200; a <= 300; a += 4) { const r = a * Math.PI / 180, th = Math.max(1, Math.round((300 - a) / 30) + 1);
+            R(c, 25 + Math.cos(r) * 9, 22 + Math.sin(r) * 9, th, th, W1); R(c, 25 + Math.cos(r) * 8, 22 + Math.sin(r) * 8, 1, 1, W2); } } },
+      { n: 'CS:GO butterfly knife', f: 'Two split handles that flip around the blade.', d(c) {
+          R(c, 3, 13, 16, 3, W1); R(c, 3, 18, 16, 3, W1); for (let x = 5; x < 18; x += 4) { R(c, x, 14, 2, 1, W3); R(c, x, 19, 2, 1, W3); }
+          R(c, 2, 15, 2, 4, W2); R(c, 18, 15, 3, 4, W2);
+          for (let x = 0; x < 10; x++) { const h = x < 6 ? 4 : 4 - (x - 5); R(c, 21 + x, 15 + (4 - h), 1, h, W1); }
+          R(c, 21, 18, 8, 1, W2); } },
+      { n: 'Challenge coin', f: 'The kind you get handed on the way out at a PCS.', d(c) {
+          disc(c, 16, 16, 12, W1); disc(c, 16, 16, 10, W2); disc(c, 16, 16, 9, W1);
+          const star = [[16, 9], [17, 12], [21, 12], [18, 15], [19, 19], [16, 17], [13, 19], [14, 15], [11, 12], [15, 12]];
+          for (let y = 9; y <= 19; y++) for (let x = 10; x <= 22; x++) { let inside = false;
+            for (let i = 0, j = star.length - 1; i < star.length; j = i++) { const [xi, yi] = star[i], [xj, yj] = star[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; }
+            if (inside) R(c, x, y, 1, 1, W3); } } },
+      { n: 'Toy Story toolbox', f: 'The cantilever box that keeps opening, tray after tray.', toolbox: true, d(c, open = 1) {
+          const o = Math.round(open * 6);
+          R(c, 6, 21, 20, 8, W1); R(c, 6, 21, 20, 1, W2); R(c, 14, 24, 4, 2, W3);
+          R(c, 6 - o, 15, 14, 5, W1); R(c, 6 - o, 15, 14, 1, W2);
+          R(c, 12 + o, 9, 14, 5, W1); R(c, 12 + o, 9, 14, 1, W2);
+          R(c, 9 - o, 5, 12, 4, W1); R(c, 9 - o, 5, 12, 1, W2); R(c, 13 - o, 3, 4, 2, W1);
+          for (let i = 0; i < 3; i++) { R(c, 8 + (i % 2 ? o : -o) / 2 + i * 4, 9 + i * 4, 1, 8, W3); } } },
+      { n: 'Phone stand', f: 'Holds the phone at a good angle for calls.', d(c) {
+          R(c, 5, 26, 22, 3, W1); R(c, 5, 26, 22, 1, W2);
+          for (let i = 0; i < 18; i++) R(c, 14 + Math.round(i * 0.5), 25 - i, 4, 1, W1);
+          R(c, 5, 22, 3, 4, W1); R(c, 8, 24, 5, 2, W2); } },
+      { n: 'Headphone desk mount', f: 'Clamps on the desk edge so the headphones hang.', d(c) {
+          R(c, 3, 8, 4, 18, W1); R(c, 3, 8, 12, 3, W1); R(c, 3, 23, 12, 3, W1); R(c, 9, 18, 3, 5, W2); R(c, 7, 17, 7, 1, W3);
+          R(c, 15, 8, 10, 3, W1); R(c, 25, 4, 3, 7, W1); R(c, 22, 4, 4, 2, W1); R(c, 15, 10, 10, 1, W2); } },
+      { n: 'Gridfinity bins', f: 'Modular bins that snap onto a base grid.', d(c) {
+          R(c, 2, 25, 28, 4, W2); for (let x = 2; x < 30; x += 7) R(c, x, 25, 1, 4, W3);
+          [[3, 7, 12, 17], [17, 13, 12, 11], [3, 19, 12, 5]].forEach(([x, y, w, h]) => { R(c, x, y, w, h, W1); R(c, x + 1, y + 1, w - 2, 2, W2); R(c, x + 1, y + 1, 4, 1, W3); }); } }
+    ];
+    const art = it => { return it._a || (it._a = outlined(32, 32, g => it.d(g))); };
+    const view = () => ({
+      kicker: '3D PRINTER', title: "Things I've printed",
+      body: `<div class="printer"><div class="pstage" hidden><canvas width="64" height="64"></canvas><p class="pstat"></p><div class="pbtns"><button type="button" class="pagain">Back to the list</button></div></div>
+        <p class="pnote">All printed in white on the Snapmaker U1. Pick one to print it again.</p>
+        <div class="plist">${items.map((it, i) => `<button type="button" class="pitem" data-print="${i}"><canvas width="34" height="34"></canvas><span><b>${esc(it.n)}</b><small>${esc(it.f)}</small></span><em>Print</em></button>`).join('')}</div></div>`
+    });
+    let raf = 0;
+    function mount(root) {
+      const wrap = root.querySelector('.printer'), stage = wrap.querySelector('.pstage'), list = wrap.querySelector('.plist'), note = wrap.querySelector('.pnote');
+      list.querySelectorAll('.pitem canvas').forEach((cv, i) => cv.getContext('2d').drawImage(art(items[i]), 0, 0));
+      list.addEventListener('click', e => { const b = e.target.closest('[data-print]'); if (b) run(+b.dataset.print); });
+      wrap.querySelector('.pagain').addEventListener('click', () => { cancelAnimationFrame(raf); stage.hidden = true; list.hidden = note.hidden = false; list.querySelector('button').focus({ preventScroll: true }); });
+      function run(i) {
+        const it = items[i], cv = stage.querySelector('canvas'), g = cv.getContext('2d'), stat = stage.querySelector('.pstat'), a = art(it);
+        g.imageSmoothingEnabled = false;
+        stage.hidden = false; list.hidden = note.hidden = true; root.closest('.sheet') && root.closest('.sheet').scrollTo(0, 0);
+        SFX('printer');
+        const T1 = 1.6, T2 = 1.8, t0 = performance.now() / 1000, IX = 15, IY = 15;   // item sits inside the build chamber
+        let done = false;
+        const frame = () => {
+          const t = performance.now() / 1000 - t0;
+          g.clearRect(0, 0, 64, 64);
+          // printer: dark frame, glass chamber, bed, gantry
+          box(g, 4, 4, 56, 56, '#2b2d35'); R(g, 7, 9, 50, 44, '#9fb6c8'); R(g, 7, 9, 50, 3, '#c9d8e4'); R(g, 5, 5, 54, 2, '#5a5e6c');
+          [['#e53935', 9], ['#ffd54f', 13], ['#1e88e5', 17], ['#43a047', 21]].forEach(([col, x]) => R(g, x, 13, 3, 3, col));
+          R(g, 9, 48, 46, 2, '#3a3d48'); R(g, 9, 50, 46, 2, '#22242b');
+          let headY = null;
+          if (t < T1) {   // pass 1: top-down reveal of the shape, a faint preview behind the nozzle
+            const y = Math.floor((t / T1) * 34);
+            g.globalAlpha = 0.45; g.drawImage(a, 0, 0, 34, y, IX, IY, 34, y); g.globalAlpha = 1; headY = IY + y;
+          } else if (t < T1 + T2) {   // pass 2: wipe upward, laying it down solid
+            g.globalAlpha = 0.45; g.drawImage(a, IX, IY); g.globalAlpha = 1;
+            const y = Math.floor(((t - T1) / T2) * 34), top = 34 - y;
+            g.drawImage(a, 0, top, 34, y, IX, IY + top, 34, y); headY = IY + top;
+          } else {
+            if (it.toolbox) { const k = (Math.sin((t - T1 - T2) * 2.2) + 1) / 2; g.drawImage(outlined(32, 32, q => it.d(q, k)), IX, IY); }
+            else g.drawImage(a, IX, IY);
+            if (!done) { done = true; SFX('printed'); stat.textContent = it.n + ': finished!'; }
+            if (Math.floor(t * 3) % 2) { R(g, 12, 20, 2, 2, '#ffffff'); R(g, 50, 30, 2, 2, '#ffffff'); R(g, 44, 16, 1, 1, '#ffffff'); }
+            R(g, 40, 56, 14, 2, '#7CFC9A');
+          }
+          if (headY !== null) {   // gantry + toolhead sweeping across the current layer
+            const hx = 12 + Math.round((Math.sin(t * 14) + 1) * 18);
+            R(g, 7, headY - 4, 50, 1, '#3a3d48'); box(g, hx, headY - 6, 6, 5, '#e8eaee'); R(g, hx + 2, headY - 1, 2, 1, '#ff7043');
+            const pct = Math.min(99, Math.floor(t / (T1 + T2) * 100)); stat.textContent = 'Printing ' + it.n + '... ' + pct + '%';
+            R(g, 10, 56, Math.round(pct * 0.44), 2, '#7CFC9A');
+          }
+          raf = requestAnimationFrame(frame);
+        };
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+        stage.querySelector('.pagain').focus({ preventScroll: true });
+      }
+    }
+    return { view, mount, items, stop: () => cancelAnimationFrame(raf) };
+  })();
+
   // ---------- Loop ----------
   let modalOpen = false, last = performance.now(), cam = { x: 0, y: 0 }, bubbleT = 4;
   function update(dt) {
@@ -623,13 +723,14 @@
       caption(music.playing ? 'Now playing: ' + music.current() : 'Music off.');
       return;
     }
-    const v = views[id] && views[id]();
+    const v = id === 'printer' ? printShop.view() : views[id] && views[id]();
     if (!v) return;
     if (id === 'menu') SFX('menu');
     document.getElementById('modalKicker').textContent = v.kicker;
     document.getElementById('modalTitle').textContent = v.title;
     document.getElementById('modalBody').innerHTML = v.body;
     revealTimeline(document.getElementById('modalBody'), sheet);
+    if (id === 'printer') printShop.mount(document.getElementById('modalBody'));
     lastFocus = document.activeElement;
     modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0;
     document.getElementById('modalClose').focus({ preventScroll: true });
@@ -637,7 +738,7 @@
   }
   function closeModal() {
     SFX('close');
-    modal.hidden = true; modalOpen = false;
+    modal.hidden = true; modalOpen = false; printShop.stop();
     document.getElementById('modalBody').innerHTML = '';
     if (lastFocus) lastFocus.focus();
   }
@@ -721,6 +822,7 @@
       cart: () => { [84, 88, 91].forEach((n, i) => tone(N(n), i * 0.06, 0.5, 'triangle', 0.45)); },   // badge ding
       walkman: () => { noise(0, 0.04, 0.6, 900, 2); tone(90, 0, 0.06, 'square', 0.4); tone(N(64), 0.08, 0.1, 'square', 0.25, N(76)); },   // cassette clunk
       tcg: () => { for (let i = 0; i < 6; i++) noise(i * 0.045, 0.04, 0.35, 2500 + i * 300, 3); tone(N(76), 0.28, 0.1, 'square', 0.3); tone(N(83), 0.36, 0.14, 'square', 0.3); },   // shuffle + "ready"
+      printed: () => { [79, 84, 88, 91, 96].forEach((n, i) => tone(N(n), i * 0.07, 0.22, 'square', 0.25)); },   // print finished fanfare
       printer: () => { for (let i = 0; i < 5; i++) tone(N(76 + (i % 2 ? 5 : 0)), i * 0.06, 0.05, 'sawtooth', 0.15); noise(0, 0.32, 0.08, 1800, 4); tone(N(88), 0.34, 0.08, 'sine', 0.3); },   // stepper whine + done beep
       ps5: () => { tone(N(81), 0, 0.12, 'sine', 0.5); tone(N(88), 0.1, 0.25, 'sine', 0.4); },
       bed: () => { tone(N(67), 0, 0.25, 'sine', 0.35, N(55)); noise(0, 0.25, 0.12, 400, 1); },   // soft flop

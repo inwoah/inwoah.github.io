@@ -224,3 +224,18 @@ body.pad-land .ss span{color:#9aa0b0}
 
 #modalBody{max-width:100%;overflow-x:hidden}
 .tl-card{min-width:0;overflow-wrap:anywhere}
+/* 3D printer: printed items + print animation */
+.printer .pnote{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.5}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.pitem{display:flex;align-items:center;gap:12px;padding:10px 12px;border:3px solid #2a2733;border-radius:8px;background:#fff;box-shadow:0 4px 0 #2a2733;text-align:left;cursor:pointer;color:#2a2733;font:inherit}
+.pitem:hover,.pitem:focus-visible{background:#fff3c4}
+.pitem canvas{width:68px;height:68px;flex:none;image-rendering:pixelated;background:#8fa3b4;border-radius:4px}
+.pitem span{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.pitem b{font:400 10px/1.5 'Press Start 2P',monospace}
+.pitem small{font-size:13px;line-height:1.4;color:var(--muted)}
+.pitem em{font:400 9px 'Press Start 2P',monospace;font-style:normal;padding:6px 8px;border:2px solid #2a2733;border-radius:6px;background:#7CFC9A}
+.pstage{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.pstage canvas{width:min(288px,80vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+.pstat{margin:0;font:400 10px/1.6 'Press Start 2P',monospace;text-align:center;min-height:2em}
+.pbtns button{padding:12px 16px;border:3px solid #2a2733;border-radius:8px;background:#fff;box-shadow:0 4px 0 #2a2733;font:400 10px 'Press Start 2P',monospace;color:#2a2733;cursor:pointer}
+.pstage[hidden],.plist[hidden],.pnote[hidden]{display:none}
