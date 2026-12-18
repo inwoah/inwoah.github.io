@@ -53,12 +53,12 @@
     komi: { h: '#241c38', H: '#5a4a8c', s: '#f9d6ba', k: '#2a2030', p: '#f7a3a3', c: '#2e3a7a', b: '#ffffff', d: '#222a5c', e: '#c0392b', g: '#f7a3b8', q: '#1d1a26', t: '#17151d', f: '#3a2a22' }
   };
   const ART = {
-    hero: {   // messy black hair + black T-shirt
-      down: ['hhhhhhhhhhhhhh', 'hhhHHhhhhHhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', '.hhshhsshhshh.', '.hhsksssskshh.', '.hhsksssskshh.', '.hhpssssssphh.', '..hssssssssh..',
+    hero: {   // black anime hair + black T-shirt
+      down: ['hhhhhhhhhhhhhh', 'hhhHHhhhhHHhhh', 'hhHhhhhhhhhHhh', 'hhhhhhhhhhhhhh', 'hhhhshhhhshhhh', 'hhhssshhsssshh', 'hhhskshsskshhh', '.hhsksssskshh.', '.h.pssssssp.h.', '...ssssssss...',
              '...ttsssstt...', '..tttttttttt..', '.TttttttttttT.', '.stttttttttts.', '.s.tttttttt.s.', '...TTTTTTTT...'],
-      up:   ['hhhhhhhhhhhhhh', 'hhhHHhhhhHHhhh', 'hhhhhhhhhhhhhh', 'hhHhhhhhhhhHhh', 'hhhhhhhhhhhhhh', 'hhhhhHhhHhhhhh', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..',
+      up:   ['hhhhhhhhhhhhhh', 'hhhHHhhhhHHhhh', 'hhHhhHhhHhhHhh', 'hhhhhhhhhhhhhh', 'hhhHhhhhhhHhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', '.hhhhhhhhhhhh.', '.hh.hhhhhh.hh.', '...h.hhhh.h...',
              '...tttttttt...', '..tttttttttt..', '.TttttttttttT.', '.stttttttttts.', '.s.tttttttt.s.', '...TTTTTTTT...'],
-      right:['hhhhhhhhhhhhh.', 'hhhHHhhhhhhhh.', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhh.', 'hhhhhhhshhhsh.', 'hhhhhhhssskss.', '.hhhhhhssskss.', '.hhhhhhsssssp.', '..hhhhssssss..',
+      right:['hhhhhhhhhhhhh.', 'hhhHHhhhhhHhh.', 'hhhhhhhhhhhhhh', 'hhhhhhhhhhhhh.', 'hhhhhhhhshhhs.', 'hhhhhhhsssshs.', '.hhhhhhssskss.', 'hhhhhhhssskss.', '.h.hhhhsssssp.', '...h.hssssss..',
              '....ttsstt....', '...ttttttttt..', '...ttttttttt..', '...ttttttttt..', '...tttssttt...', '....TTTTTT....']
     },
     komi: {
@@ -79,10 +79,10 @@
   };
   // Komi's cat ears sit on top of her head.
   const EARS = {
-  hero: {   // messy black hair with spiky tufts and a jagged fringe
-    down:  ['...h..h..h....', '..hhhhhhhhhh..', '.hhhhhhhhhhhh.'],
-    up:    ['....h..h..h...', '..hhhhhhhhhh..', '.hhhhhhhhhhhh.'],
-    right: ['....h..h......', '..hhhhhhhhh...', '.hhhhhhhhhhh..']
+  hero: {   // black anime hair: tall spikes, pointed bangs, flared sideburns
+    down:  ['...h....h.....', '..hh...hh..h..', '.hhh..hhh.hh..'],
+    up:    ['.....h....h...', '..h..hh...hh..', '..hh.hhh.hhh..'],
+    right: ['h....h...h....', 'hh..hhh.hh....', '.hhhhhhhhhhh..']
   },
   komi: {
     down:  ['..h........h..', '..hh......hh..', '..hgh....hgh..'],
@@ -117,14 +117,14 @@
   const objects = [
     { id: 'closet', x: 8, y: 7, w: 2, h: 1, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
       draw(c) {
-        const X = this.x * T, bot = (this.y + this.h) * T - 1, top = bot - 44;
+        const X = this.x * T, bot = (this.y + this.h) * T - 1, top = bot - 24;
         shadow(c, X + 2, bot, 30, 3);
         sb(c, X, top, 32, bot - top, ...WHITE);
         // turned around: its doors face into the room, so from here we see the top and the plain back
         // one tile deep, so you can step behind it and vanish
         R(c, X + 1, top + 1, 30, 5, '#ffffff'); R(c, X + 2, top + 2, 28, 1, '#f1f1ee'); R(c, X + 15, top + 2, 2, 3, '#ececE6'); R(c, X, top + 6, 32, 1, OUT);
         R(c, X + 2, top + 7, 28, bot - top - 10, '#e9e9e3'); R(c, X + 2, top + 7, 28, 1, '#d6d6cf');
-        for (let i = 0; i < 5; i++) R(c, X + 3, top + 13 + i * 7, 26, 1, '#dcdcd4');
+        for (let i = 0; i < 2; i++) R(c, X + 3, top + 12 + i * 5, 26, 1, '#dcdcd4');
         R(c, X + 2, bot - 3, 28, 2, '#c4c4bb');
       } },
     { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
