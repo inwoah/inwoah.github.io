@@ -123,9 +123,7 @@
         // turned around: its doors face into the room, so from here we see the top and the plain back
         // one tile deep, so you can step behind it and vanish
         R(c, X + 1, top + 1, 30, 5, '#ffffff'); R(c, X + 2, top + 2, 28, 1, '#f1f1ee'); R(c, X + 15, top + 2, 2, 3, '#ececE6'); R(c, X, top + 6, 32, 1, OUT);
-        R(c, X + 2, top + 7, 28, bot - top - 10, '#e9e9e3'); R(c, X + 2, top + 7, 28, 1, '#d6d6cf');
-        for (let i = 0; i < 3; i++) R(c, X + 3, top + 12 + i * 5, 26, 1, '#dcdcd4');
-        R(c, X + 2, bot - 3, 28, 2, '#c4c4bb');
+        R(c, X + 1, top + 7, 30, bot - top - 8, '#ffffff');   // plain white back
       } },
     { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
       draw(c) {
@@ -174,8 +172,8 @@
       draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
         const X = this.x * T, TY = this.y * T;   // sits on the far end of the card table
         const Y = TY + 1;
-        box(c, X, Y - 24, 15, 24, '#2b2d35'); R(c, X + 2, Y - 22, 11, 19, '#9fb6c8'); R(c, X + 2, Y - 22, 11, 2, '#c9d8e4');   // frame + glass
-        R(c, X + 1, Y - 24, 13, 1, '#5a5e6c');
+        box(c, X, Y - 24, 15, 24, '#f6f6f2'); R(c, X + 2, Y - 22, 11, 19, '#9fb6c8'); R(c, X + 2, Y - 22, 11, 2, '#c9d8e4');   // frame + glass
+        R(c, X + 1, Y - 23, 13, 1, '#ffffff'); R(c, X + 1, Y - 1, 13, 1, '#cfcfc7');
         [['#e53935', 0], ['#ffd54f', 3], ['#1e88e5', 6], ['#43a047', 9]].forEach(([col, i]) => R(c, X + 2 + i, Y - 21, 2, 2, col));   // four parked toolheads
         R(c, X + 2, Y - 8, 11, 1, '#3a3d48'); R(c, X + 2, Y - 7, 11, 2, '#22242b');                                         // print bed
         const hx = X + 3 + Math.round((Math.sin(t * 3) + 1) * 3.5); R(c, X + 2, Y - 15, 11, 1, '#3a3d48'); box(c, hx, Y - 16, 4, 3, '#e8eaee'); R(c, hx + 1, Y - 13, 1, 1, '#ff7043');
@@ -213,26 +211,22 @@
         sb(c, X + W - 2, Y + 2, 4, H - 2, ...WOOD);                                // footboard
       } },
     { id: 'sill', x: 9, y: 3, w: 1, h: 2, say: ['@shelf'],
-      draw(c) {   // narrow shelf flush against the right wall, knickknacks lined up along it
-        const X = 153, Y = this.y * T - 1, H = this.h * T + T + 2;
-        box(c, X, Y, 7, H, '#f6f6f2'); R(c, X + 1, Y + 1, 1, H - 2, '#ffffff');
-        // lava lamp
-        R(c, X + 2, Y + 1, 2, 1, '#3a3a48'); R(c, X + 1, Y + 2, 4, 3, '#ff7043'); R(c, X + 2, Y + 3, 1, 1, '#ffd54f'); R(c, X + 1, Y + 5, 4, 2, '#3a3a48');
-        // Happy Meal cup: red lid, yellow cup, green band
-        R(c, X + 1, Y + 8, 5, 1, '#e53935'); R(c, X + 1, Y + 9, 5, 4, '#ffd54f'); R(c, X + 1, Y + 10, 5, 1, '#2e9e4f'); R(c, X + 3, Y + 10, 1, 1, '#1e5bb8'); R(c, X + 4, Y + 6, 1, 2, '#e53935');
-        // two little figures
-        R(c, X + 1, Y + 15, 2, 2, '#1d1a26'); R(c, X + 1, Y + 17, 2, 2, '#9b59d0'); R(c, X + 4, Y + 15, 2, 2, '#1d1a26'); R(c, X + 4, Y + 17, 2, 2, '#ffffff');
-        // green notebook + giant crayon
-        R(c, X + 1, Y + 21, 4, 5, '#3fbf5f'); R(c, X + 1, Y + 21, 1, 5, '#2a8a43'); R(c, X + 5, Y + 20, 1, 6, '#9b59d0');
-        // chibi ninja figurine on a base
-        R(c, X + 1, Y + 28, 5, 4, '#f6c9a0'); R(c, X + 1, Y + 27, 5, 2, '#1d1a26'); R(c, X + 5, Y + 26, 1, 3, '#1d1a26'); R(c, X + 2, Y + 29, 1, 1, OUT); R(c, X + 4, Y + 29, 1, 1, OUT); R(c, X + 1, Y + 30, 5, 2, '#2a2733'); R(c, X + 2, Y + 32, 3, 2, '#1f8a80'); R(c, X + 1, Y + 34, 5, 1, '#3a3a48');
+      draw(c) {   // thin shelf flush against the right wall, tiny knickknacks pushed back against it
+        const X = 156, Y = this.y * T + 2, H = this.h * T + T - 2;
+        box(c, X, Y, 4, H, '#f6f6f2'); R(c, X + 1, Y + 1, 1, H - 2, '#ffffff');
+        const x = 157, y = Y + 2;
+        R(c, x + 1, y, 1, 1, '#3a3a48'); R(c, x, y + 1, 3, 2, '#ff7043'); R(c, x + 1, y + 1, 1, 1, '#ffd54f'); R(c, x, y + 3, 3, 1, '#3a3a48');   // lava lamp
+        R(c, x, y + 6, 3, 1, '#e53935'); R(c, x, y + 7, 3, 2, '#ffd54f'); R(c, x + 1, y + 8, 1, 1, '#2e9e4f');                                  // Brazil cup
+        R(c, x, y + 12, 1, 1, '#1d1a26'); R(c, x, y + 13, 1, 1, '#9b59d0'); R(c, x + 2, y + 12, 1, 1, '#1d1a26'); R(c, x + 2, y + 13, 1, 1, '#ffffff');   // figures
+        R(c, x, y + 17, 2, 3, '#3fbf5f'); R(c, x + 2, y + 16, 1, 4, '#9b59d0');                                                              // notebook + crayon
+        R(c, x, y + 23, 3, 1, '#1d1a26'); R(c, x, y + 24, 3, 1, '#f6c9a0'); R(c, x, y + 25, 3, 1, '#1f8a80');                               // chibi figure
       } },
     { id: 'walkman', x: 9, y: 5, w: 1, h: 1, say: ['A pink cassette player with headphones.', '@walkman'],
       draw(c, t) {   // at the end of the right windowsill
-        const X = 153, Y = this.y * T + 11;   // pink cassette player
-        sb(c, X, Y - 8, 7, 9, '#f48fb1', '#f8bbd0', '#c2185b'); R(c, X + 1, Y - 6, 4, 3, '#3a3a48'); R(c, X + 2, Y - 5, 2, 1, '#f8bbd0');
-        box(c, X + 1, Y - 13, 5, 3, '#d93f33'); R(c, X + 3, Y - 10, 1, 2, OUT);
-        if (music.playing) { const k = Math.floor(t * 4) % 2; R(c, X - 3 - k, Y - 19 - k, 1, 5, OUT); R(c, X - 2 - k, Y - 19 - k, 2, 1, OUT); R(c, X - 4 - k, Y - 15 - k, 2, 2, OUT); }
+        const X = 156, Y = this.y * T + 8;   // pink cassette player, half size, against the wall
+        R(c, X + 1, Y - 6, 3, 1, OUT); R(c, X + 1, Y - 5, 1, 1, OUT); R(c, X + 3, Y - 5, 1, 1, OUT);
+        box(c, X, Y - 4, 4, 5, '#f48fb1'); R(c, X + 1, Y - 3, 2, 1, '#3a3a48');
+        if (music.playing) { const k = Math.floor(t * 4) % 2; R(c, X - 3 - k, Y - 13 - k, 1, 4, OUT); R(c, X - 2 - k, Y - 13 - k, 2, 1, OUT); R(c, X - 4 - k, Y - 10 - k, 2, 2, OUT); }
       } },
   ];
 
@@ -241,6 +235,7 @@
   const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
   const walkable = (x, y) => {
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
+    if (scene === 'out') return MAP_OUT[y][x] !== 'W';
     if (MAP[y][x] === 'W') return false;
     return !objAt(x, y) && !(typeof komi !== 'undefined' && komi.x === x && komi.y === y);
   };
@@ -315,14 +310,35 @@
       if (walkable(hero.x + dx, hero.y)) dy = 0; else if (walkable(hero.x, hero.y + dy)) dx = 0;
     }
     const nx = hero.x + dx, ny = hero.y + dy;
+    if (MAP[hero.y][hero.x] === 'm' && dy > 0 && !dx && scene === 'room') { warp('out'); return; }   // step off the mat: leave
+    if (scene === 'out' && MAP_OUT[hero.y][hero.x] === 'm' && dy < 0 && !dx) { warp('room'); return; }                       // back through the door
     if (!walkable(nx, ny)) { bump(); return; }
     if (dx && !dy) hero.dir = faceOf(dx, 0); else if (dy && !dx) hero.dir = faceOf(0, dy);
         if (!dlg.hidden) dlg.hidden = true;
     startMove(hero, nx, ny);
-    if (MAP[ny][nx] === 'm') pendingMat = true;
   }
   let bumpT = 0; function bump() { if (bumpT <= 0) SFX('bump'); bumpT = 0.25; }
-  let pendingMat = false;
+  // Leaving the room: a white flash like an old handheld RPG door, then a new area. The new area is a placeholder for now.
+  let scene = 'room', warpT = 0, warpTo = null;
+  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm....W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'WWWWWWWWWWW'];
+  if (/[?&]test\b/.test(location.search)) Object.defineProperty(window, '__scene', { get: () => scene });
+  function warp(to) { if (warpT > 0) return; warpTo = to; warpT = 0.9; SFX('warp'); }
+  function arrive() {
+    scene = warpTo; warpTo = null; hero.t = 1;
+    if (scene === 'out') { hero.y = 1; hero.dir = 'down'; } else { hero.y = ROWS - 1; hero.dir = 'up'; }
+    hero.px = hero.x; hero.py = hero.y; if (!dlg.hidden) dlg.hidden = true;
+  }
+  const bgOut = document.createElement('canvas'); bgOut.width = COLS * T; bgOut.height = ROWS * T;
+  (function paintOut() {   // placeholder: plain tiles, a sign, and the red mat back to the room
+    const c = bgOut.getContext('2d');
+    R(c, 0, 0, bgOut.width, bgOut.height, '#0f0c14');
+    for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) R(c, x * T, y * T, T, T, (x + y) % 2 ? '#3a3550' : '#433d5c');
+    MAP_OUT[1].split('').forEach((ch, x) => { if (ch === 'm') { box(c, x * T, T + 3, T, 10, '#c62828'); R(c, x * T + 1, T + 4, 14, 1, '#ef5350'); R(c, x * T + 3, T + 7, 10, 1, '#8e1c1c'); R(c, x * T + 3, T + 10, 10, 1, '#8e1c1c'); } });
+    box(c, 3 * T, 4 * T - 2, 5 * T, 22, '#fff3c4'); R(c, 3 * T + 2, 4 * T, 5 * T - 4, 1, '#ffffff');
+    R(c, 5 * T + 6, 4 * T + 20, 4, 10, '#8c5430');
+    c.font = '6px "Press Start 2P", monospace'; c.textBaseline = 'top'; c.fillStyle = '#2a2733';
+    c.fillText('NEW ROOM', 3 * T + 16, 4 * T + 2); c.fillText('COMING SOON', 3 * T + 7, 4 * T + 11);
+  })();
 
   // ---------- Quick captions (never block, never need a click) ----------
   const dlg = document.getElementById('dialog'), dlgText = document.getElementById('dialogText');
@@ -358,6 +374,7 @@
     if (sleepT > 0) { endSleep(); return; }
     // A again closes an open caption instead of starting it over.
     if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; SFX('tick'); return; }
+    if (scene !== 'room') return;
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
     if (komi.x === fx && komi.y === fy) {
       komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];   // face you
@@ -404,7 +421,7 @@
 
   // ---------- Input: click furniture (mouse) ----------
   cv.addEventListener('click', e => {
-    if (modalOpen) return;
+    if (modalOpen || scene !== 'room') return;
     if (komiAtScreen(e.clientX, e.clientY)) { komi.dir = komiFace(); heartT = 1.2; const l = komiLine(); SFX(l.endsWith('ah') ? 'ah' : 'komi'); caption(l); return; }
     const o = objectAtScreen(e.clientX, e.clientY);
     if (o) { hero.dir = faceOf(Math.sign(o.x - hero.x), Math.sign(o.y - hero.y)); checkObject(o); }
@@ -513,7 +530,7 @@
           const t = performance.now() / 1000 - t0;
           g.clearRect(0, 0, 64, 64);
           // printer: dark frame, glass chamber, bed, gantry
-          box(g, 4, 4, 56, 56, '#2b2d35'); R(g, 7, 9, 50, 44, '#9fb6c8'); R(g, 7, 9, 50, 3, '#c9d8e4'); R(g, 5, 5, 54, 2, '#5a5e6c');
+          box(g, 4, 4, 56, 56, '#f6f6f2'); R(g, 7, 9, 50, 44, '#9fb6c8'); R(g, 7, 9, 50, 3, '#c9d8e4'); R(g, 5, 5, 54, 2, '#ffffff'); R(g, 5, 57, 54, 2, '#cfcfc7');
           [['#e53935', 9], ['#ffd54f', 13], ['#1e88e5', 17], ['#43a047', 21]].forEach(([col, x]) => R(g, x, 13, 3, 3, col));
           R(g, 9, 48, 46, 2, '#3a3d48'); R(g, 9, 50, 46, 2, '#22242b');
           let headY = null;
@@ -602,9 +619,9 @@
       a.px = a.fx + (a.x - a.fx) * a.t; a.py = a.fy + (a.y - a.fy) * a.t;
       if (a.t >= 1) { a.px = a.x; a.py = a.y; }
     }
-    if (pendingMat && !moving(hero)) { pendingMat = false; caption("Not heading out yet. There's more to see in here!"); }
+    if (warpT > 0) { const was = warpT; warpT = Math.max(0, warpT - dt); if (was > 0.45 && warpT <= 0.45 && warpTo) arrive(); }
     let want = null;
-    if (!talking() && !modalOpen) {
+    if (!talking() && !modalOpen && warpT <= 0) {
       if (keysDown.length) {
         const [kx, ky] = DV[keysDown[keysDown.length - 1]];
         want = { dx: kx, dy: ky };
@@ -627,9 +644,9 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     R(ctx, 0, 0, VW, VH, '#0f0c14');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(bg, 0, 0);
+    ctx.drawImage(scene === 'out' ? bgOut : bg, 0, 0);
     const list = [];
-    for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
+    if (scene === 'room') for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
     if (sleepT > 0) {
       const bed = objects.find(o => o.id === 'bed'), bx = bed.x * T, by = bed.y * T - 4;
       list.push({ z: (bed.y + bed.h) * T + 0.2, f: () => {
@@ -660,7 +677,7 @@
         ctx.fillText('CHEETO!', dx + 4, dy + 25);
       } });
     }
-    for (const a of [komi, hero]) if (!(a === hero && sleepT > 0)) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
+    for (const a of scene === 'room' ? [komi, hero] : [hero]) if (!(a === hero && sleepT > 0)) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
       const spr = sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x = Math.round(a.px * T), y = Math.round(a.py * T) + T + 1 - spr.height;
       ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
       const lean = a.run && moving(a) ? DV[a.dir][0] : 0, hop = a.run && moving(a) && a.t > 0.25 && a.t < 0.75 ? -1 : 0;
@@ -679,6 +696,10 @@
       ctx.fillRect(Math.round(d.x - r), Math.round(d.y - r - (0.35 - d.life) * 8), r * 2, r * 2);
     }
     list.sort((a, b) => a.z - b.z).forEach(i => i.f());
+    if (warpT > 0) {   // flash, flash, then fade to white and back in on the other side
+      const e = 0.9 - warpT, a = e < 0.08 ? e / 0.08 : e < 0.16 ? 1 - (e - 0.08) / 0.08 : e < 0.45 ? (e - 0.16) / 0.29 : 1 - (e - 0.45) / 0.45;
+      ctx.fillStyle = `rgba(255,255,255,${Math.max(0, Math.min(1, a))})`; ctx.fillRect(0, 0, VW, VH);
+    }
   }
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -863,6 +884,7 @@
       cart: () => { [84, 88, 91].forEach((n, i) => tone(N(n), i * 0.06, 0.5, 'triangle', 0.45)); },   // badge ding
       walkman: () => { noise(0, 0.04, 0.6, 900, 2); tone(90, 0, 0.06, 'square', 0.4); tone(N(64), 0.08, 0.1, 'square', 0.25, N(76)); },   // cassette clunk
       tcg: () => { for (let i = 0; i < 6; i++) noise(i * 0.045, 0.04, 0.35, 2500 + i * 300, 3); tone(N(76), 0.28, 0.1, 'square', 0.3); tone(N(83), 0.36, 0.14, 'square', 0.3); },   // shuffle + "ready"
+      warp: () => { [76, 72, 67, 60].forEach((n, i) => tone(N(n), i * 0.06, 0.12, 'square', 0.25)); noise(0.2, 0.3, 0.15, 1200, 2); },   // out the door
       printed: () => { [79, 84, 88, 91, 96].forEach((n, i) => tone(N(n), i * 0.07, 0.22, 'square', 0.25)); },   // print finished fanfare
       printer: () => { for (let i = 0; i < 5; i++) tone(N(76 + (i % 2 ? 5 : 0)), i * 0.06, 0.05, 'sawtooth', 0.15); noise(0, 0.32, 0.08, 1800, 4); tone(N(88), 0.34, 0.08, 'sine', 0.3); },   // stepper whine + done beep
       ps5: () => { tone(N(81), 0, 0.12, 'sine', 0.5); tone(N(88), 0.1, 0.25, 'sine', 0.4); },
