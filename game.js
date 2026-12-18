@@ -115,9 +115,10 @@
 
   // Tile rects. Every object is solid. "say" lines show in the text box; "@id" then opens that pop-up.
   const objects = [
-    { id: 'closet', x: 9, y: 7, w: 1, h: 1, say: ['A wardrobe full of fits. And brand designs!', '@closet'],
+    { id: 'closet', x: 8, y: 7, w: 2, h: 1, px: 136, pw: 24,   // 1.5 units wide each, drawn by pixel
+      say: ['A wardrobe full of fits. And brand designs!', '@closet'],
       draw(c) {
-        const X = this.x * T, W = this.w * T, bot = (this.y + this.h) * T - 1, top = bot - 31;
+        const X = this.px ?? this.x * T, W = this.pw ?? this.w * T, bot = (this.y + this.h) * T - 1, top = bot - 31;
         shadow(c, X + 2, bot, W - 2, 3);
         sb(c, X, top, W, bot - top, ...WHITE);
         // turned around: its doors face into the room, so from here we see the top and the plain back
@@ -238,7 +239,7 @@
   ];
 
   // A second wardrobe right next to the first one.
-  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: c1.x - 1 }); }
+  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: 7, w: 1, px: c1.px - c1.pw }); }
   const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
   const walkable = (x, y) => {
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
