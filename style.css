@@ -248,9 +248,9 @@ body.pad-land .ss span{color:#9aa0b0}
 @media (prefers-reduced-motion:reduce){.kcard{animation:none}}
 /* 3D printer overlay inside the game screen */
 .printv{touch-action:manipulation;flex-direction:column;gap:2%}
-.pgrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:3%;height:74%;aspect-ratio:2/1.15;max-width:94%}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:3%;height:52%;aspect-ratio:2/0.8;max-width:94%}
 .pcard{padding:4%;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;color:#2a2733}
-.pcard canvas{height:62%;width:auto;aspect-ratio:1;image-rendering:pixelated}
+.pcard canvas{height:58%;width:auto;aspect-ratio:1;image-rendering:pixelated}
 .pcard span{font:400 clamp(5px,1.3vw,9px)/1.25 'Press Start 2P',monospace;text-align:center}
 .pcard.sel{outline:3px solid #ffd54f;outline-offset:2px;transform:translateY(-3px)}
 .printv .pstage{height:78%;display:flex;flex-direction:column;align-items:center;gap:4%;padding:0}

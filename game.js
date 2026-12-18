@@ -134,9 +134,10 @@
         R(c, X + 4, Y - 1, 4, 3, OUT); R(c, X + 5, Y, 2, 1, '#e8453a');
         R(c, X + 2, Y + 3, 6, 2, '#2a2733'); for (let i = 0; i < 3; i++) R(c, X + 2, Y + 7 + i * 2, 8 - (i % 2) * 3, 1, '#9aa0b0');
       } },
-    { id: 'computer', x: 8, y: 2, w: 2, h: 1, say: ["It's In Woo's PC. The fans are humming.", '@computer'],
+    { id: 'computer', x: 7, y: 2, w: 3, h: 1, ox: 8,   // footprint covers the whole desk (cols 7-9); art anchored at col 8
+      say: ["It's In Woo's PC. The fans are humming.", '@computer'],
       draw(c, t) {
-        const X = this.x * T, Y = this.y * T;
+        const X = (this.ox ?? this.x) * T, Y = this.y * T;
         shadow(c, X - 14, Y + 15, 46, 3);
         sb(c, X - 16, Y - 1, 48, 9, '#e9e2d3', '#ffffff', '#c7bea9');      // long desk top
         box(c, X - 15, Y + 7, 4, 9, '#c7bea9'); box(c, X + 18, Y + 7, 13, 9, '#d8d0bd'); R(c, X + 19, Y + 11, 11, 1, '#a99f88'); R(c, X + 23, Y + 9, 3, 1, '#8a826d');
@@ -217,7 +218,7 @@
         box(c, X + 16, Y + 1, W - 17, H - 2, '#3d6ec4'); R(c, X + 17, Y + 2, 3, H - 4, '#7fa6ec');   // blue blanket
         for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < Math.floor((W - 21) / 8); xx++) { const qx = X + 21 + xx * 8, qy = Y + 4 + yy * 10; R(c, qx, qy, 5, 7, (xx + yy) % 2 ? '#7fa6ec' : '#2b4f97'); }
       } },
-    { id: 'sill', x: 9, y: 3, w: 1, h: 2, say: ['@shelf'],
+    { id: 'sill', x: 10, y: 3, w: 1, h: 2, hit: [150, 3 * T, 10, 2 * T], say: ['@shelf'],   // lives in the wall column, so you can walk right up to it
       draw(c) {   // thin shelf flush against the right wall, tiny knickknacks pushed back against it
         const X = 156, Y = this.y * T + 2, H = this.h * T + T - 2;
         box(c, X, Y, 4, H, '#f6f6f2'); R(c, X + 1, Y + 1, 1, H - 2, '#ffffff');
@@ -228,7 +229,7 @@
         R(c, x, y + 17, 2, 3, '#3fbf5f'); R(c, x + 2, y + 16, 1, 4, '#9b59d0');                                                              // notebook + crayon
         R(c, x, y + 23, 3, 1, '#1d1a26'); R(c, x, y + 24, 3, 1, '#f6c9a0'); R(c, x, y + 25, 3, 1, '#1f8a80');                               // chibi figure
       } },
-    { id: 'walkman', x: 9, y: 5, w: 1, h: 1, say: ['A pink cassette player with headphones.', '@walkman'],
+    { id: 'walkman', x: 10, y: 5, w: 1, h: 1, hit: [150, 5 * T, 10, T], say: ['A pink cassette player with headphones.', '@walkman'],
       draw(c, t) {   // at the end of the right windowsill
         const X = 156, Y = this.y * T + 8;   // pink cassette player, half size, against the wall
         R(c, X + 1, Y - 6, 3, 1, OUT); R(c, X + 1, Y - 5, 1, 1, OUT); R(c, X + 3, Y - 5, 1, 1, OUT);
@@ -297,7 +298,7 @@
   const mk = (name, x, y, dir) => ({ name, x, y, px: x, py: y, fx: x, fy: y, t: 1, dur: STEP, dir, step: 0 });
   const hero = mk('hero', 5, 4, 'down');
   if (/[?&]test\b/.test(location.search)) window.__hero = hero;   // for automated checks
-  const komi = mk('komi', 8, 3, 'up');   // she hangs out at the PC, back to the room
+  const komi = mk('komi', 8, 3, 'up'); komi.oy = -6;   // drawn tucked right up against the desk   // she hangs out at the PC, back to the room
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function startMove(a, nx, ny) { a.run = running; a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.5 : 1); if (running) setTimeout(() => puff(a), 0); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
@@ -400,7 +401,9 @@
   function objectAtScreen(cx, cy) {
     const r = cv.getBoundingClientRect(), x = (cx - r.left) * VW / r.width, y = (cy - r.top) * VH / r.height;
     const tx = Math.floor(x / T), ty = Math.floor(y / T);
+    for (const o of objects) if (o.hit) { const [hx, hy, hw, hh] = o.hit; if (x >= hx && x < hx + hw && y >= hy && y < hy + hh) return o; }
     for (const o of objects) {
+      if (o.hit) continue;
       const top = o.wall ? o.y : o.y - 1;   // furniture art reaches about one tile above its footprint
       if (tx >= o.x && tx < o.x + o.w && ty >= top && ty < o.y + o.h) return o;
     }
@@ -716,8 +719,8 @@
       } });
     }
     for (const a of scene === 'room' ? [komi, hero] : [hero]) if (!(a === hero && sleepT > 0)) list.push({ z: a.py * T + T + (a === hero ? 0.5 : 0), f: () => {
-      const spr = sprites[`${a.name}-${a.dir}-${frameOf(a)}`], x = Math.round(a.px * T), y = Math.round(a.py * T) + T + 1 - spr.height;
-      ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13, 8, 4);
+      const spr = sprites[`${a.name}-${a.dir}-${frameOf(a)}`], oy = a.oy || 0, x = Math.round(a.px * T), y = Math.round(a.py * T) + T + 1 - spr.height + oy;
+      ctx.fillStyle = 'rgba(26,20,32,.28)'; ctx.fillRect(Math.round(a.px * T) + 3, Math.round(a.py * T) + 14 + oy, 10, 2); ctx.fillRect(Math.round(a.px * T) + 4, Math.round(a.py * T) + 13 + oy, 8, 4);
       const lean = a.run && moving(a) ? DV[a.dir][0] : 0, hop = a.run && moving(a) && a.t > 0.25 && a.t < 0.75 ? -1 : 0;
       ctx.drawImage(spr, x + lean, y + hop);
       if (a === komi && heartT > 0) {
