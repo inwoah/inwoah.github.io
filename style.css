@@ -240,8 +240,24 @@ body.pad-land .ss span{color:#9aa0b0}
 .pbtns button{padding:12px 16px;border:3px solid #2a2733;border-radius:8px;background:#fff;box-shadow:0 4px 0 #2a2733;font:400 10px 'Press Start 2P',monospace;color:#2a2733;cursor:pointer}
 .pstage[hidden],.plist[hidden],.pnote[hidden]{display:none}
 /* Knickknack shelf gallery: art only, dealt out like a pack */
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
-.kcard{aspect-ratio:1;display:grid;place-items:center;border:3px solid #2a2733;border-radius:10px;background:linear-gradient(#fff8e1,#ffe0b2);box-shadow:0 5px 0 #2a2733;animation:kdeal .35s cubic-bezier(.2,1.4,.5,1) both}
-.kcard canvas{width:82%;height:auto;aspect-ratio:1;image-rendering:pixelated}
+.shelfv{touch-action:manipulation}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4%;height:82%;aspect-ratio:3/2;max-width:92%}
+.kcard{min-width:0;min-height:0;display:grid;place-items:center;border:3px solid #2a2733;border-radius:10px;background:linear-gradient(#fff8e1,#ffe0b2);box-shadow:0 5px 0 #2a2733;animation:kdeal .35s cubic-bezier(.2,1.4,.5,1) both}
+.kcard canvas{height:80%;width:auto;max-width:80%;aspect-ratio:1;image-rendering:pixelated}
 @keyframes kdeal{from{opacity:0;transform:translateY(18px) scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.kcard{animation:none}}
+/* 3D printer overlay inside the game screen */
+.printv{touch-action:manipulation;flex-direction:column;gap:2%}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:3%;height:74%;aspect-ratio:2/1.15;max-width:94%}
+.pcard{padding:4%;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;color:#2a2733}
+.pcard canvas{height:62%;width:auto;aspect-ratio:1;image-rendering:pixelated}
+.pcard span{font:400 clamp(5px,1.3vw,9px)/1.25 'Press Start 2P',monospace;text-align:center}
+.pcard.sel{outline:3px solid #ffd54f;outline-offset:2px;transform:translateY(-3px)}
+.printv .pstage{height:78%;display:flex;flex-direction:column;align-items:center;gap:4%;padding:0}
+.printv .pstage canvas{height:82%;width:auto;aspect-ratio:1;image-rendering:pixelated}
+.printv .pstat{color:#fff;font:400 clamp(6px,1.6vw,10px)/1.5 'Press Start 2P',monospace;margin:0;text-align:center}
+/* pop-ups stay inside the game screen when the touch controls are showing */
+body.pad-on .modal{padding:0;align-items:stretch;justify-content:stretch;background:rgba(17,17,17,.35)}
+body.pad-on .sheet{width:100%;max-height:100%;height:100%;padding:18px 14px 22px;border-radius:6px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #d62d20}
+body.pad-on .sheet h2{font-size:16px;margin-bottom:12px}
+body.pad-on .grab{display:none}

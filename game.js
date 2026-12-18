@@ -141,8 +141,9 @@
         sb(c, X - 16, Y - 1, 48, 9, '#e9e2d3', '#ffffff', '#c7bea9');      // long desk top
         box(c, X - 15, Y + 7, 4, 9, '#c7bea9'); box(c, X + 18, Y + 7, 13, 9, '#d8d0bd'); R(c, X + 19, Y + 11, 11, 1, '#a99f88'); R(c, X + 23, Y + 9, 3, 1, '#8a826d');
         // 34" ultrawide: same height, twice as wide, white bezel and white stand
-        // single monitor arm clamped at the back right of the desk: pole, elbow, arm into the back of the screen
-        box(c, X + 15, Y - 2, 9, 3, '#ffffff'); box(c, X + 17, Y - 9, 4, 8, '#ffffff'); box(c, X + 10, Y - 9, 10, 3, '#ffffff');
+        // single monitor arm clamped at the back left of the desk, white with a soft gray edge so it blends in
+        { const arm = (x, y, w, h) => { R(c, x, y, w, h, '#c4c4bc'); R(c, x + 1, y + 1, w - 2, h - 2, '#ffffff'); };
+          arm(X - 9, Y - 2, 9, 3); arm(X - 7, Y - 9, 4, 8); arm(X - 6, Y - 9, 10, 3); }
         sb(c, X - 11, Y - 22, 38, 15, '#f6f6f2', '#ffffff', '#cfcfc7');
         const on = Math.floor(t * 2) % 2;
         R(c, X - 9, Y - 20, 34, 10, '#1e6f9f'); R(c, X - 9, Y - 20, 34, 3, '#3a9fd6');
@@ -207,17 +208,14 @@
         box(c, X + 22, Y - 5, 9, 5, '#1e88e5'); R(c, X + 23, Y - 4, 7, 1, 'rgba(255,255,255,.5)'); R(c, X + 22, Y - 5, 1, 5, '#0d47a1');
       } },
     { id: 'bed', x: 1, y: 2, w: 3, h: 2, say: ["In Woo's queen bed. Not sleepy yet."],
-      draw(c) {   // headboard on the left, lying left to right
-        const X = this.x * T, Y = this.y * T - 4, W = this.w * T, H = 34;
+      draw(c) {   // no headboard or footboard: just the mattress, pushed up against the wall, pillows on the left
+        const X = this.x * T, Y = this.y * T - 8, W = this.w * T, H = 34;
         shadow(c, X + 2, Y + H, W - 2, 3);
-        sb(c, X, Y - 6, 8, H + 6, ...WOOD);                                        // headboard
-        sb(c, X + 7, Y, W - 8, H, '#f6f1e8', '#ffffff', '#d9d2c3');                // mattress
-        sb(c, X + 9, Y + 2, 11, 14, '#ffffff', '#ffffff', '#dcdce6');              // two pillows
-        sb(c, X + 9, Y + 17, 11, 14, '#ffffff', '#ffffff', '#dcdce6');
-        box(c, X + 23, Y + 1, W - 25, H - 2, '#3d6ec4'); R(c, X + 24, Y + 2, 3, H - 4, '#7fa6ec');   // blue blanket
-        for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < Math.floor((W - 28) / 8); xx++) { const qx = X + 28 + xx * 8, qy = Y + 4 + yy * 10; R(c, qx, qy, 5, 7, (xx + yy) % 2 ? '#7fa6ec' : '#2b4f97'); }
-        R(c, X + W - 3, Y + 1, 2, H - 2, '#24427f');
-        sb(c, X + W - 2, Y + 2, 4, H - 2, ...WOOD);                                // footboard
+        sb(c, X, Y, W, H, '#f6f1e8', '#ffffff', '#d9d2c3');                         // mattress
+        sb(c, X + 2, Y + 2, 11, 14, '#ffffff', '#ffffff', '#dcdce6');              // two pillows
+        sb(c, X + 2, Y + 17, 11, 14, '#ffffff', '#ffffff', '#dcdce6');
+        box(c, X + 16, Y + 1, W - 17, H - 2, '#3d6ec4'); R(c, X + 17, Y + 2, 3, H - 4, '#7fa6ec');   // blue blanket
+        for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < Math.floor((W - 21) / 8); xx++) { const qx = X + 21 + xx * 8, qy = Y + 4 + yy * 10; R(c, qx, qy, 5, 7, (xx + yy) % 2 ? '#7fa6ec' : '#2b4f97'); }
       } },
     { id: 'sill', x: 9, y: 3, w: 1, h: 2, say: ['@shelf'],
       draw(c) {   // thin shelf flush against the right wall, tiny knickknacks pushed back against it
@@ -414,6 +412,10 @@
   const keysDown = [];
   addEventListener('keydown', e => {
     if (document.body.classList.contains('classic-on')) return;
+    if (printShop.open) { const k = e.key.toLowerCase(); if (e.repeat) return; e.preventDefault();
+      if (keyDir[k]) { const [dx, dy] = DV[keyDir[k]]; printShop.move(dx, dy); }
+      else if (['e', 'z', 'enter', ' '].includes(k)) printShop.a(); else if (['escape', 'x', 'backspace'].includes(k)) printShop.b(); return; }
+    if (shelf.open) { const k = e.key.toLowerCase(); if (!e.repeat && ['escape', 'x', 'backspace', 'e', 'z', 'enter', ' '].includes(k)) { e.preventDefault(); shelf.close(); } return; }
     if (pack.open) {
       const k = e.key.toLowerCase(); if (e.repeat) return;
       if (['e', 'z', 'enter', ' ', 'arrowleft', 'arrowright', 'a', 'd'].includes(k)) { e.preventDefault(); pack.next(k === 'arrowright' || k === 'd' ? 1 : -1); }
@@ -448,6 +450,7 @@
   function setPad(v) {
     const prev = held ? held.dx + ',' + held.dy : '', next = v ? v.dx + ',' + v.dy : '';
     if (prev !== next && v) buzz();
+    if (prev !== next && v && printShop.open) printShop.move(v.dx && !v.dy ? v.dx : 0, v.dy);
     held = v;
     dpad.dataset.dir = v ? [v.dy < 0 ? 'up' : v.dy > 0 ? 'down' : '', v.dx < 0 ? 'left' : v.dx > 0 ? 'right' : ''].filter(Boolean).join(' ') : '';
     if (v && modalOpen && !pack.open && v.dy) sheet.scrollBy({ top: v.dy * 90, behavior: 'smooth' });
@@ -464,9 +467,9 @@
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
   };
-  press('btnA', () => { if (pack.open) pack.next(); else if (!modalOpen) interact(); });
-  press('btnB', () => { if (pack.open) pack.close(); else if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
-  press('btnStart', () => { pack.open ? pack.close() : modalOpen ? closeModal() : open('menu'); });
+  press('btnA', () => { if (printShop.open) printShop.a(); else if (shelf.open) shelf.close(); else if (pack.open) pack.next(); else if (!modalOpen) interact(); });
+  press('btnB', () => { if (printShop.open) printShop.b(); else if (shelf.open) shelf.close(); else if (pack.open) pack.close(); else if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
+  press('btnStart', () => { printShop.open ? printShop.close() : shelf.open ? shelf.close() : pack.open ? pack.close() : modalOpen ? closeModal() : open('menu'); });
   press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
   // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
   padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
@@ -516,22 +519,38 @@
           [[3, 7, 12, 17], [17, 13, 12, 11], [3, 19, 12, 5]].forEach(([x, y, w, h]) => { R(c, x, y, w, h, W1); R(c, x + 1, y + 1, w - 2, 2, W2); R(c, x + 1, y + 1, 4, 1, W3); }); } }
     ];
     const art = it => { return it._a || (it._a = outlined(32, 32, g => it.d(g))); };
-    const view = () => ({
-      kicker: '3D PRINTER', title: "Things I've printed",
-      body: `<div class="printer"><div class="pstage" hidden><canvas width="64" height="64"></canvas><p class="pstat"></p><div class="pbtns"><button type="button" class="pagain">Back to the list</button></div></div>
-        <p class="pnote">All printed in white on the Snapmaker U1. Pick one to print it again.</p>
-        <div class="plist">${items.map((it, i) => `<button type="button" class="pitem" data-print="${i}"><canvas width="34" height="34"></canvas><span><b>${esc(it.n)}</b><small>${esc(it.f)}</small></span><em>Print</em></button>`).join('')}</div></div>`
-    });
-    let raf = 0;
-    function mount(root) {
-      const wrap = root.querySelector('.printer'), stage = wrap.querySelector('.pstage'), list = wrap.querySelector('.plist'), note = wrap.querySelector('.pnote');
-      list.querySelectorAll('.pitem canvas').forEach((cv, i) => cv.getContext('2d').drawImage(art(items[i]), 0, 0));
-      list.addEventListener('click', e => { const b = e.target.closest('[data-print]'); if (b) run(+b.dataset.print); });
-      wrap.querySelector('.pagain').addEventListener('click', () => { cancelAnimationFrame(raf); stage.hidden = true; list.hidden = note.hidden = false; list.querySelector('button').focus({ preventScroll: true }); });
-      function run(i) {
-        const it = items[i], cv = stage.querySelector('canvas'), g = cv.getContext('2d'), stat = stage.querySelector('.pstat'), a = art(it);
+    // Shown inside the game screen like a card pack, so the controls stay put.
+    // Grid of every print at once: D-pad picks, A prints, B goes back / closes. Tapping works too.
+    const el = document.getElementById('printv');
+    let raf = 0, sel = 0, mode = 'grid';
+    const api = { open: false, items,
+      start() {
+        api.open = true; modalOpen = true; held = null; keysDown.length = 0; SFX('menu'); api.grid();
+        el.hidden = false;
+      },
+      grid() {
+        cancelAnimationFrame(raf); mode = 'grid';
+        el.innerHTML = `<div class="pgrid">${items.map((it, i) => `<button type="button" class="kcard pcard${i === sel ? ' sel' : ''}" data-i="${i}" aria-label="Print ${esc(it.n)}"><canvas width="34" height="34"></canvas><span>${esc(it.n)}</span></button>`).join('')}</div>
+          <p class="pk-hint">Pick one to print it again</p><button type="button" class="pk-x" aria-label="Close">✕</button>`;
+        el.querySelectorAll('.pcard canvas').forEach((cv, i) => cv.getContext('2d').drawImage(art(items[i]), 0, 0));
+        el.querySelectorAll('.pcard').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sel = +b.dataset.i; api.run(sel); }));
+        el.querySelector('.pk-x').addEventListener('click', e => { e.stopPropagation(); api.close(); });
+      },
+      move(dx, dy) {
+        if (mode !== 'grid') return;
+        const cols = 4; let c = sel % cols + dx, r = Math.floor(sel / cols) + dy;
+        c = (c + cols) % cols; r = (r + 2) % 2; sel = r * cols + c; SFX('tick');
+        el.querySelectorAll('.pcard').forEach((b, i) => b.classList.toggle('sel', i === sel));
+      },
+      a() { if (mode === 'grid') api.run(sel); else api.grid(); },
+      b() { if (mode === 'grid') api.close(); else api.grid(); },
+      close() { if (!api.open) return; cancelAnimationFrame(raf); SFX('close'); api.open = false; modalOpen = false; el.hidden = true; el.innerHTML = ''; },
+      run(i) {
+        mode = 'print';
+        el.innerHTML = `<div class="pstage"><canvas width="64" height="64"></canvas><p class="pstat"></p></div><p class="pk-hint">A or B to go back</p><button type="button" class="pk-x" aria-label="Back">✕</button>`;
+        el.querySelector('.pk-x').addEventListener('click', e => { e.stopPropagation(); api.grid(); });
+        const it = items[i], cv = el.querySelector('canvas'), g = cv.getContext('2d'), stat = el.querySelector('.pstat'), a = art(it);
         g.imageSmoothingEnabled = false;
-        stage.hidden = false; list.hidden = note.hidden = true; root.closest('.sheet') && root.closest('.sheet').scrollTo(0, 0);
         SFX('printer');
         const T1 = 1.6, T2 = 1.8, t0 = performance.now() / 1000, IX = 15, IY = 15;   // item sits inside the build chamber
         let done = false;
@@ -566,10 +585,10 @@
           raf = requestAnimationFrame(frame);
         };
         cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
-        stage.querySelector('.pagain').focus({ preventScroll: true });
-      }
-    }
-    return { view, mount, items, stop: () => cancelAnimationFrame(raf) };
+      },
+      stop: () => cancelAnimationFrame(raf)
+    };
+    return api;
   })();
 
   // ---------- Knickknack shelf: a gallery of pixel art, nothing else ----------
@@ -612,10 +631,20 @@
           [8, 13, 18, 23].forEach(x => R(c, x, 21, 3, 2, '#c2185b')); R(c, 6, 3, 20, 2, OUT); R(c, 4, 1, 3, 6, OUT); R(c, 25, 1, 3, 6, OUT); } }
     ];
     const art = it => it._a || (it._a = outlined(32, 32, g => it.d(g)));
-    const view = () => ({ kicker: 'SHELF', title: 'Knickknacks',
-      body: `<div class="kgrid">${items.map((it, i) => `<div class="kcard" style="animation-delay:${i * 90}ms" role="img" aria-label="${esc(it.n)}" title="${esc(it.n)}"><canvas width="34" height="34"></canvas></div>`).join('')}</div>` });
-    const mount = root => root.querySelectorAll('.kcard canvas').forEach((cv, i) => cv.getContext('2d').drawImage(art(items[i]), 0, 0));
-    return { view, mount, items };
+    // Shown inside the game screen like a card pack, so the controls stay put. Everything at once, art only.
+    const el = document.getElementById('shelfv');
+    const api = { open: false, items,
+      start() {
+        api.open = true; modalOpen = true; held = null; keysDown.length = 0; SFX('menu');
+        el.innerHTML = `<div class="kgrid">${items.map((it, i) => `<div class="kcard" style="animation-delay:${i * 70}ms" role="img" aria-label="${esc(it.n)}" title="${esc(it.n)}"><canvas width="34" height="34"></canvas></div>`).join('')}</div><button type="button" class="pk-x" aria-label="Close">✕</button>`;
+        el.querySelectorAll('.kcard canvas').forEach((cv, i) => cv.getContext('2d').drawImage(art(items[i]), 0, 0));
+        el.querySelector('.pk-x').addEventListener('click', e => { e.stopPropagation(); api.close(); });
+        el.hidden = false;
+      },
+      close() { if (!api.open) return; SFX('close'); api.open = false; modalOpen = false; el.hidden = true; el.innerHTML = ''; }
+    };
+    el.addEventListener('click', e => { if (!e.target.closest('.kcard')) api.close(); });
+    return api;
   })();
 
   // ---------- Loop ----------
@@ -657,7 +686,7 @@
     const list = [];
     if (scene === 'room') for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall ? 100 : 0), f: () => o.draw(ctx, t) });
     if (sleepT > 0) {
-      const bed = objects.find(o => o.id === 'bed'), bx = bed.x * T, by = bed.y * T - 4;
+      const bed = objects.find(o => o.id === 'bed'), bx = bed.x * T - 4, by = bed.y * T - 8;
       list.push({ z: (bed.y + bed.h) * T + 0.2, f: () => {
         const spr = sprites['hero-down-0'];
         ctx.save(); ctx.translate(bx + 9, by + 4 + spr.width); ctx.rotate(-Math.PI / 2); ctx.drawImage(spr, 0, 0, spr.width, 12); ctx.restore();   // head on the pillow
@@ -734,6 +763,16 @@
     s = Math.max(1, s);
     cv.style.width = Math.round(VW * s) + 'px'; cv.style.height = Math.round(VH * s) + 'px';
     stage.style.setProperty('--s', s);
+    placeModal();
+  }
+  // With the on-screen controls showing, every pop-up lives inside the game screen (like the card packs),
+  // so the D-pad, A, B and Start never get covered.
+  function placeModal() {
+    const m = document.getElementById('modal'), padOn = !padEl.hidden;
+    document.body.classList.toggle('pad-on', padOn);
+    if (!padOn) { m.style.cssText = ''; return; }
+    const r = stage.getBoundingClientRect();
+    m.style.cssText = `inset:auto;top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`;
   }
   addEventListener('resize', fit);
 
@@ -786,6 +825,7 @@
   let lastFocus = null;
   function open(id) {
     if (id === 'tcg') { pack.start(); return; }
+    if (id === 'shelf') { shelf.start(); return; }
     if (id === 'walkman') {
       if (song.info) { song.toggle(); caption(song.playing ? 'Now playing: ' + song.label() + '.' : 'Music off.'); return; }
       if (dock.url) { dock.toggle(); caption(dock.open ? 'Headphones on. Press play.' : 'Music off.'); return; }
@@ -793,23 +833,23 @@
       caption(music.playing ? 'Now playing: ' + music.current() : 'Music off.');
       return;
     }
-    const v = id === 'printer' ? printShop.view() : id === 'shelf' ? shelf.view() : views[id] && views[id]();
+    if (id === 'printer') { printShop.start(); return; }
+    const v = views[id] && views[id]();
     if (!v) return;
     if (id === 'menu') SFX('menu');
     document.getElementById('modalKicker').textContent = v.kicker;
     document.getElementById('modalTitle').textContent = v.title;
     document.getElementById('modalBody').innerHTML = v.body;
     revealTimeline(document.getElementById('modalBody'), sheet);
-    if (id === 'printer') printShop.mount(document.getElementById('modalBody'));
-    if (id === 'shelf') shelf.mount(document.getElementById('modalBody'));
     lastFocus = document.activeElement;
+    placeModal();
     modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0;
     document.getElementById('modalClose').focus({ preventScroll: true });
     sheet.scrollTo(0, 0);   // always start at the top-left, never scrolled sideways
   }
   function closeModal() {
     SFX('close');
-    modal.hidden = true; modalOpen = false; printShop.stop();
+    modal.hidden = true; modalOpen = false;
     document.getElementById('modalBody').innerHTML = '';
     if (lastFocus) lastFocus.focus();
   }
