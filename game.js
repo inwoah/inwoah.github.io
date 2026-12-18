@@ -176,7 +176,7 @@
         R(c, X + 5, Y + 3, 1, 10, '#9aa0b0');
         for (let i = 0; i < 4; i++) { R(c, X + 4, Y + 3 + i * 3, 3, 1, i % 2 ? '#3f73d9' : '#e53935'); R(c, i % 2 ? X + 7 : X + 2, Y + 3 + i * 3, 3, 1, '#c9ccd6'); }
       } },
-    { id: 'printer', x: 3, y: 5, w: 1, h: 1, say: ['A Snapmaker U1. Pick something to print.', '@printer'],
+    { id: 'printer', x: 3, y: 6, w: 1, h: 1, say: ['A Snapmaker U1. Pick something to print.', '@printer'],
       draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
         const X = this.x * T, TY = this.y * T;   // sits on the far end of the card table
         const Y = TY + 1;
@@ -189,7 +189,7 @@
         box(c, X + 13, Y - 12, 4, 6, '#ffd54f'); R(c, X + 14, Y - 10, 2, 2, '#b8860b');                                      // spool on the side
         R(c, X + 1, Y - 2, 13, 1, '#3a3d48'); if (Math.floor(t * 2) % 2) R(c, X + 11, Y - 2, 2, 1, '#7CFC9A');
       } },
-    { id: 'table', x: 1, y: 5, w: 2, h: 1, say: ['A booster box. Feeling lucky?', '@tcg'],
+    { id: 'table', x: 1, y: 6, w: 2, h: 1, say: ['A booster box. Feeling lucky?', '@tcg'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
         shadow(c, X + 2, Y + 15, 46, 3);   // long table: card roller on the left, the 3D printer on the right end
@@ -287,7 +287,7 @@
     // door mat
     MAP.forEach((row, y) => [...row].forEach((ch, x) => {
       if (ch !== 'm') return; const X = x * T, Y = y * T;
-      R(c, X, Y, T, T, '#0f0c14'); box(c, X, Y, T, 10, '#c62828'); R(c, X + 1, Y + 1, 14, 1, '#ef5350'); R(c, X + 3, Y + 4, 10, 1, '#8e1c1c'); R(c, X + 3, Y + 7, 10, 1, '#8e1c1c');
+      R(c, X, Y, T, T, '#0f0c14'); box(c, X, Y, T, T, '#c62828'); R(c, X + 1, Y + 1, 14, 1, '#ef5350'); for (let k = 0; k < 3; k++) R(c, X + 3, Y + 4 + k * 4, 10, 1, '#8e1c1c');   // full tile: you stand on it, never past it
     }));
     // frame edges
     R(c, inX - 1, 0, 1, bg.height - T, '#2c2534'); R(c, inX + inW, 0, 1, bg.height - T, '#2c2534'); R(c, inX, floorY + floorH, inW, 1, '#2c2534');
