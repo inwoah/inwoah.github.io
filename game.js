@@ -161,8 +161,9 @@
         box(c, X + 2, Y - 25, 13, 12, '#2b2c34'); R(c, X + 3, Y - 24, 11, 1, '#4a4c5a'); R(c, X + 3, Y - 23, 2, 9, '#1d1e24');   // body + grip
         R(c, X + 5, Y - 28, 7, 1, OUT); R(c, X + 5, Y - 27, 1, 2, OUT); R(c, X + 11, Y - 27, 1, 2, OUT);                          // top handle
         box(c, X - 1, Y - 23, 3, 6, '#3a3d48'); R(c, X, Y - 22, 1, 4, '#7fb2d8');                                                    // flip-out screen
-        box(c, X + 5, Y - 23, 9, 9, '#1f2026'); R(c, X + 6, Y - 22, 7, 7, '#c0c4cc'); R(c, X + 7, Y - 21, 5, 5, '#1f2026');           // lens barrel + silver ring
-        R(c, X + 8, Y - 20, 3, 3, '#3f7fc0'); R(c, X + 9, Y - 19, 1, 1, '#6fb8ff'); R(c, X + 8, Y - 20, 1, 1, '#ffffff');              // glass
+        { const cx = X + 9, cy = Y - 19, ring = (ws, col) => ws.forEach((w, i) => R(c, cx - (w >> 1), cy - (ws.length >> 1) + i, w, 1, col));
+          ring([5, 7, 9, 9, 9, 9, 9, 7, 5], OUT); ring([3, 5, 7, 7, 7, 5, 3], '#c0c4cc'); ring([3, 5, 5, 5, 3], '#1f2026'); ring([1, 3, 1], '#3f7fc0');   // round lens
+          R(c, cx - 1, cy - 1, 1, 1, '#ffffff'); R(c, cx, cy, 1, 1, '#6fb8ff'); }
         if (Math.floor(t * 1.5) % 2 === 0) R(c, X + 13, Y - 24, 1, 1, '#ff4136');                                                     // recording
       } },
     { id: 'cart', x: 5, y: 1, w: 1, h: 1, wall: true, say: ['Another sheet on the wall: a timeline of milestones.', '@cart'],
