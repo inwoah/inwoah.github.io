@@ -150,20 +150,20 @@
         box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
         box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
       } },
-    { id: 'camera', x: 6, y: 2, w: 1, h: 1, say: ['A Sony FX30 on a tripod, pointed at Komi. The red light is blinking.', '@camera'],
-      draw(c, t) {   // cinema camera on a tripod, just left of the desk, lens toward Komi
+    { id: 'camera', x: 6, y: 2, w: 1, h: 1, say: ['A Sony FX30 on a tripod, pointed at the room. The red light is blinking.', '@camera'],
+      draw(c, t) {   // cinema camera on a tripod, just left of the desk
         const X = this.x * T, Y = this.y * T + 15;
         shadow(c, X + 1, Y, 15, 2);
         for (let i = 0; i < 12; i++) { R(c, X + 7 - Math.round(i * 0.5), Y - 11 + i, 1, 1, '#4a4a58'); R(c, X + 9 + Math.round(i * 0.5), Y - 11 + i, 1, 1, '#4a4a58'); }   // splayed legs
         R(c, X + 8, Y - 11, 1, 12, '#5a5d6a'); R(c, X + 2, Y, 2, 1, OUT); R(c, X + 14, Y, 2, 1, OUT); R(c, X + 7, Y + 1, 3, 1, OUT);   // centre leg + feet
         R(c, X + 5, Y - 13, 7, 2, '#3a3a48'); R(c, X + 3, Y - 14, 3, 1, '#3a3a48'); R(c, X + 1, Y - 15, 3, 1, '#3a3a48');                  // pan head + handle
-        box(c, X + 3, Y - 25, 10, 11, '#2b2c34'); R(c, X + 4, Y - 24, 8, 1, '#4a4c5a'); R(c, X + 4, Y - 23, 2, 8, '#1d1e24');            // body + grip
-        R(c, X + 5, Y - 28, 6, 1, OUT); R(c, X + 5, Y - 27, 1, 2, OUT); R(c, X + 10, Y - 27, 1, 2, OUT);                                 // top handle
-        box(c, X, Y - 23, 3, 6, '#3a3d48'); R(c, X + 1, Y - 22, 1, 4, '#7fb2d8');                                                         // flip-out screen
-        R(c, X + 13, Y - 23, 1, 7, '#c0c4cc');                                                                                               // silver mount ring
-        box(c, X + 14, Y - 24, 5, 9, '#1f2026'); R(c, X + 15, Y - 23, 3, 1, '#5a5d6a'); R(c, X + 15, Y - 19, 3, 1, '#5a5d6a');            // lens barrel + rings
-        R(c, X + 18, Y - 22, 1, 5, '#6fb8ff'); R(c, X + 18, Y - 22, 1, 1, '#ffffff');                                                       // glass
-        if (Math.floor(t * 1.5) % 2 === 0) R(c, X + 11, Y - 24, 1, 1, '#ff4136');                                                          // recording
+        // facing the room: front view, lens pointing straight at you
+        box(c, X + 2, Y - 25, 13, 12, '#2b2c34'); R(c, X + 3, Y - 24, 11, 1, '#4a4c5a'); R(c, X + 3, Y - 23, 2, 9, '#1d1e24');   // body + grip
+        R(c, X + 5, Y - 28, 7, 1, OUT); R(c, X + 5, Y - 27, 1, 2, OUT); R(c, X + 11, Y - 27, 1, 2, OUT);                          // top handle
+        box(c, X - 1, Y - 23, 3, 6, '#3a3d48'); R(c, X, Y - 22, 1, 4, '#7fb2d8');                                                    // flip-out screen
+        box(c, X + 5, Y - 23, 9, 9, '#1f2026'); R(c, X + 6, Y - 22, 7, 7, '#c0c4cc'); R(c, X + 7, Y - 21, 5, 5, '#1f2026');           // lens barrel + silver ring
+        R(c, X + 8, Y - 20, 3, 3, '#3f7fc0'); R(c, X + 9, Y - 19, 1, 1, '#6fb8ff'); R(c, X + 8, Y - 20, 1, 1, '#ffffff');              // glass
+        if (Math.floor(t * 1.5) % 2 === 0) R(c, X + 13, Y - 24, 1, 1, '#ff4136');                                                     // recording
       } },
     { id: 'cart', x: 5, y: 1, w: 1, h: 1, wall: true, say: ['Another sheet on the wall: a timeline of milestones.', '@cart'],
       draw(c) {   // achievements, pinned next to the resume
