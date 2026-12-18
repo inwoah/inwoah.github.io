@@ -141,12 +141,13 @@
         sb(c, X - 16, Y - 1, 48, 9, '#e9e2d3', '#ffffff', '#c7bea9');      // long desk top
         box(c, X - 15, Y + 7, 4, 9, '#c7bea9'); box(c, X + 18, Y + 7, 13, 9, '#d8d0bd'); R(c, X + 19, Y + 11, 11, 1, '#a99f88'); R(c, X + 23, Y + 9, 3, 1, '#8a826d');
         // 34" ultrawide: same height, twice as wide, white bezel and white stand
-        R(c, X + 5, Y - 3, 6, 2, '#dcdcd4'); R(c, X + 3, Y - 2, 10, 1, '#cfcfc7');
-        sb(c, X - 11, Y - 18, 38, 15, '#f6f6f2', '#ffffff', '#cfcfc7');
+        // single monitor arm clamped at the back right of the desk: pole, elbow, arm into the back of the screen
+        box(c, X + 15, Y - 2, 9, 3, '#ffffff'); box(c, X + 17, Y - 9, 4, 8, '#ffffff'); box(c, X + 10, Y - 9, 10, 3, '#ffffff');
+        sb(c, X - 11, Y - 22, 38, 15, '#f6f6f2', '#ffffff', '#cfcfc7');
         const on = Math.floor(t * 2) % 2;
-        R(c, X - 9, Y - 16, 34, 10, '#1e6f9f'); R(c, X - 9, Y - 16, 34, 3, '#3a9fd6');
-        for (let i = 0; i < 2; i++) R(c, X - 6, Y - 12 + i * 3, 4 + ((i * 5 + Math.floor(t * 3)) % 9), 1, i && on ? '#1e6f9f' : '#c9f1ff');
-        R(c, X + 10, Y - 12, 12, 5, '#2a5f8a'); R(c, X + 11, Y - 11, 4, 1, '#7fd0ff'); R(c, X + 11, Y - 9, 9, 1, '#7fd0ff');   // a second window open, since there's room
+        R(c, X - 9, Y - 20, 34, 10, '#1e6f9f'); R(c, X - 9, Y - 20, 34, 3, '#3a9fd6');
+        for (let i = 0; i < 2; i++) R(c, X - 6, Y - 16 + i * 3, 4 + ((i * 5 + Math.floor(t * 3)) % 9), 1, i && on ? '#1e6f9f' : '#c9f1ff');
+        R(c, X + 10, Y - 16, 12, 5, '#2a5f8a'); R(c, X + 11, Y - 15, 4, 1, '#7fd0ff'); R(c, X + 11, Y - 13, 9, 1, '#7fd0ff');   // a second window open, since there's room
         R(c, X + 2, Y + 1, 28, 6, '#2f5fb8'); R(c, X + 2, Y + 1, 28, 1, '#4a78cc');   // blue desk pad
         box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
         box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
