@@ -341,3 +341,4 @@ body.pad-port .r3d,body.pad-land .r3d{border-radius:0}
 .dialog.bubble .more{display:none}
 .whiteout{position:absolute;inset:0;background:#fff;z-index:2}
 .whiteout[hidden]{display:none}
+#classicBtn[hidden]{display:none}
