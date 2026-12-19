@@ -146,10 +146,7 @@
         { const arm = (x, y, w, h) => { R(c, x, y, w, h, '#c4c4bc'); R(c, x + 1, y + 1, w - 2, h - 2, '#ffffff'); };
           arm(X - 9, Y - 2, 9, 3); arm(X - 7, Y - 9, 4, 8); arm(X - 6, Y - 9, 10, 3); }
         sb(c, X - 11, Y - 22, 38, 15, '#f6f6f2', '#ffffff', '#cfcfc7');
-        const on = Math.floor(t * 2) % 2;
-        R(c, X - 9, Y - 20, 34, 10, '#1e6f9f'); R(c, X - 9, Y - 20, 34, 3, '#3a9fd6');
-        for (let i = 0; i < 2; i++) R(c, X - 6, Y - 16 + i * 3, 4 + ((i * 5 + Math.floor(t * 3)) % 9), 1, i && on ? '#1e6f9f' : '#c9f1ff');
-        R(c, X + 10, Y - 16, 12, 5, '#2a5f8a'); R(c, X + 11, Y - 15, 4, 1, '#7fd0ff'); R(c, X + 11, Y - 13, 9, 1, '#7fd0ff');   // a second window open, since there's room
+        paintStream(t); c.drawImage(streamCv, X - 9, Y - 20, 34, 10);   // a live stream; a finer-grained copy sits on top of this in the room (see placeStream)
         R(c, X + 2, Y + 1, 28, 6, '#2f5fb8'); R(c, X + 2, Y + 1, 28, 1, '#4a78cc');   // blue desk pad
         box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
         box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
@@ -711,6 +708,68 @@
     const [dx, dy] = DV[a.dir];
     dust.push({ x: a.fx * T + 8 - dx * 4 + (Math.random() * 4 - 2), y: a.fy * T + 15 - dy * 2, life: 0.35 });
   }
+  // ---------- The monitor: a tiny livestream (generic streamer + "SWARM IT!" caption, chat scrolling up) ----------
+  // Drawn at 4x the room's pixel density on its own canvas, laid exactly over the monitor glass, so the caption can be read.
+  const SK = 4, SW = 34 * SK, SH = 10 * SK;
+  const streamCv = document.createElement('canvas'); streamCv.width = SW; streamCv.height = SH;
+  const sg = streamCv.getContext('2d'); sg.imageSmoothingEnabled = false;
+  const streamEl = document.createElement('canvas'); streamEl.width = SW; streamEl.height = SH; streamEl.className = 'stream';
+  streamEl.setAttribute('aria-hidden', 'true'); stage.appendChild(streamEl);
+  const seg = streamEl.getContext('2d'); seg.imageSmoothingEnabled = false;
+  const GLYPH = { S: ['111', '100', '111', '001', '111'], W: ['10001', '10001', '10101', '10101', '01010'], A: ['010', '101', '111', '101', '101'],
+    R: ['110', '101', '110', '101', '101'], M: ['10001', '11011', '10101', '10001', '10001'], I: ['111', '010', '010', '010', '111'], T: ['111', '010', '010', '010', '010'], '!': ['1', '1', '1', '0', '1'], ' ': ['00'] };
+  function pixText(g, str, x, y, k, col, edge) {
+    const put = (ox, oy, colr) => { let cx = x + ox; for (const ch of str) { const gl = GLYPH[ch]; gl.forEach((row, ry) => [...row].forEach((b, rx) => { if (b === '1') R(g, cx + rx * k, y + oy + ry * k, k, k, colr); })); cx += (gl[0].length + 1) * k; } };
+    if (edge) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) put(dx, dy, edge);
+    put(0, 0, col);
+  }
+  let streamDrawn = -1;
+  function paintStream(t) {
+    const fr = Math.floor(t * 12); if (fr === streamDrawn) return; streamDrawn = fr;
+    const g = sg, VWd = 100;
+    // the streamer's room: pale wall, a door, a framed binder page of trading cards, a dresser
+    R(g, 0, 0, VWd, SH, '#c9d2d8'); R(g, 62, 0, 22, 26, '#e4e8ea'); R(g, 62, 0, 1, 26, '#b4bcc2'); R(g, 72, 0, 1, 26, '#c3cacf');
+    R(g, 84, 0, 16, SH, '#2c2f36'); R(g, 86, 22, 12, 8, '#4a4e57'); R(g, 0, 32, VWd, 8, '#d9d4c8');
+    R(g, 6, 7, 20, 22, '#1b1b20'); R(g, 7, 8, 18, 20, '#f4f1e6');
+    const cc = ['#e57373', '#64b5f6', '#81c784', '#ffd54f', '#ba68c8', '#4db6ac'];
+    for (let yy = 0; yy < 6; yy++) for (let xx = 0; xx < 5; xx++) R(g, 8 + xx * 3.4, 9 + yy * 3, 3, 2, cc[(xx * 7 + yy * 3) % 6]);
+    R(g, 3, 24, 22, 16, '#22242b');   // gaming chair back
+    // a generic streamer: shaggy two-tone blond hair, dark headset with a red cup, white tee, leaning toward the mic
+    const bob = Math.round(Math.sin(t * 2.2) * 1);
+    const hx = 38, hy = 9 + bob;
+    R(g, hx - 6, hy + 16, 36, 16, '#f3f3f0'); R(g, hx - 6, hy + 16, 36, 2, '#dcdcd6');                     // shoulders
+    R(g, hx + 4, hy + 4, 18, 16, '#f0c8a8'); R(g, hx + 4, hy + 17, 18, 3, '#e2b090');                       // face
+    R(g, hx + 8, hy + 10, 4, 1, '#3a2a22'); R(g, hx + 15, hy + 10, 4, 1, '#3a2a22'); R(g, hx + 11, hy + 15, 5, 1, '#9a5a4a');
+    R(g, hx, hy - 2, 26, 9, '#d8c27a'); R(g, hx - 2, hy + 2, 6, 14, '#d8c27a'); R(g, hx + 22, hy + 3, 6, 10, '#cdb46a');   // hair
+    R(g, hx + 2, hy - 2, 10, 3, '#7a6448'); R(g, hx + 14, hy - 1, 8, 2, '#8a744f'); R(g, hx + 4, hy + 4, 3, 5, '#e8d696'); R(g, hx + 17, hy + 4, 4, 4, '#e8d696');
+    R(g, hx + 3, hy - 5, 22, 3, '#2a2a30'); R(g, hx, hy - 3, 4, 3, '#2a2a30'); R(g, hx - 3, hy + 3, 5, 8, '#c62828'); R(g, hx - 2, hy + 4, 3, 6, '#2a2a30');   // headset
+    R(g, hx + 21, hy + 18, 2, 10, '#1b1b20'); R(g, hx + 18, hy + 14, 6, 5, '#30333b');                    // mic on an arm
+    // caption
+    R(g, 0, 0, 13, 5, 'rgba(0,0,0,.45)'); R(g, 1, 1, 3, 3, (fr >> 3) % 2 ? '#ff3b3b' : '#a01818'); R(g, 5, 2, 7, 1, '#ffffff');   // LIVE badge
+    pixText(g, 'SWARM IT!', 24, 28, 2, '#ffe14d', '#1a1420');
+    // chat, scrolling up: colored names, gray messages, the odd emote
+    R(g, VWd, 0, SW - VWd, SH, '#18181b'); R(g, VWd, 0, 1, SH, '#2f2f35');
+    const names = ['#ff4f9a', '#4fc3ff', '#9cff57', '#ffb74d', '#b388ff', '#ff6e6e', '#64ffda'];
+    const lh = 5, off = (t * 9) % lh, first = Math.floor(t * 9 / lh);
+    for (let i = -1; i < 10; i++) {
+      const n = first + i, y = SH - (i + 1) * lh + off - 1; if (y > SH || y < -lh) continue;
+      const nw = 5 + (n * 7) % 6, mw = 4 + (n * 13) % 16;
+      R(g, VWd + 3, y, nw, 2, names[n % names.length]);
+      if (n % 5 === 2) { R(g, VWd + 4 + nw, y - 1, 4, 4, '#ffd54f'); R(g, VWd + 5 + nw, y, 1, 1, '#3a2a22'); R(g, VWd + 7 + nw, y, 1, 1, '#3a2a22'); }
+      else R(g, VWd + 4 + nw, y, Math.min(mw, SW - VWd - nw - 6), 2, '#c8c8d0');
+    }
+    R(g, VWd + 1, SH - 5, SW - VWd - 2, 5, '#26262c'); R(g, VWd + 3, SH - 3, 12, 1, '#55555e');           // the chat box
+    seg.clearRect(0, 0, SW, SH); seg.drawImage(streamCv, 0, 0);
+  }
+  let streamPos = '';
+  function placeStream() {
+    const show = scene === 'room' && warpT <= 0 && !gameEl.hidden;
+    const comp = objects.find(o => o.id === 'computer'), s = cv.offsetWidth / VW;
+    const key = show ? [cv.offsetLeft, cv.offsetTop, s].join(',') : 'off'; if (key === streamPos) return; streamPos = key;
+    streamEl.hidden = !show; if (!show) return;
+    const X = (comp.ox ?? comp.x) * T, Y = comp.y * T + 5;
+    Object.assign(streamEl.style, { left: cv.offsetLeft + (X - 9) * s + 'px', top: cv.offsetTop + (Y - 20) * s + 'px', width: 34 * s + 'px', height: 10 * s + 'px' });
+  }
   function draw(t) {
     const hx = hero.px * T + 8, hy = hero.py * T + 8;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -775,7 +834,7 @@
   }
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt); draw(now / 1000);
+    update(dt); draw(now / 1000); placeStream();
     requestAnimationFrame(loop);
   }
 
