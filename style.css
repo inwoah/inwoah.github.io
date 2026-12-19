@@ -224,3 +224,60 @@ body.pad-land .ss span{color:#9aa0b0}
 
 #modalBody{max-width:100%;overflow-x:hidden}
 .tl-card{min-width:0;overflow-wrap:anywhere}
+/* 3D printer: printed items + print animation */
+.printer .pnote{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.5}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.pitem{display:flex;align-items:center;gap:12px;padding:10px 12px;border:3px solid #2a2733;border-radius:8px;background:#fff;box-shadow:0 4px 0 #2a2733;text-align:left;cursor:pointer;color:#2a2733;font:inherit}
+.pitem:hover,.pitem:focus-visible{background:#fff3c4}
+.pitem canvas{width:68px;height:68px;flex:none;image-rendering:pixelated;background:#8fa3b4;border-radius:4px}
+.pitem span{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.pitem b{font:400 10px/1.5 'Press Start 2P',monospace}
+.pitem small{font-size:13px;line-height:1.4;color:var(--muted)}
+.pitem em{font:400 9px 'Press Start 2P',monospace;font-style:normal;padding:6px 8px;border:2px solid #2a2733;border-radius:6px;background:#7CFC9A}
+.pstage{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.pstage canvas{width:min(288px,80vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+.pstat{margin:0;font:400 10px/1.6 'Press Start 2P',monospace;text-align:center;min-height:2em}
+.pbtns button{padding:12px 16px;border:3px solid #2a2733;border-radius:8px;background:#fff;box-shadow:0 4px 0 #2a2733;font:400 10px 'Press Start 2P',monospace;color:#2a2733;cursor:pointer}
+.pstage[hidden],.plist[hidden],.pnote[hidden]{display:none}
+/* Knickknack shelf gallery: art only, dealt out like a pack */
+.shelfv{touch-action:manipulation}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4%;height:82%;aspect-ratio:3/2;max-width:92%}
+.kcard{min-width:0;min-height:0;display:grid;place-items:center;border:3px solid #2a2733;border-radius:10px;background:linear-gradient(#fff8e1,#ffe0b2);box-shadow:0 5px 0 #2a2733;animation:kdeal .35s cubic-bezier(.2,1.4,.5,1) both}
+.kcard canvas{height:80%;width:auto;max-width:80%;aspect-ratio:1;image-rendering:pixelated}
+@keyframes kdeal{from{opacity:0;transform:translateY(18px) scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kcard{animation:none}}
+/* 3D printer overlay inside the game screen */
+.printv{touch-action:manipulation;flex-direction:column;gap:2%}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:3%;height:52%;aspect-ratio:2/0.8;max-width:94%}
+.pcard{padding:4%;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;color:#2a2733}
+.pcard canvas{height:58%;width:auto;aspect-ratio:1;image-rendering:pixelated}
+.pcard span{font:400 clamp(5px,1.3vw,9px)/1.25 'Press Start 2P',monospace;text-align:center}
+.pcard.sel{outline:3px solid #ffd54f;outline-offset:2px;transform:translateY(-3px)}
+.printv .pstage{height:78%;display:flex;flex-direction:column;align-items:center;gap:4%;padding:0}
+.printv .pstage canvas{height:82%;width:auto;aspect-ratio:1;image-rendering:pixelated}
+.printv .pstat{color:#fff;font:400 clamp(6px,1.6vw,10px)/1.5 'Press Start 2P',monospace;margin:0;text-align:center}
+/* pop-ups stay inside the game screen when the touch controls are showing */
+body.pad-on .modal{padding:0;align-items:stretch;justify-content:stretch;background:rgba(17,17,17,.35)}
+body.pad-on .sheet{width:100%;max-height:100%;height:100%;padding:18px 14px 22px;border-radius:6px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #d62d20}
+body.pad-on .sheet h2{font-size:16px;margin-bottom:12px}
+body.pad-on .grab{display:none}
+/* D-pad highlight inside pop-ups */
+.navsel{outline:3px solid #ffb300 !important;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,179,0,.25) !important}
+/* camera: pixel-art channel page */
+.yt{display:flex;flex-direction:column;gap:10px}
+.yt-banner{width:100%;height:auto;aspect-ratio:6/1;image-rendering:pixelated;border:3px solid #2a2733;border-radius:6px}
+.yt-head{display:flex;align-items:center;gap:10px}
+.yt-av{width:56px;height:auto;aspect-ratio:48/40;image-rendering:pixelated;border:3px solid #2a2733;border-radius:50%;background:#fff3c4;object-fit:cover}
+.yt-id{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.yt-id b{font:400 14px 'Press Start 2P',monospace}
+.yt-id span{font:400 8px/1.4 'Press Start 2P',monospace;color:var(--muted)}
+.yt-sub{font:400 8px 'Press Start 2P',monospace;background:#2a2733;color:#fff;padding:8px 10px;border-radius:999px;text-decoration:none}
+.yt-tabs{display:flex;gap:14px;border-bottom:3px solid #2a2733;font:400 8px 'Press Start 2P',monospace;padding-bottom:6px}
+.yt-tabs .on{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+.yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.yt-vid{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#2a2733;border-radius:6px;padding:4px}
+.yt-th{width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:3px solid #2a2733;border-radius:6px;background:#22222b}
+.yt-vid span{font:400 8px/1.5 'Press Start 2P',monospace;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.shelfv{flex-direction:column}
+.pcard small{display:none}
+.shelfv .pcard small{display:block;font:400 clamp(8px,1.9vw,11px)/1.2 Inter,sans-serif;color:#5a5566;text-align:center}
