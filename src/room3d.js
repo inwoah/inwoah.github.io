@@ -3,7 +3,7 @@
 // The 2D game still owns the grid, collisions and input; this file only draws what it is told each frame.
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Color, Group, Mesh, BoxGeometry, SphereGeometry, CylinderGeometry, ConeGeometry,
-  TorusGeometry, PlaneGeometry, MeshLambertMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PCFShadowMap,
+  TorusGeometry, PlaneGeometry, CapsuleGeometry, Vector3, MeshLambertMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PCFShadowMap,
   DoubleSide, SRGBColorSpace
 } from 'three';
 
@@ -44,7 +44,7 @@ function buildRoom(scene) {
     for (const y of [0.4, 0.68]) { const rail = part(new CylinderGeometry(0.025, 0.025, len, 5), '#8d6e63', x, y, z, scene); rail.rotation.x = rot ? 0 : Math.PI / 2; rail.rotation.z = rot ? Math.PI / 2 : 0; }
   // apple trees and pumpkins just outside the fence
   const tree = (x, z, s = 1) => { part(new CylinderGeometry(0.16 * s, 0.24 * s, 1.2 * s, 7), '#8d6239', x, 0.6 * s, z, scene);
-    for (const [dx, dy, dz, r] of [[0, 1.6, 0, 0.75], [0.4, 1.35, 0.2, 0.5], [-0.4, 1.4, -0.1, 0.55], [0, 2.05, 0.1, 0.5]]) part(new SphereGeometry(r * s, 8, 6), dy > 1.9 ? '#7cb342' : '#689f38', x + dx * s, dy * s, z + dz * s, scene);
+    for (const [dx, dy, dz, r] of [[0, 1.6, 0, 0.75], [0.4, 1.35, 0.2, 0.5], [-0.4, 1.4, -0.1, 0.55], [0, 2.05, 0.1, 0.5]]) part(new SphereGeometry(r * s, 16, 12), soft(dy > 1.9 ? '#8bc34a' : '#7cb342'), x + dx * s, dy * s, z + dz * s, scene);
     for (let k = 0; k < 4; k++) part(new SphereGeometry(0.09 * s, 6, 5), '#e53935', x + Math.cos(k * 1.7) * 0.6 * s, 1.5 * s + (k % 2) * 0.3 * s, z + 0.45 * s, scene); };
   tree(gx(-1), gz(2), 1.1); tree(gx(11), gz(2.5), 1.15); tree(gx(-1.2), gz(7), 1); tree(gx(11.2), gz(6.5), 0.95);
   const pumpkin = (x, z, col = '#fb8c00', s = 1) => { for (let k = 0; k < 5; k++) { const lob = part(new SphereGeometry(0.17 * s, 8, 6), col, x + Math.cos(k * 1.26) * 0.08 * s, 0.14 * s, z + Math.sin(k * 1.26) * 0.08 * s, scene); lob.scale.y = 0.8; }
@@ -60,59 +60,78 @@ function buildRoom(scene) {
   const tiles = [];
   for (let r = 3; r <= 5; r++) for (let c = 3; c <= 6; c++) { const m = new MeshLambertMaterial({ color: '#ffffff', emissive: '#000000' });
     const t = part(box(0.92, 0.06, 0.92), m, gx(c), 0.1, gz(r), scene); t.userData = { c, r }; tiles.push(t); }
-  // boombox (cols 8-9, row 6) on a little crate
-  const bb = new Group(); bb.position.set((gx(8) + gx(9)) / 2, 0, gz(6)); scene.add(bb);
+  // boombox (cols 7-8, row 1) on a little crate
+  const bb = new Group(); bb.position.set((gx(7) + gx(8)) / 2, 0, gz(1) - 0.1); scene.add(bb);   // against the house wall, right of the door
   part(box(1.5, 0.25, 0.6), '#b07a45', 0, 0.12, 0, bb);
   part(box(1.4, 0.6, 0.45), '#37474f', 0, 0.55, 0, bb); part(box(0.8, 0.07, 0.08), '#263238', 0, 0.9, 0, bb);
   part(box(0.45, 0.18, 0.05), '#80deea', 0, 0.68, 0.24, bb);
   const spk = [-0.45, 0.45].map(x => { const s = part(new CylinderGeometry(0.18, 0.18, 0.06, 12), '#212121', x, 0.52, 0.24, bb); s.rotation.x = Math.PI / 2;
     part(new CylinderGeometry(0.07, 0.07, 0.07, 10), '#ffd740', 0, 0.01, 0, s); return s; });
-  return { tiles, spk };
+  return { tiles, spk, bb };
 }
 
-// An original chibi kid: big round head, spiky black hair, black tee, holding a bug net.
+// Soft, rounded materials for the characters (smooth shading reads as "cute"; the scenery stays a little faceted)
+const soft = (hex, extra) => { const k = 's' + hex + (extra ? JSON.stringify(extra) : ''); return mats[k] || (mats[k] = new MeshLambertMaterial({ color: hex, ...extra })); };
+const ball = (r, seg = 20) => new SphereGeometry(r, seg, Math.round(seg * 0.75));
+const pill = (r, h) => new CapsuleGeometry(r, h, 6, 14);
+function face(head, r, z0) {   // big shiny eyes, blush and a tiny smile on the front of a round head
+  for (const sx of [-1, 1]) {
+    const eye = part(ball(r * 0.17, 14), soft('#2b2230'), sx * r * 0.36, -r * 0.02, z0, head); eye.scale.set(0.8, 1.15, 0.5);
+    part(ball(r * 0.06, 10), soft('#ffffff'), sx * r * 0.36 + r * 0.05, r * 0.08, z0 + r * 0.07, head);
+    const blush = part(ball(r * 0.13, 12), soft('#ff9eb5', { transparent: true, opacity: 0.75 }), sx * r * 0.58, -r * 0.27, z0 - r * 0.12, head); blush.scale.set(1.2, 0.6, 0.35);
+  }
+  const m = part(new TorusGeometry(r * 0.08, r * 0.025, 6, 12, Math.PI), soft('#7a3b3b'), 0, -r * 0.3, z0 - r * 0.02, head); m.rotation.z = Math.PI;
+}
+// A blocky pickaxe in the spirit of a voxel game: a brown stick and a chunky cyan head made of little cubes (generic, not any game's sprite)
+function pickaxe() {
+  const g = new Group(), u = 0.085;
+  const cube = (x, y, col) => part(box(u, u, u * 1.1), col, x * u, y * u, 0, g);
+  for (let i = 0; i < 9; i++) cube(i * 0.7 - 2.5, i * 0.7 - 2.5, i % 2 ? '#8a5a2b' : '#6e4520');
+  const head = [[-3, 3], [-2, 4], [-1, 4], [0, 4], [1, 4], [2, 4], [3, 3], [4, 2], [-4, 2], [0, 3], [1, 3], [-1, 3]];
+  head.forEach(([x, y], k) => cube(x * 0.9 + 2.4, y * 0.9 + 1.2, k % 3 === 0 ? '#5ff0e6' : k % 3 === 1 ? '#2fd1d1' : '#9ffaf2'));
+  g.rotation.z = Math.PI / 4; return g;
+}
+// An original chibi kid: huge round head, tiny round body, stubby limbs, soft spiky black hair, black tee
 function buildHero() {
   const g = new Group(), body = new Group(); g.add(body);
-  const skin = '#f2c9a5';
-  const legL = part(box(0.13, 0.32, 0.14), '#2f3542', -0.09, 0.16, 0, body), legR = part(box(0.13, 0.32, 0.14), '#2f3542', 0.09, 0.16, 0, body);
-  part(box(0.15, 0.07, 0.2), '#f5f5f5', 0, -0.13, 0.03, legL); part(box(0.15, 0.07, 0.2), '#f5f5f5', 0, -0.13, 0.03, legR);
-  part(box(0.36, 0.34, 0.24), '#1d1d22', 0, 0.48, 0, body);                                   // black tee
-  const armL = new Group(), armR = new Group(); armL.position.set(-0.23, 0.6, 0); armR.position.set(0.23, 0.6, 0); body.add(armL, armR);
-  part(box(0.1, 0.28, 0.12), '#1d1d22', 0, -0.1, 0, armL); part(box(0.09, 0.1, 0.1), skin, 0, -0.27, 0, armL);
-  part(box(0.1, 0.28, 0.12), '#1d1d22', 0, -0.1, 0, armR); part(box(0.09, 0.1, 0.1), skin, 0, -0.27, 0, armR);
-  const head = new Group(); head.position.y = 0.92; body.add(head);
-  part(new SphereGeometry(0.3, 12, 10), skin, 0, 0, 0, head);
-  part(box(0.05, 0.09, 0.02), '#222', -0.1, -0.02, 0.29, head); part(box(0.05, 0.09, 0.02), '#222', 0.1, -0.02, 0.29, head);
-  part(box(0.07, 0.03, 0.02), '#f48fb1', -0.17, -0.1, 0.26, head); part(box(0.07, 0.03, 0.02), '#f48fb1', 0.17, -0.1, 0.26, head);
-  part(new SphereGeometry(0.315, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), '#141418', 0, 0.02, -0.01, head);   // hair cap
-  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, s = part(new ConeGeometry(0.09, 0.26, 5), '#141418', Math.cos(a) * 0.2, 0.24, Math.sin(a) * 0.2 - 0.02, head);
-    s.rotation.z = -Math.cos(a) * 0.7; s.rotation.x = Math.sin(a) * 0.7; }
-  for (let i = 0; i < 4; i++) { const b = part(new ConeGeometry(0.07, 0.2, 4), '#141418', -0.16 + i * 0.1, 0.17, 0.24, head); b.rotation.x = 2.3; }   // pointed bangs
-  // bug net in the right hand: a wooden pole, a hoop, and a see-through bag
-  const net = new Group(); net.position.set(0, -0.27, 0.05); net.rotation.set(-0.5, 0, -0.35); armR.add(net);
-  part(new CylinderGeometry(0.025, 0.025, 1.1, 6), '#c58b4a', 0, 0.45, 0, net);
-  const hoop = part(new TorusGeometry(0.2, 0.025, 6, 16), '#e0e0e0', 0, 1.18, 0, net); hoop.rotation.x = Math.PI / 2;
-  const bag = new Mesh(new ConeGeometry(0.2, 0.36, 12, 1, true), new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, side: DoubleSide }));
-  bag.position.set(0, 1.0, 0); net.add(bag);
+  const skin = '#ffd9bd';
+  const legL = part(pill(0.075, 0.12), soft('#3a3f52'), -0.08, 0.14, 0, body), legR = part(pill(0.075, 0.12), soft('#3a3f52'), 0.08, 0.14, 0, body);
+  for (const l of [legL, legR]) { const sh = part(ball(0.085, 12), soft('#ffffff'), 0, -0.11, 0.03, l); sh.scale.set(1, 0.6, 1.3); }
+  const torso = part(ball(0.2, 18), soft('#24242b'), 0, 0.36, 0, body); torso.scale.set(1, 1.05, 0.85);
+  const armL = new Group(), armR = new Group(); armL.position.set(-0.19, 0.42, 0); armR.position.set(0.19, 0.42, 0); body.add(armL, armR);
+  for (const a of [armL, armR]) { part(pill(0.055, 0.1), soft('#24242b'), 0, -0.07, 0, a); part(ball(0.06, 12), soft(skin), 0, -0.17, 0, a); }
+  const head = new Group(); head.position.y = 0.82; body.add(head);
+  const hr = 0.36; const sk = part(ball(hr, 26), soft(skin), 0, 0, 0, head); sk.scale.set(1.05, 0.95, 1);
+  face(head, hr, hr * 0.86);
+  // hair: a soft cap plus rounded spikes and swoopy bangs
+  const cap = part(new SphereGeometry(hr * 1.06, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), soft('#1b1b22'), 0, hr * 0.02, -0.02, head); cap.scale.set(1.04, 1, 1.02);
+  const back = part(ball(hr * 0.98, 20), soft('#1b1b22'), 0, -0.02, -0.07, head); back.scale.set(1.02, 0.95, 0.9);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, sp = part(new ConeGeometry(0.1, 0.26, 10), soft('#1b1b22'), Math.cos(a) * 0.22, hr * 0.72, Math.sin(a) * 0.2 - 0.04, head);
+    sp.rotation.z = -Math.cos(a) * 0.9; sp.rotation.x = Math.sin(a) * 0.9; }
+  for (let i = 0; i < 4; i++) { const b = part(new ConeGeometry(0.075, 0.2, 10), soft('#1b1b22'), -0.17 + i * 0.11, hr * 0.5, hr * 0.78, head); b.rotation.x = 2.35; b.rotation.z = (i - 1.5) * 0.18; }
+  const tool = pickaxe(); tool.position.set(0.02, -0.2, 0.08); tool.rotation.y = -0.3; armR.add(tool);
   return { g, body, legL, legR, armL, armR, head };
 }
 
-// A generic dancer in a beige trench coat doing the side-to-side two-step.
+// A friendly chibi neighbor in a little beige trench coat with a tall wavy quiff, doing the side-to-side two-step
 function buildDancer() {
   const g = new Group(), body = new Group(); g.add(body);
-  const coat = '#cfae7c', skin = '#f0c8a8';
-  const legL = part(box(0.13, 0.36, 0.14), '#2a2733', -0.1, 0.18, 0, body), legR = part(box(0.13, 0.36, 0.14), '#2a2733', 0.1, 0.18, 0, body);
-  part(new CylinderGeometry(0.2, 0.27, 0.62, 8), coat, 0, 0.62, 0, body);
-  part(box(0.1, 0.24, 0.02), '#f7f7f2', 0, 0.8, 0.2, body); part(box(0.46, 0.05, 0.5), '#8a6c44', 0, 0.56, 0, body);
-  const armL = new Group(), armR = new Group(); armL.position.set(-0.27, 0.86, 0); armR.position.set(0.27, 0.86, 0); body.add(armL, armR);
-  for (const a of [armL, armR]) { part(box(0.12, 0.34, 0.13), coat, 0, -0.14, 0, a); part(box(0.1, 0.1, 0.1), skin, 0, -0.34, 0, a); }
-  const head = new Group(); head.position.y = 1.15; body.add(head);
-  part(new SphereGeometry(0.24, 12, 10), skin, 0, 0, 0, head);
-  part(box(0.04, 0.07, 0.02), '#222', -0.08, 0, 0.235, head); part(box(0.04, 0.07, 0.02), '#222', 0.08, 0, 0.235, head);
-  part(box(0.1, 0.03, 0.02), '#b0604a', 0, -0.1, 0.225, head);
-  part(new SphereGeometry(0.26, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), '#7a4a2a', 0, 0.03, -0.02, head);
-  part(new SphereGeometry(0.15, 10, 8), '#7a4a2a', 0.02, 0.24, 0.04, head);                    // tall wavy quiff
-  return { g, body, legL, legR, armL, armR };
+  const coat = '#e3c08e', skin = '#ffd6b8';
+  const legL = part(pill(0.075, 0.12), soft('#3b3550'), -0.08, 0.14, 0, body), legR = part(pill(0.075, 0.12), soft('#3b3550'), 0.08, 0.14, 0, body);
+  for (const l of [legL, legR]) { const sh = part(ball(0.085, 12), soft('#5a3a24'), 0, -0.11, 0.03, l); sh.scale.set(1, 0.6, 1.3); }
+  const torso = part(new CylinderGeometry(0.17, 0.25, 0.42, 20), soft(coat), 0, 0.38, 0, body);
+  part(ball(0.17, 18), soft(coat), 0, 0.58, 0, body);
+  part(box(0.07, 0.16, 0.02), soft('#ffffff'), 0, 0.5, 0.18, body); part(new TorusGeometry(0.22, 0.022, 6, 24), soft('#a07a4a'), 0, 0.36, 0, body).rotation.x = Math.PI / 2;
+  const armL = new Group(), armR = new Group(); armL.position.set(-0.2, 0.55, 0); armR.position.set(0.2, 0.55, 0); body.add(armL, armR);
+  for (const a of [armL, armR]) { part(pill(0.06, 0.12), soft(coat), 0, -0.08, 0, a); part(ball(0.06, 12), soft(skin), 0, -0.19, 0, a); }
+  const head = new Group(); head.position.y = 0.95; body.add(head);
+  const hr = 0.34; part(ball(hr, 26), soft(skin), 0, 0, 0, head);
+  face(head, hr, hr * 0.86);
+  const cap = part(new SphereGeometry(hr * 1.05, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), soft('#8a5432'), 0, 0.02, -0.02, head);
+  part(ball(hr * 0.97, 20), soft('#8a5432'), 0, -0.01, -0.08, head);
+  const q1 = part(ball(0.17, 16), soft('#8a5432'), 0.02, hr * 0.9, 0.08, head); q1.scale.set(1.3, 0.9, 1);
+  const q2 = part(ball(0.12, 14), soft('#9c623c'), -0.08, hr * 1.12, 0.12, head); q2.scale.set(1.2, 0.8, 1);
+  return { g, body, legL, legR, armL, armR, head };
 }
 
 export function create(canvas) {
@@ -124,7 +143,7 @@ export function create(canvas) {
   const sun = new DirectionalLight('#ffe2b0', 2.0); sun.position.set(-5, 9, 5); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); sun.shadow.bias = -0.0015; scene.add(sun);
   const room = buildRoom(scene), hero = buildHero(), dancer = buildDancer();
-  scene.add(hero.g, dancer.g); dancer.g.position.set(gx(4.5), 0.13, gz(4)); hero.g.scale.setScalar(1.3); dancer.g.scale.setScalar(1.2);
+  scene.add(hero.g, dancer.g); dancer.g.position.set(gx(4.5), 0.13, gz(4)); hero.g.scale.setScalar(1.45); dancer.g.scale.setScalar(1.4);
   const pal = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb', '#ff9100'];
   const yaw = { down: 0, up: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 };
   let cur = 0;
@@ -137,16 +156,23 @@ export function create(canvas) {
     const ph = beat * Math.PI, sway = Math.sin(ph);
     dancer.body.position.x = sway * 0.14; dancer.body.position.y = Math.abs(Math.cos(ph)) * 0.05; dancer.body.rotation.z = -sway * 0.08;
     dancer.legL.rotation.z = Math.max(0, sway) * 0.35; dancer.legR.rotation.z = Math.min(0, sway) * 0.35;
-    dancer.armL.rotation.x = -0.9 + sway * 0.6; dancer.armR.rotation.x = -0.9 - sway * 0.6; dancer.armL.rotation.z = 0.25; dancer.armR.rotation.z = -0.25;
+    dancer.armL.rotation.x = -1.1 + sway * 0.7; dancer.armR.rotation.x = -1.1 - sway * 0.7; dancer.armL.rotation.z = 0.3; dancer.armR.rotation.z = -0.3; dancer.head.rotation.z = sway * 0.12;
     dancer.g.rotation.y = Math.sin(t * 0.6) * 0.3;
     // player
     hero.g.position.set(gx(s.x), 0, gz(s.y));
     const want = yaw[s.dir] ?? 0; let d = want - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; cur += d * Math.min(1, s.dt * 14);
     hero.g.rotation.y = cur;
     const w = s.walking ? Math.sin(t * (s.run ? 22 : 15)) : 0;
-    hero.legL.rotation.x = w * 0.6; hero.legR.rotation.x = -w * 0.6; hero.armL.rotation.x = -w * 0.5; hero.armR.rotation.x = 0.2 + w * 0.2;
-    hero.body.position.y = s.walking ? Math.abs(w) * 0.05 : Math.sin(t * 2) * 0.01; hero.head.rotation.z = s.walking ? 0 : Math.sin(t * 1.3) * 0.05;
+    hero.legL.rotation.x = w * 0.6; hero.legR.rotation.x = -w * 0.6; hero.armL.rotation.x = -w * 0.7; hero.armR.rotation.x = -0.5 + w * 0.25;
+    hero.body.position.y = s.walking ? Math.abs(w) * 0.06 : Math.sin(t * 2) * 0.01; hero.head.rotation.z = s.walking ? 0 : Math.sin(t * 1.3) * 0.05;
     renderer.render(scene, cam);
   }
-  return { render, resize };
+  // where to hang a speech bubble: just above a character's head, in canvas CSS pixels
+  const v = new Vector3();
+  function anchor(who) {
+    const o = who === 'dancer' ? dancer.g : who === 'boombox' ? room.bb : hero.g, h = who === 'boombox' ? 1.1 : who === 'dancer' ? 2.05 : 1.9;
+    o.getWorldPosition(v); v.y += h; v.project(cam);
+    const r = renderer.domElement.getBoundingClientRect(); return { x: (v.x + 1) / 2 * r.width, y: (1 - v.y) / 2 * r.height };
+  }
+  return { render, resize, anchor };
 }
