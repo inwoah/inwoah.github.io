@@ -325,13 +325,59 @@
   let bumpT = 0; function bump() { if (bumpT <= 0) { SFX('bump'); buzz(25); } bumpT = 0.25; }
   // Leaving the room: a white flash like an old handheld RPG door, then a new area. The new area is a placeholder for now.
   let scene = 'room', warpT = 0, warpTo = null;
-  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm....W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'WWWWWWWWWWW'];
+  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm....W', 'W.........W', 'W...WW....W', 'W.WWWWWWW.W', 'W.WWWWWWW.W', 'W.WWWWWWW.W', 'W.WWWWWWW.W', 'WWWWWWWWWWW'];   // a dancer at (4-5,3), a big TV in rows 4-7
   if (/[?&]test\b/.test(location.search)) Object.defineProperty(window, '__scene', { get: () => scene });
   function warp(to) { if (warpT > 0) return; warpTo = to; warpT = 0.9; SFX('warp'); }
   function arrive() {
     scene = warpTo; warpTo = null; hero.t = 1;
     if (scene === 'out') { hero.y = 1; hero.dir = 'down'; } else { hero.y = ROWS - 1; hero.dir = 'up'; }
     hero.px = hero.x; hero.py = hero.y; if (!dlg.hidden) dlg.hidden = true;
+    rickroll(scene === 'out');
+  }
+  // Surprise: the next room plays the official music video on a big TV while a pixel dancer does the two-step.
+  // iPhone won't start a video with sound by itself, so there it waits for a tap on the TV's play button.
+  const TVR = { x: 38, y: 70, w: 100, h: 56 };   // the TV glass, in room pixels
+  const tvEl = document.createElement('div'); tvEl.className = 'tv'; tvEl.hidden = true; stage.appendChild(tvEl);
+  let rollT = 0;
+  function rickroll(on) {
+    if (on) {
+      if (song.playing) song.stop(); if (music.playing && music.stop) music.stop();
+      tvEl.innerHTML = '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0&start=0" title="Music video" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+      rollT = 0;
+    } else tvEl.innerHTML = '';
+    tvPos = ''; placeTV();
+  }
+  let tvPos = '';
+  function placeTV() {
+    const show = scene === 'out' && warpT <= 0 && !!tvEl.firstChild, s = cv.offsetWidth / VW;
+    const key = show ? [cv.offsetLeft, cv.offsetTop, s].join(',') : 'off'; if (key === tvPos) return; tvPos = key;
+    tvEl.hidden = !show; if (!show) return;
+    Object.assign(tvEl.style, { left: cv.offsetLeft + TVR.x * s + 'px', top: cv.offsetTop + TVR.y * s + 'px', width: TVR.w * s + 'px', height: TVR.h * s + 'px' });
+  }
+  // A generic dancer: wavy brown hair, beige trench coat, the side-to-side two-step with bent arms (about 113 beats a minute)
+  function drawDancer(c, t) {
+    const beat = t * 113 / 60, f = Math.floor(beat) % 4, side = f === 1 ? -1 : f === 3 ? 1 : 0, bob = f % 2 ? 1 : 0;
+    const X = 4 * T + 8 + side * 2, Y = 3 * T + 15;   // feet line, centered between the two mats
+    shadow(c, X - 6, Y, 13, 2);
+    // legs: step out to the side on the off-beats
+    R(c, X - 4 + side, Y - 7, 3, 7, '#2a2733'); R(c, X + 1 + side, Y - 7, 3, 7, '#2a2733');
+    R(c, X - 5 + side * 2, Y - 1, 4, 1, '#1a1420'); R(c, X + 1 + side * 2, Y - 1, 4, 1, '#1a1420');
+    // trench coat with lapels, belt and a white shirt
+    const cy = Y - 18 + bob;
+    R(c, X - 6, cy, 12, 12, '#c8a878'); R(c, X - 6, cy, 1, 12, '#a88a5c'); R(c, X + 5, cy, 1, 12, '#a88a5c');
+    R(c, X - 1, cy, 2, 5, '#f4f4f0'); R(c, X - 3, cy, 2, 4, '#b89868'); R(c, X + 1, cy, 2, 4, '#b89868'); R(c, X - 6, cy + 7, 12, 1, '#8a6c44');
+    R(c, X - 6, cy + 12, 4, 2, '#c8a878'); R(c, X + 2, cy + 12, 4, 2, '#c8a878');
+    // arms: elbows bent, fists swinging opposite to the step
+    const a = side || (f === 0 ? -1 : 1);
+    R(c, X - 9, cy + 2, 3, 6, '#c8a878'); R(c, X + 6, cy + 2, 3, 6, '#c8a878');
+    R(c, X - 9 + (a < 0 ? 0 : 2), cy + (a < 0 ? 0 : 7), 3, 3, '#f0c8a8'); R(c, X + 6 - (a > 0 ? 0 : 2), cy + (a > 0 ? 0 : 7), 3, 3, '#f0c8a8');
+    // head: face, eyes, smile, tall wavy hair
+    const hy = cy - 10;
+    R(c, X - 4, hy + 2, 8, 8, '#f0c8a8'); R(c, X - 2, hy + 5, 1, 2, '#2a2733'); R(c, X + 2, hy + 5, 1, 2, '#2a2733'); R(c, X - 1, hy + 8, 3, 1, '#b0604a');
+    R(c, X - 5, hy - 2, 10, 4, '#7a4a2a'); R(c, X - 5, hy + 1, 2, 5, '#7a4a2a'); R(c, X + 3, hy + 1, 2, 3, '#7a4a2a'); R(c, X - 3, hy - 3, 7, 1, '#8c5a34'); R(c, X - 1, hy - 2, 3, 1, '#a06a40');
+    R(c, X - 1, cy - 1, 2, 1, '#f0c8a8');
+    // music notes floating off
+    for (let i = 0; i < 2; i++) { const p = (t * 0.7 + i / 2) % 1, nx = X + 8 + i * 4 + p * 6, ny = cy - 4 - p * 14; c.globalAlpha = 1 - p; R(c, nx, ny, 1, 4, '#ffd54f'); R(c, nx - 2, ny + 3, 2, 2, '#ffd54f'); R(c, nx + 1, ny, 2, 1, '#ffd54f'); c.globalAlpha = 1; }
   }
   const bgOut = document.createElement('canvas'); bgOut.width = COLS * T; bgOut.height = ROWS * T;
   (function paintOut() {   // placeholder: plain tiles, a sign, and the red mat back to the room
@@ -339,10 +385,10 @@
     R(c, 0, 0, bgOut.width, bgOut.height, '#0f0c14');
     for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) R(c, x * T, y * T, T, T, (x + y) % 2 ? '#3a3550' : '#433d5c');
     MAP_OUT[1].split('').forEach((ch, x) => { if (ch === 'm') { box(c, x * T, T + 3, T, 10, '#c62828'); R(c, x * T + 1, T + 4, 14, 1, '#ef5350'); R(c, x * T + 3, T + 7, 10, 1, '#8e1c1c'); R(c, x * T + 3, T + 10, 10, 1, '#8e1c1c'); } });
-    box(c, 3 * T, 4 * T - 2, 5 * T, 22, '#fff3c4'); R(c, 3 * T + 2, 4 * T, 5 * T - 4, 1, '#ffffff');
-    R(c, 5 * T + 6, 4 * T + 20, 4, 10, '#8c5430');
-    c.font = '6px "Press Start 2P", monospace'; c.textBaseline = 'top'; c.fillStyle = '#2a2733';
-    c.fillText('NEW ROOM', 3 * T + 16, 4 * T + 2); c.fillText('COMING SOON', 3 * T + 7, 4 * T + 11);
+    const tv = { x: 38, y: 70, w: 100, h: 56 };   // matches TVR: a big TV on a low stand
+    box(c, tv.x - 4, tv.y - 4, tv.w + 8, tv.h + 8, '#1d1b26'); R(c, tv.x - 3, tv.y - 3, tv.w + 6, 1, '#3a3748');
+    R(c, tv.x, tv.y, tv.w, tv.h, '#0b0a10'); R(c, tv.x + tv.w - 8, tv.y + tv.h + 1, 3, 1, '#ff4040');
+    box(c, 2 * T, 8 * T - 4, 7 * T, 4, '#5a4632');
   })();
 
   // ---------- Quick captions (never block, never need a click) ----------
@@ -462,7 +508,9 @@
     l.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
     l.appendChild(i); l.addEventListener('click', e => e.stopPropagation()); i.addEventListener('click', e => e.stopPropagation());
     document.body.appendChild(l); return l; })();
-  const buzz = (ms = 8) => { if (!document.body.classList.contains('pad-on')) return; if (navigator.vibrate) navigator.vibrate(ms); else hapLabel.click(); };
+  const buzz = (ms = 8) => { if (document.body.classList.contains('pad-on') && navigator.vibrate) navigator.vibrate(ms); };
+  // iPhone only lets that switch tick inside a real "tap finished" event (touchend), not on touch-down, a key or a timer,
+  // so on iPhone the buttons tick as your finger lifts, and wall bumps can't tick at all.
   function dpadAt(e) {
     const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     if (Math.hypot(dx, dy) < r.width * 0.12) return null;
@@ -495,6 +543,7 @@
   press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
   // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
   padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
+  padEl.addEventListener('touchend', e => { if (!navigator.vibrate && e.target.closest('button,.dpad')) hapLabel.click(); });
   if (touch) { padEl.hidden = false; document.body.classList.add('has-pad'); }
 
   // ---------- 3D printer: things I've printed, with a print animation ----------
@@ -784,6 +833,7 @@
     ctx.drawImage(scene === 'out' ? bgOut : bg, 0, 0);
     const list = [];
     if (scene === 'room') for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall || o.behind ? 100 : 0), f: () => o.draw(ctx, t) });
+    if (scene === 'out') list.push({ z: 4 * T, f: () => drawDancer(ctx, t) });
     if (sleepT > 0) {
       const bed = objects.find(o => o.id === 'bed'), bx = bed.x * T - 4, by = bed.y * T - 8;
       list.push({ z: (bed.y + bed.h) * T + 0.2, f: () => {
@@ -840,7 +890,7 @@
   }
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt); draw(now / 1000); placeStream();
+    update(dt); draw(now / 1000); placeStream(); placeTV();
     requestAnimationFrame(loop);
   }
 
