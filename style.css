@@ -314,3 +314,16 @@ body.pad-port .ss label{flex-direction:column-reverse;gap:3px}
 body.pad-port .ss button{width:17px;height:17px;box-shadow:inset 0 -2px 0 #aab1c4,0 1px 0 rgba(0,0,0,.3)}
 body.pad-port .ss span{font-size:8px}
 body.pad-port .ss button{position:relative}body.pad-port .ss button::after{content:"";position:absolute;inset:-12px;border-radius:50%}
+
+/* Text box: always the same size; fitDialog() shrinks long lines to fit */
+.dialog{height:calc(var(--s)*40px);min-height:0;overflow:hidden}
+/* Closet photo gallery */
+.dz h3{margin:0 0 4px;font-family:'Press Start 2P',monospace;font-size:14px}
+.dz p{margin:0 0 10px;font-size:13px;color:#555}
+.dz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dz-ph{display:block;border:3px solid #2a2733;background:#2a2733;aspect-ratio:2/3;overflow:hidden}
+.dz-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.dz-ph.navsel{outline-offset:-3px}
+.dz-grid{grid-template-columns:repeat(2,1fr)}
+.dz-ph:first-child{grid-column:span 2;aspect-ratio:3/2}
+.dz-ph.navsel{box-shadow:none !important}

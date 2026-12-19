@@ -236,7 +236,7 @@
   ];
 
   // A second wardrobe right next to the first one.
-  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: 7, w: 1, px: c1.px - c1.pw }); }
+  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: 7, w: 1, px: c1.px - c1.pw, say: ['Empty for now. Designs coming soon!'] }); }
   const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
   const walkable = (x, y) => {
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
@@ -349,8 +349,14 @@
   const dlg = document.getElementById('dialog'), dlgText = document.getElementById('dialogText');
   let captionTimer = null;
   function caption(text) {
-    dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done');
+    dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done'); fitDialog();
     clearTimeout(captionTimer);   // stays up until A closes it (or you walk away)
+  }
+  // The text box keeps one size (the size Komi's line uses); longer lines shrink their text to fit inside it.
+  function fitDialog() {
+    dlgText.style.fontSize = ''; const room = dlg.clientHeight - parseFloat(getComputedStyle(dlg).paddingTop) * 2;
+    let f = parseFloat(getComputedStyle(dlgText).fontSize);
+    while (dlgText.scrollHeight > room + 1 && f > 6) { f -= 0.5; dlgText.style.fontSize = f + 'px'; }
   }
   const talking = () => false;
 
@@ -750,9 +756,9 @@
     // chat, scrolling up: colored names, gray messages, the odd emote
     R(g, VWd, 0, SW - VWd, SH, '#18181b'); R(g, VWd, 0, 1, SH, '#2f2f35');
     const names = ['#ff4f9a', '#4fc3ff', '#9cff57', '#ffb74d', '#b388ff', '#ff6e6e', '#64ffda'];
-    const lh = 5, off = (t * 9) % lh, first = Math.floor(t * 9 / lh);
-    for (let i = -1; i < 10; i++) {
-      const n = first + i, y = SH - (i + 1) * lh + off - 1; if (y > SH || y < -lh) continue;
+    const lh = 5, off = (t * 9) % lh, first = Math.floor(t * 9 / lh), base = SH - 6 - lh;   // newest message enters at the bottom and pushes the rest up
+    for (let i = 0; i < 10; i++) {
+      const n = first - i, y = Math.round(base - i * lh + (lh - off)); if (y > SH - 6 || y < -lh) continue;
       const nw = 5 + (n * 7) % 6, mw = 4 + (n * 13) % 16;
       R(g, VWd + 3, y, nw, 2, names[n % names.length]);
       if (n % 5 === 2) { R(g, VWd + 4 + nw, y - 1, 4, 4, '#ffd54f'); R(g, VWd + 5 + nw, y, 1, 1, '#3a2a22'); R(g, VWd + 7 + nw, y, 1, 1, '#3a2a22'); }
@@ -896,13 +902,14 @@
     closet: () => ({
       kicker: 'CLOSET', title: "What I've designed",
       body: S.designs.length
-        ? '<div class="list">' + S.designs.map(d => `<${d.url ? `a href="${esc(d.url)}" target="_blank" rel="noopener"` : 'div'} class="item design">${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.name)}">` : ''}<h3>${esc(d.name)}</h3><p>${esc(d.text || '')}</p></${d.url ? 'a' : 'div'}>`).join('') + '</div>'
+        ? S.designs.map(d => `<div class="dz"><h3>${esc(d.name)}</h3>${d.text ? `<p>${esc(d.text)}</p>` : ''}<div class="dz-grid">${(d.images || []).map((src, i) =>
+            `<a class="dz-ph"${i ? '' : ' data-first'} href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(d.name)} photo ${i + 1}" loading="lazy"></a>`).join('')}</div></div>`).join('')
         : '<p class="empty">Brand designs coming soon.</p>'
     }),
     resume: () => ({   // a pixel link tree pinned to the wall
       kicker: 'LINK TREE', title: S.name,
       body: `<div class="ltree"><img class="lt-av" alt="" src="${artOf('hero', sprArt('hero'))}"><p class="lt-role">${esc(S.title)}</p>
-        <div class="lt-links">${[['doc', 'Resume', S.links.resume, 1], ['mail', 'Email', 'mailto:' + S.email], ['in', 'LinkedIn', S.links.linkedin, 1], ['gh', 'GitHub', S.links.github, 1]]
+        <div class="lt-links">${[['doc', 'Resume', S.links.resume, 1], ['mail', 'Email', 'mailto:' + S.email], ['in', 'LinkedIn', S.links.linkedin, 1], ['gh', 'GitHub', S.links.github, 1], ['yt', 'YouTube', S.links.youtube, 1]]
           .map(([ic, label, href, ext], i) => `<a class="lt-btn"${i ? '' : ' data-first'} href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}><img alt="" src="${ltIcon(ic)}"><span>${label}</span></a>`).join('')}</div></div>`
     }),
     cart: () => ({
@@ -1231,6 +1238,7 @@
     if (kind === 'doc') { R(g, 2, 0, 7, 12, '#2a2733'); R(g, 3, 1, 5, 10, '#fffdf4'); R(g, 8, 2, 2, 10, '#2a2733'); R(g, 4, 3, 3, 1, '#d62d20'); for (let y = 5; y < 10; y += 2) R(g, 4, y, 3, 1, '#8a8478'); }
     else if (kind === 'mail') { R(g, 0, 2, 12, 9, '#2a2733'); R(g, 1, 3, 10, 7, '#fffdf4'); for (let k = 0; k < 5; k++) { R(g, 1 + k, 3 + k, 1, 1, '#d62d20'); R(g, 10 - k, 3 + k, 1, 1, '#d62d20'); } }
     else if (kind === 'in') { R(g, 0, 0, 12, 12, '#0a66c2'); R(g, 2, 2, 2, 2, '#fff'); R(g, 2, 5, 2, 5, '#fff'); R(g, 5, 5, 2, 5, '#fff'); R(g, 7, 5, 2, 1, '#fff'); R(g, 8, 6, 2, 4, '#fff'); }
+    else if (kind === 'yt') { R(g, 0, 2, 12, 8, '#ff0000'); R(g, 1, 1, 10, 10, '#ff0000'); R(g, 0, 1, 1, 1, 'transparent'); R(g, 4, 3, 1, 6, '#fff'); R(g, 5, 4, 1, 4, '#fff'); R(g, 6, 4, 1, 4, '#fff'); R(g, 7, 5, 1, 2, '#fff'); R(g, 1, 1, 10, 1, '#ff0000'); }
     else { R(g, 1, 1, 10, 10, '#24292f'); R(g, 0, 3, 12, 6, '#24292f'); R(g, 3, 0, 6, 12, '#24292f'); R(g, 3, 3, 6, 4, '#fff'); R(g, 2, 2, 1, 2, '#fff'); R(g, 9, 2, 1, 2, '#fff'); R(g, 4, 4, 1, 1, '#24292f'); R(g, 7, 4, 1, 1, '#24292f'); R(g, 5, 7, 2, 3, '#fff'); }
     return artCache[key] = c.toDataURL();
   }

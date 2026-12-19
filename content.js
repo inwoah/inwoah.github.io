@@ -39,7 +39,8 @@ window.SITE = {
 
   // Closet
   designs: [
-    // { name: "Brand name", text: "What it is", image: "images/brand1.png", url: "" }
+    { name: "VBCH Hawaii", text: "Tee design: front chest hit and back print.", images: ["designs/vbch-2.webp", "designs/vbch-1.webp", "designs/vbch-3.webp"] }
+    // { name: "Brand name", text: "What it is", images: ["designs/brand1.webp"] }
   ],
 
   // Storage cart. Shown oldest to newest, like a badge case.
