@@ -508,7 +508,9 @@
     l.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
     l.appendChild(i); l.addEventListener('click', e => e.stopPropagation()); i.addEventListener('click', e => e.stopPropagation());
     document.body.appendChild(l); return l; })();
-  const buzz = (ms = 8) => { if (!document.body.classList.contains('pad-on')) return; if (navigator.vibrate) navigator.vibrate(ms); else hapLabel.click(); };
+  const buzz = (ms = 8) => { if (document.body.classList.contains('pad-on') && navigator.vibrate) navigator.vibrate(ms); };
+  // iPhone only lets that switch tick inside a real "tap finished" event (touchend), not on touch-down, a key or a timer,
+  // so on iPhone the buttons tick as your finger lifts, and wall bumps can't tick at all.
   function dpadAt(e) {
     const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     if (Math.hypot(dx, dy) < r.width * 0.12) return null;
@@ -541,6 +543,7 @@
   press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
   // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
   padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
+  padEl.addEventListener('touchend', e => { if (!navigator.vibrate && e.target.closest('button,.dpad')) hapLabel.click(); });
   if (touch) { padEl.hidden = false; document.body.classList.add('has-pad'); }
 
   // ---------- 3D printer: things I've printed, with a print animation ----------
