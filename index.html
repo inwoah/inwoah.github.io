@@ -2,24 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>In Woo Park</title>
-<meta name="description" content="In Woo Park, Sr. IT Specialist and Telecom Administrator. Walk around my room to see my projects, videos, designs and achievements.">
+<meta name="description" content="In Woo Park, Senior IT Specialist. Walk around my room to see my projects, videos, designs and achievements.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612190120">
+<link rel="stylesheet" href="style.css?v=202612190141">
 </head>
 <body>
 <header class="bar">
   <a class="brand" href="#" id="brand">IN WOO PARK</a>
   <nav>
     <button type="button" id="musicBtn" class="ghost">Music: off</button>
-    <button type="button" id="classicBtn" class="solid">Classic view</button>
+    <button type="button" id="classicBtn" class="solid" hidden>Classic view</button>
   </nav>
 </header>
 
-<main id="game" aria-label="Interactive room. Use arrow keys or WASD to walk and E to check things, or switch to classic view.">
+<main id="game" aria-label="Interactive room. Use arrow keys or WASD to walk and E to check things.">
   <div id="stage">
     <canvas id="room" width="240" height="160"></canvas>
     <div id="pack" class="packv" hidden></div>
@@ -59,7 +61,7 @@
   </div>
 </div>
 
-<script src="content.js?v=202612190120"></script>
-<script src="game.js?v=202612190120"></script>
+<script src="content.js?v=202612190141"></script>
+<script src="game.js?v=202612190141"></script>
 </body>
 </html>
