@@ -533,13 +533,20 @@
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
   };
-  press('btnA', () => { if (printShop.open) printShop.a(); else if (shelf.open) shelf.close(); else if (modalOpen && !modal.hidden) navActivate(); else if (pack.open) pack.next(); else if (!modalOpen) interact(); });
+  press('btnA', () => { if (printShop.open) printShop.a(); else if (shelf.open) shelf.close(); else if (modalOpen && !modal.hidden) { const el = navItems()[navIdx]; if (el && el.matches('a[href]')) pendingLink = el; else navActivate(); } else if (pack.open) pack.next(); else if (!modalOpen) interact(); });
   press('btnB', () => { if (printShop.open) printShop.b(); else if (shelf.open) shelf.close(); else if (pack.open) pack.close(); else if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
   press('btnStart', () => { printShop.open ? printShop.close() : shelf.open ? shelf.close() : pack.open ? pack.close() : modalOpen ? closeModal() : open('menu'); });
   press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
   // Stop the browser's follow-up "click" from landing on whatever opens under the finger.
   padEl.addEventListener('touchstart', e => { if (e.target.closest('button,.dpad')) e.preventDefault(); }, { passive: false });
   padEl.addEventListener('touchend', e => { if (!navigator.vibrate && e.target.closest('button,.dpad')) hapLabel.click(); });
+  // Links picked with the A button open when your finger lifts: phones only let a page open a new tab during a finished tap
+  // (touch-down doesn't count), so opening on press was silently blocked.
+  let pendingLink = null;
+  const openPending = () => { const el = pendingLink; pendingLink = null; if (!el) return; SFX('menu');
+    const href = el.getAttribute('href'); if (/^mailto:/i.test(href) || el.target !== '_blank') { location.href = href; return; }
+    const w = window.open(href, '_blank', 'noopener'); if (!w) location.href = href; };
+  padEl.addEventListener('pointerup', openPending); padEl.addEventListener('touchend', openPending); padEl.addEventListener('pointercancel', () => { pendingLink = null; });
   if (touch) { padEl.hidden = false; document.body.classList.add('has-pad'); }
 
   // ---------- 3D printer: things I've printed, with a print animation ----------
