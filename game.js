@@ -297,7 +297,7 @@
   if (/[?&]test\b/.test(location.search)) window.__hero = hero;   // for automated checks
   const komi = mk('komi', 8, 3, 'up');   // on the grid like you; the desk art reaches down to meet her row   // she hangs out at the PC, back to the room
   const DV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-  function startMove(a, nx, ny) { a.run = running; a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? 0.5 : 1); if (running) setTimeout(() => puff(a), 0); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
+  function startMove(a, nx, ny) { a.run = running; a.dur = (nx !== a.x && ny !== a.y ? STEP * 1.35 : STEP) * (running ? (scene === 'out' ? 0.72 : 0.5) : 1); if (running) setTimeout(() => puff(a), 0); a.fx = a.x; a.fy = a.y; a.x = nx; a.y = ny; a.t = 0; a.step = a.step === 1 ? 2 : 1; }
   const moving = a => a.t < 1;
   const dirTo = (a, x, y) => x > a.x ? 'right' : x < a.x ? 'left' : y > a.y ? 'down' : 'up';
 
@@ -325,20 +325,47 @@
   let bumpT = 0; function bump() { if (bumpT <= 0) { SFX('bump'); buzz(25); } bumpT = 0.25; }
   // Leaving the room: a white flash like an old handheld RPG door, then a new area. The new area is a placeholder for now.
   let scene = 'room', warpT = 0, warpTo = null;
-  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm....W', 'W.........W', 'W.........W', 'W...WW....W', 'W.........W', 'W.......WWW', 'W.........W', 'WWWWWWWWWWW'];   // the dancer at (4-5,4), a boombox at (8-9,6)
+  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm.WW.W', 'W.........W', 'W.........W', 'W...WW....W', 'W.........W', 'W.........W', 'W.........W', 'WWWWWWWWWWW'];   // the dancer at (4-5,4), the boombox against the house at (7-8,1)
   if (/[?&]test\b/.test(location.search)) Object.defineProperty(window, '__scene', { get: () => scene });
-  function warp(to) { if (warpT > 0) return; warpTo = to; warpT = 0.9; SFX('warp'); }
+  function warp(to) { if (warpT > 0) return; warpTo = to; warpT = 0.9; SFX('warp'); if (to === 'out') load3d(); }
   function arrive() {
     scene = warpTo; warpTo = null; hero.t = 1;
     if (scene === 'out') { hero.y = 1; hero.dir = 'down'; } else { hero.y = ROWS - 1; hero.dir = 'up'; }
-    hero.px = hero.x; hero.py = hero.y; if (!dlg.hidden) dlg.hidden = true;
+    hero.px = hero.x; hero.py = hero.y; if (!dlg.hidden) dlg.hidden = true; bubbleWho = null; dlg.classList.remove('bubble'); dlg.style.left = dlg.style.top = '';
     rickroll(scene === 'out');
   }
   // Surprise: the next room plays a 30-second preview of the song (Apple's official iTunes preview, same as the walkman)
   // while a pixel dancer does the two-step on a light-up floor.
   function rickroll(on) {
-    if (on) { if (song.playing) song.stop(); if (music.playing && music.stop) music.stop(); roll.play(); }
+    if (on) { if (song.playing) song.stop(); if (music.playing && music.stop) music.stop(); roll.play(); load3d(); }
     else roll.stop();
+  }
+  // In 3D: the backyard is drawn by room3d.js (three.js, loaded only when you first walk out) on a canvas laid over the room.
+  // The grid, collisions and controls stay the same; if WebGL isn't available, the 2D version above is what you see.
+  const r3dEl = document.createElement('canvas'); r3dEl.className = 'r3d'; r3dEl.hidden = true; r3dEl.setAttribute('aria-hidden', 'true'); stage.appendChild(r3dEl);
+  let r3d = null, r3dLoading = false, r3dFailed = false, r3dPos = '';
+  const whiteout = document.createElement('div'); whiteout.className = 'whiteout'; whiteout.hidden = true; stage.appendChild(whiteout);
+  function load3d() {
+    if (r3d || r3dLoading) return; if (/[?&]flat\b/.test(location.search)) { r3dFailed = true; return; } r3dLoading = true;
+    import('./room3d.js?v=' + (document.querySelector('script[src*="game.js"]').src.split('v=')[1] || '1')).then(m => { r3d = m.create(r3dEl); r3dPos = ''; })
+      .catch(e => { r3dFailed = true; console.warn('3D room unavailable', e); });
+  }
+  function frame3d(t, dt) {
+    const show = !!r3d && scene === 'out', s = cv.offsetWidth / VW;
+    const key = show ? [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight].join(',') : 'off';
+    if (key !== r3dPos) { r3dPos = key; r3dEl.hidden = !show;
+      if (show) { Object.assign(r3dEl.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); r3d.resize(cv.offsetWidth, cv.offsetHeight); } }
+    if (show) { r3d.render({ t, dt, x: hero.px, y: hero.py, dir: hero.dir, walking: hero.t < 1, run: !!hero.run }); if (bubbleWho && !dlg.hidden) placeBubble(); }
+    // the door flash fades out over the 3D yard; if the 3D yard is still loading, stay white instead of showing the 2D one
+    const loading = scene === 'out' && !r3d && !r3dFailed, fading = scene === 'out' && warpT > 0;
+    whiteout.hidden = !(loading || fading);
+    if (!whiteout.hidden) { const e = 0.9 - warpT; whiteout.style.opacity = loading ? 1 : Math.max(0, Math.min(1, 1 - (e - 0.45) / 0.45)); }
+  }
+  function placeBubble() {
+    if (!r3d || !bubbleWho) return; const p = r3d.anchor(bubbleWho);
+    const w = dlg.offsetWidth, sw = stage.clientWidth, x = cv.offsetLeft + p.x, cx = Math.max(w / 2 + 6, Math.min(sw - w / 2 - 6, x));
+    dlg.style.left = cx + 'px'; dlg.style.top = Math.max(dlg.offsetHeight + 6, cv.offsetTop + p.y) + 'px';
+    dlg.style.setProperty('--tail', (x - cx) + 'px');   // keep the tail pointing at the speaker even when the bubble is nudged inside the screen
   }
   // A generic dancer: wavy brown hair, beige trench coat, the side-to-side two-step with bent arms (about 113 beats a minute)
   function drawDancer(c, t) {
@@ -380,7 +407,7 @@
   function drawParty(c, t) {
     const beat = Math.floor(t * 113 / 60), cols = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb', '#ff9100'];
     for (let y = 3; y <= 5; y++) for (let x = 3; x <= 6; x++) { box(c, x * T, y * T, T, T, cols[(x * 3 + y * 5 + beat) % 6]); R(c, x * T + 2, y * T + 2, 4, 1, 'rgba(255,255,255,.6)'); }
-    const bx = 8 * T + 2, by = 6 * T + 2, b = beat % 2;
+    const bx = 7 * T + 2, by = 1 * T + 2, b = beat % 2;
     shadow(c, bx, by + 13, 28, 2);
     box(c, bx, by + 2, 28, 12, '#37474f'); R(c, bx + 6, by - 1, 16, 2, '#263238'); R(c, bx + 9, by + 3, 10, 3, '#80deea');
     for (const sx of [bx + 2, bx + 19]) { box(c, sx - b, by + 6 - b, 7 + b * 2, 7 + b * 2, '#212121'); R(c, sx + 2, by + 8, 3, 3, '#ffd740'); }
@@ -390,8 +417,11 @@
   // ---------- Quick captions (never block, never need a click) ----------
   const dlg = document.getElementById('dialog'), dlgText = document.getElementById('dialogText');
   let captionTimer = null;
-  function caption(text) {
-    dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done'); fitDialog();
+  let bubbleWho = null;   // in the 3D backyard, lines show as a speech bubble over whoever is talking
+  function caption(text, who) {
+    bubbleWho = scene === 'out' && r3d ? (who || 'hero') : null;
+    dlg.classList.toggle('bubble', !!bubbleWho); if (!bubbleWho) { dlg.style.left = dlg.style.top = ''; }
+    dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done'); if (!bubbleWho) fitDialog(); else placeBubble();
     clearTimeout(captionTimer);   // stays up until A closes it (or you walk away)
   }
   // The text box keeps one size (the size Komi's line uses); longer lines shrink their text to fit inside it.
@@ -427,8 +457,13 @@
     if (sleepT > 0) { endSleep(); return; }
     // A again closes an open caption instead of starting it over.
     if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; SFX('tick'); return; }
-    if (scene !== 'room') return;
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
+    if (scene === 'out') {   // the backyard: the dancer talks in little high-pitched babble
+      if (fy === 4 && (fx === 4 || fx === 5)) { const l = ['Dancer: You found the secret backyard!', 'Dancer: Come on, step to the beat!', 'Dancer: I could do this all day.'][Math.floor(Math.random() * 3)]; caption(l.slice(8), 'dancer'); babble(l.slice(8), 1.25); }
+      else if (fy === 1 && (fx === 7 || fx === 8)) { roll.next(); setTimeout(() => { caption('♪ ' + roll.label(), 'boombox'); }, 60); SFX('tick'); }
+      return;
+    }
+    if (scene !== 'room') return;
     if (komi.x === fx && komi.y === fy) {
       komi.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[hero.dir];   // face you
       { heartT = 1.2; const l = komiLine(); SFX(l.endsWith('ah') ? 'ah' : 'komi'); caption(l); } return;
@@ -893,7 +928,7 @@
   }
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt); draw(now / 1000); placeStream();
+    update(dt); draw(now / 1000); placeStream(); frame3d(now / 1000, dt);
     requestAnimationFrame(loop);
   }
 
@@ -1105,6 +1140,21 @@
   let actx = null;
   function resumeAudio() { if (actx && actx.state === 'suspended') actx.resume(); }
   const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+  // Talking babble: one quick chirpy blip per syllable, pitch wobbling with the letters (synthesized, not sampled).
+  function babble(text, pitch = 1) {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); resumeAudio(); } catch (e) { return; }
+    const a = actx, out = a.createGain(); out.gain.value = 0.16; out.connect(a.destination);
+    const syl = text.replace(/[^a-z]/gi, '').match(/.{1,2}/g) || [], t0 = a.currentTime + 0.02;
+    syl.slice(0, 26).forEach((sy, i) => {
+      const v = /[aeiou]/i.test(sy), base = (v ? 620 : 520) * pitch * (1 + ((sy.charCodeAt(0) * 7) % 9 - 4) * 0.045), t = t0 + i * 0.072;
+      for (const [mul, type, vol] of [[1, 'triangle', 0.9], [2.6, 'sine', 0.25]]) {
+        const o = a.createOscillator(), g = a.createGain(); o.type = type;
+        o.frequency.setValueAtTime(base * mul * 1.15, t); o.frequency.exponentialRampToValueAtTime(base * mul * 0.85, t + 0.06);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        o.connect(g).connect(out); o.start(t); o.stop(t + 0.07);
+      }
+    });
+  }
 
   // ---------- Sound effects (synthesized, so every thing in the room gets its own) ----------
   const SFX = (() => {
@@ -1255,16 +1305,24 @@
   song.lookup();
   // The secret room's song: found the same way as the walkman's (iTunes preview), looped, started the moment you arrive.
   // iPhone only lets audio start from a tap, so the first tap or key press anywhere quietly unlocks this player.
-  const roll = {
-    info: { title: 'Never Gonna Give You Up', artist: 'Rick Astley' }, src: '', audio: new Audio(), unlocked: false, lookup: song.lookup,
-    unlock() { if (this.unlocked) return; const a = this.audio; a.loop = true; a.muted = true;
-      if (this.src && a.src !== this.src) a.src = this.src;
+  const roll = {   // the backyard boombox: a random song from content.js "backyard" each time you walk out, a new random one on each press
+    tracks: (S.backyard && S.backyard.length ? S.backyard : [{ title: 'Never Gonna Give You Up', artist: 'Rick Astley' }]).map(t => ({ info: t, src: t.preview || '', lookup: song.lookup })),
+    audio: new Audio(), unlocked: false, order: [], i: 0,
+    get src() { return (this.tracks[this.order[0]] || this.tracks[0]).src; },
+    shuffle() { const r = this.tracks.map((_, k) => k), last = this.order[this.i]; for (let k = r.length - 1; k > 0; k--) { const m = Math.floor(Math.random() * (k + 1)); [r[k], r[m]] = [r[m], r[k]]; }
+      if (r.length > 1 && r[0] === last) r.push(r.shift()); this.order = r; },
+    now() { return this.tracks[this.order[this.i]] || this.tracks[0]; },
+    unlock() { if (this.unlocked || !this.src) return; const a = this.audio; a.muted = true; if (!a.src) a.src = this.src;
       const p = a.play(); if (p && p.then) p.then(() => { if (scene !== 'out') a.pause(); a.muted = false; this.unlocked = true; }).catch(() => { a.muted = false; }); else { a.muted = false; this.unlocked = true; } },
-    play() { const go = () => { if (scene !== 'out' || !this.src) return; const a = this.audio; a.muted = false; if (a.src !== this.src) a.src = this.src; a.currentTime = 0; a.play().catch(() => {}); };
-      if (this.src) go(); else this.lookup().then(go); },
+    playTrack() { const tr = this.now(); const go = () => { if (scene !== 'out') return; if (!tr.src) { this.next(); return; } const a = this.audio; a.muted = false; if (a.src !== tr.src) a.src = tr.src; a.currentTime = 0; a.play().catch(() => {}); };
+      if (tr.src) go(); else tr.lookup().then(go); const nx = this.tracks[this.order[this.i + 1]]; if (nx && !nx.src) nx.lookup(); },
+    play() { this.shuffle(); this.i = 0; this.playTrack(); },   // fresh random pick on every visit
+    next() { this.i++; if (this.i >= this.order.length) { this.shuffle(); this.i = 0; } this.playTrack(); },
+    label() { const t = this.now().info; return t.title + ' by ' + t.artist; },
     stop() { this.audio.pause(); }
   };
-  roll.lookup().then(src => { if (src && !roll.audio.src) roll.audio.src = src; });
+  roll.audio.addEventListener('ended', () => { if (scene === 'out') roll.next(); });
+  roll.shuffle(); roll.tracks[roll.order[0]].lookup().then(src => { if (src && !roll.audio.src) roll.audio.src = src; });
   ['pointerdown', 'touchend', 'keydown'].forEach(ev => addEventListener(ev, () => roll.unlock(), { capture: true, passive: true }));
   const dockEl = document.getElementById('dock');
   const dock = {
@@ -1465,4 +1523,5 @@
 
   fit();
   requestAnimationFrame(loop);
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(() => load3d()), 2500);   // fetch the 3D backyard in the background so the door is instant
 })();
