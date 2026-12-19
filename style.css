@@ -337,7 +337,7 @@ body.pad-port .r3d,body.pad-land .r3d{border-radius:0}
 /* 3D backyard: talk shows as a rounded speech bubble over the speaker's head, not the text box */
 .dialog.bubble{left:0;right:auto;bottom:auto;height:auto;min-height:0;width:max-content;max-width:min(78%,calc(var(--s)*130px));transform:translate(-50%,-100%);padding:calc(var(--s)*4px) calc(var(--s)*7px);border-radius:calc(var(--s)*9px);border:calc(var(--s)*1.5px) solid #4a3b2f;box-shadow:0 calc(var(--s)*2px) 0 rgba(74,59,47,.25);background:#fffaf0;font-family:'Nunito','Trebuchet MS',system-ui,sans-serif;font-weight:800;line-height:1.3;overflow:visible;z-index:3}
 .dialog.bubble p{font-size:max(12px,calc(var(--s)*6px));color:#4a3b2f}
-.dialog.bubble::after{content:"";position:absolute;left:50%;bottom:calc(var(--s)*-4.5px);width:calc(var(--s)*7px);height:calc(var(--s)*7px);background:#fffaf0;border-right:calc(var(--s)*1.5px) solid #4a3b2f;border-bottom:calc(var(--s)*1.5px) solid #4a3b2f;transform:translateX(-50%) rotate(45deg)}
+.dialog.bubble::after{content:"";position:absolute;left:calc(50% + var(--tail,0px));bottom:calc(var(--s)*-4.5px);width:calc(var(--s)*7px);height:calc(var(--s)*7px);background:#fffaf0;border-right:calc(var(--s)*1.5px) solid #4a3b2f;border-bottom:calc(var(--s)*1.5px) solid #4a3b2f;transform:translateX(-50%) rotate(45deg)}
 .dialog.bubble .more{display:none}
 .whiteout{position:absolute;inset:0;background:#fff;z-index:2}
 .whiteout[hidden]{display:none}

@@ -138,7 +138,7 @@ export function create(canvas) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.outputColorSpace = SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene(); scene.background = new Color('#9fdcff');
-  const cam = new PerspectiveCamera(38, 176 / 144, 0.1, 80); cam.position.set(0, 9.4, 11.2); cam.lookAt(0, 0.2, 0.2);
+  const cam = new PerspectiveCamera(40, 176 / 144, 0.1, 80); cam.position.set(0, 6.4, 7.4); cam.lookAt(0, 0.55, 0.2); const camT = { x: 0, z: -1.2 };
   scene.add(new HemisphereLight('#fff6e0', '#c8a46a', 1.5));
   const sun = new DirectionalLight('#ffe2b0', 2.0); sun.position.set(-5, 9, 5); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); sun.shadow.bias = -0.0015; scene.add(sun);
@@ -160,6 +160,10 @@ export function create(canvas) {
     dancer.g.rotation.y = Math.sin(t * 0.6) * 0.3;
     // player
     hero.g.position.set(gx(s.x), 0, gz(s.y));
+    // the camera drifts after you, close and a little above, like a cozy life-sim (clamped so it never leaves the yard)
+    const tx = Math.max(-1.4, Math.min(1.4, gx(s.x) * 0.5)), tz = Math.max(-1.2, Math.min(0.8, gz(s.y) * 0.6));
+    const k = Math.min(1, s.dt * 4); camT.x += (tx - camT.x) * k; camT.z += (tz - camT.z) * k;
+    cam.position.set(camT.x, 7.8, camT.z + 8.4); cam.lookAt(camT.x, 0.5, camT.z + 0.6);
     const want = yaw[s.dir] ?? 0; let d = want - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; cur += d * Math.min(1, s.dt * 14);
     hero.g.rotation.y = cur;
     const w = s.walking ? Math.sin(t * (s.run ? 22 : 15)) : 0;

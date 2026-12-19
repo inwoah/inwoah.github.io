@@ -351,16 +351,21 @@
       .catch(e => { r3dFailed = true; console.warn('3D room unavailable', e); });
   }
   function frame3d(t, dt) {
-    const show = !!r3d && scene === 'out' && warpT <= 0, s = cv.offsetWidth / VW;
+    const show = !!r3d && scene === 'out', s = cv.offsetWidth / VW;
     const key = show ? [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight].join(',') : 'off';
     if (key !== r3dPos) { r3dPos = key; r3dEl.hidden = !show;
       if (show) { Object.assign(r3dEl.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); r3d.resize(cv.offsetWidth, cv.offsetHeight); } }
     if (show) { r3d.render({ t, dt, x: hero.px, y: hero.py, dir: hero.dir, walking: hero.t < 1, run: !!hero.run }); if (bubbleWho && !dlg.hidden) placeBubble(); }
-    whiteout.hidden = !(scene === 'out' && warpT <= 0 && !r3d && !r3dFailed);   // still loading: stay on the white flash instead of showing the old 2D yard
+    // the door flash fades out over the 3D yard; if the 3D yard is still loading, stay white instead of showing the 2D one
+    const loading = scene === 'out' && !r3d && !r3dFailed, fading = scene === 'out' && warpT > 0;
+    whiteout.hidden = !(loading || fading);
+    if (!whiteout.hidden) { const e = 0.9 - warpT; whiteout.style.opacity = loading ? 1 : Math.max(0, Math.min(1, 1 - (e - 0.45) / 0.45)); }
   }
   function placeBubble() {
     if (!r3d || !bubbleWho) return; const p = r3d.anchor(bubbleWho);
-    dlg.style.left = cv.offsetLeft + p.x + 'px'; dlg.style.top = cv.offsetTop + p.y + 'px';
+    const w = dlg.offsetWidth, sw = stage.clientWidth, x = cv.offsetLeft + p.x, cx = Math.max(w / 2 + 6, Math.min(sw - w / 2 - 6, x));
+    dlg.style.left = cx + 'px'; dlg.style.top = Math.max(dlg.offsetHeight + 6, cv.offsetTop + p.y) + 'px';
+    dlg.style.setProperty('--tail', (x - cx) + 'px');   // keep the tail pointing at the speaker even when the bubble is nudged inside the screen
   }
   // A generic dancer: wavy brown hair, beige trench coat, the side-to-side two-step with bent arms (about 113 beats a minute)
   function drawDancer(c, t) {
