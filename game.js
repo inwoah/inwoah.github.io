@@ -650,7 +650,7 @@
     const api = { open: false, items,
       start() {
         api.open = true; modalOpen = true; held = null; keysDown.length = 0; SFX('menu'); sel = 0;
-        el.innerHTML = `<div class="pgrid">${items.map((it, i) => `<div class="kcard pcard${i === sel ? ' sel' : ''}" data-i="${i}" title="${esc(it.f)}"><canvas width="34" height="34"></canvas><span>${esc(it.n)}</span><small>${esc(it.f)}</small></div>`).join('')}</div>
+        el.innerHTML = `<div class="pgrid">${items.map((it, i) => `<div class="kcard pcard${i === sel ? ' sel' : ''}" data-i="${i}" title="${esc(it.f)}"><canvas width="34" height="34"></canvas><span>${esc(it.n)}</span></div>`).join('')}</div>
           <p class="pk-hint">B to close</p><button type="button" class="pk-x" aria-label="Close">✕</button>`;
         el.querySelectorAll('.pcard canvas').forEach((cv, i) => cv.getContext('2d').drawImage(art(items[i]), 0, 0));
         el.querySelectorAll('.pcard').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sel = +b.dataset.i; api.paint(); }));
@@ -681,7 +681,7 @@
     }
     if (modalOpen && !modal.hidden && !navItems().length) {   // timeline etc: hold up/down to keep scrolling
       const dy = mKeys.length ? DV[mKeys[mKeys.length - 1]][1] : held ? held.dy : 0;
-      if (dy) sheet.scrollTop += dy * 220 * dt;
+      if (dy) { sheet.scrollTop = Math.min(sheetMax(), Math.max(0, sheet.scrollTop + dy * 600 * dt)); unshift(); }
     }
     if (warpT > 0) { const was = warpT; warpT = Math.max(0, warpT - dt); if (was > 0.45 && warpT <= 0.45 && warpTo) arrive(); }
     let want = null;
@@ -878,7 +878,7 @@
     placeModal();
     modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0;
     document.getElementById('modalClose').focus({ preventScroll: true });
-    sheet.scrollTo(0, 0);   // always start at the top-left, never scrolled sideways
+    sheet.scrollTo(0, 0); unshift();   // always start at the top-left, never scrolled sideways
     navInit();
   }
   // ---------- D-pad navigation inside pop-ups: highlight a button or video, A opens it, B closes ----------
@@ -886,7 +886,17 @@
   const navItems = () => modal.hidden ? [] : [...document.getElementById('modalBody').querySelectorAll('[data-nav]')];
   function navPaint(scroll = true) {
     const items = navItems(); items.forEach((e, i) => e.classList.toggle('navsel', i === navIdx));
-    const e = items[navIdx]; if (e && scroll) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const e = items[navIdx]; if (e && scroll) scrollToEl(e);
+  }
+  // Scroll only the pop-up itself, never past its top or bottom. (scrollIntoView could also shift the page behind it
+  // on iPhone, which left a big blank gap above or below the list.)
+  const sheetMax = () => Math.max(0, sheet.scrollHeight - sheet.clientHeight);
+  function sheetTo(top, smooth = true) { sheet.scrollTo({ top: Math.min(sheetMax(), Math.max(0, top)), behavior: smooth ? 'smooth' : 'auto' }); unshift(); }
+  function unshift() { for (let n = sheet.parentElement; n; n = n.parentElement) { if (n.scrollTop) n.scrollTop = 0; if (n.scrollLeft) n.scrollLeft = 0; } if (scrollY || scrollX) scrollTo(0, 0); }
+  function scrollToEl(e) {
+    const s = sheet.getBoundingClientRect(), r = e.getBoundingClientRect(), pad = 14;
+    if (r.top < s.top + pad) sheetTo(sheet.scrollTop + r.top - s.top - pad);
+    else if (r.bottom > s.bottom - pad) sheetTo(sheet.scrollTop + r.bottom - s.bottom + pad);
   }
   function navInit() { const items = navItems(), f = items.findIndex(e => e.hasAttribute('data-first')); navIdx = items.length ? Math.max(0, f) : -1; navPaint(false); }
   function navMove(dx, dy) {
@@ -896,7 +906,7 @@
     items.forEach((e, i) => { if (i === navIdx) return; const r = e.getBoundingClientRect(), vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy;
       const along = dx ? vx * dx : vy * dy, perp = dx ? Math.abs(vy) : Math.abs(vx); if (along <= 4) return;
       const score = along + perp * 2.5; if (score < bestScore) { bestScore = score; best = i; } });
-    if (best < 0) { if (dy) sheet.scrollBy({ top: dy * 80, behavior: 'smooth' }); return true; }
+    if (best < 0) { if (dy) sheetTo(dy < 0 ? 0 : sheetMax()); return true; }   // at the first or last item: just settle at that end
     navIdx = best; SFX('tick'); navPaint(); return true;
   }
   function navActivate() { const e = navItems()[navIdx]; if (!e) return false; e.click(); return true; }

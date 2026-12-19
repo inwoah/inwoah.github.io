@@ -281,3 +281,8 @@ body.pad-on .grab{display:none}
 .shelfv{flex-direction:column}
 .pcard small{display:none}
 .shelfv .pcard small{display:block;font:400 clamp(8px,1.9vw,11px)/1.2 Inter,sans-serif;color:#5a5566;text-align:center}
+
+/* One clean highlight on list entries: drawn inside the card so neighbours' divider lines and the sheet edge never cut through it */
+.item.navsel{outline:3px solid #ffb300 !important;outline-offset:-3px;box-shadow:none !important;background:rgba(255,179,0,.12);padding-left:10px;padding-right:10px}
+.item{padding-left:10px;padding-right:10px}
+.modal,#stage{overflow-anchor:none}
