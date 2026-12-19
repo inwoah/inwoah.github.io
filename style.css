@@ -328,3 +328,4 @@ body.pad-port .ss button{position:relative}body.pad-port .ss button::after{conte
 .dz-ph:first-child{grid-column:span 2;aspect-ratio:3/2}
 .dz-ph.navsel{box-shadow:none !important}
 
+#classicBtn[hidden]{display:none}

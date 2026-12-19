@@ -933,7 +933,7 @@
   const views = {
     menu: () => ({
       kicker: 'START', title: 'Menu',
-      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Link Tree'], ['cart', 'Achievements'], ['tcg', 'Open a card pack'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
+      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Link Tree'], ['cart', 'Achievements'], ['tcg', 'Open a card pack'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off']]
         .map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join('') + '</div>'
     }),
     computer: () => ({
@@ -1450,7 +1450,14 @@
   }
   classicBtn.addEventListener('click', () => setClassic(!document.body.classList.contains('classic-on')));
   document.getElementById('brand').addEventListener('click', e => { e.preventDefault(); setClassic(false); });
-  if (location.hash === '#classic') setClassic(true);
+  if (location.hash === '#classic') history.replaceState(null, '', location.pathname);   // the old page-style view is retired: everyone lands in the room
+  // Always run the newest site: GitHub Pages lets browsers keep index.html for ~10 minutes, which could pair an old page with new files.
+  // version.json is fetched fresh every visit; if it names a newer build than this page, reload once on a URL no cache has seen.
+  (() => { const mine = (document.querySelector('script[src*="game.js"]').src.split('v=')[1] || '');
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || !j.v || j.v === mine || new URLSearchParams(location.search).get('r') === j.v) return;
+      const q = new URLSearchParams(location.search); q.set('r', j.v); location.replace(location.pathname + '?' + q + location.hash);
+    }).catch(() => {}); })();
 
   document.getElementById('hint').textContent = touch
     ? 'D-pad to walk. A to check things, hold B to run. START for the menu, SELECT for music.'
