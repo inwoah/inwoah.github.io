@@ -2,7 +2,7 @@
 // Anything in [BRACKETS] is a placeholder waiting for your real info.
 window.SITE = {
   name: "In Woo Park",
-  title: "Sr. IT Specialist · Telecom Administrator",
+  title: "Senior IT Specialist",
   intro: "IT operations, DevOps and security in Hawaiʻi.",
   email: "inwoo@hawaii.edu",
   links: {

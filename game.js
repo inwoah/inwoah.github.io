@@ -126,7 +126,7 @@
         R(c, X + 1, top + 1, W - 2, 5, '#ffffff'); R(c, X + 2, top + 2, W - 4, 1, '#f1f1ee'); R(c, X, top + 6, W, 1, OUT);
         R(c, X + 1, top + 7, W - 2, bot - top - 8, '#ffffff');   // plain white back
       } },
-    { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
+    { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A link tree is pinned to the wall.', '@resume'],
       draw(c) {
         const X = this.x * T + 2, Y = 6;
         R(c, X + 2, Y + 2, 13, 17, 'rgba(40,30,60,.25)');
@@ -179,7 +179,7 @@
         R(c, X + 5, Y + 3, 1, 10, '#9aa0b0');
         for (let i = 0; i < 4; i++) { R(c, X + 4, Y + 3 + i * 3, 3, 1, i % 2 ? '#3f73d9' : '#e53935'); R(c, i % 2 ? X + 7 : X + 2, Y + 3 + i * 3, 3, 1, '#c9ccd6'); }
       } },
-    { id: 'printer', x: 3, y: 6, w: 1, h: 1, say: ['A Snapmaker U1. Pick something to print.', '@printer'],
+    { id: 'printer', x: 3, y: 5, w: 1, h: 1, say: ['A Snapmaker U1. Pick something to print.', '@printer'],
       draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
         const X = this.x * T, TY = this.y * T;   // sits on the far end of the card table
         const Y = TY + 1;
@@ -192,7 +192,7 @@
         box(c, X + 13, Y - 12, 4, 6, '#ffd54f'); R(c, X + 14, Y - 10, 2, 2, '#b8860b');                                      // spool on the side
         R(c, X + 1, Y - 2, 13, 1, '#3a3d48'); if (Math.floor(t * 2) % 2) R(c, X + 11, Y - 2, 2, 1, '#7CFC9A');
       } },
-    { id: 'table', x: 1, y: 6, w: 2, h: 1, say: ['A booster box. Feeling lucky?', '@tcg'],
+    { id: 'table', x: 1, y: 5, w: 2, h: 1, say: ['A booster box. Feeling lucky?', '@tcg'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
         shadow(c, X + 2, Y + 15, 46, 3);   // long table: card roller on the left, the 3D printer on the right end
@@ -226,7 +226,7 @@
         R(c, x + 1, y, 1, 1, '#3a3a48'); R(c, x, y + 1, 3, 2, '#ff7043'); R(c, x + 1, y + 1, 1, 1, '#ffd54f'); R(c, x, y + 3, 3, 1, '#3a3a48');   // lava lamp
         R(c, x, y + 6, 3, 1, '#e53935'); R(c, x, y + 7, 3, 2, '#ffd54f'); R(c, x + 1, y + 8, 1, 1, '#2e9e4f');                                  // Brazil cup
         R(c, x, y + 12, 1, 1, '#1d1a26'); R(c, x, y + 13, 1, 1, '#9b59d0'); R(c, x + 2, y + 12, 1, 1, '#1d1a26'); R(c, x + 2, y + 13, 1, 1, '#ffffff');   // figures
-        R(c, x, y + 17, 2, 3, '#3fbf5f'); R(c, x + 2, y + 16, 1, 4, '#9b59d0');                                                              // notebook + crayon
+        R(c, x, y + 17, 2, 3, '#3fbf5f'); R(c, x, y + 17, 2, 1, '#e53935'); R(c, x + 2, y + 16, 1, 1, '#1e6fd9'); R(c, x + 2, y + 17, 1, 2, '#2e9e4f'); R(c, x + 2, y + 19, 1, 1, '#1e6fd9');                                                              // notebook + crayon
         R(c, x, y + 23, 3, 1, '#1d1a26'); R(c, x, y + 24, 3, 1, '#f6c9a0'); R(c, x, y + 25, 3, 1, '#1f8a80');                               // chibi figure
       } },
     { id: 'walkman', x: COLS - 1, y: 5, w: 1, h: 1, behind: true, hit: [(COLS - 1) * T - 10, 5 * T, 10, T], say: ['A pink cassette player with headphones.', '@walkman'],
@@ -325,7 +325,7 @@
         if (!dlg.hidden) dlg.hidden = true;
     startMove(hero, nx, ny);
   }
-  let bumpT = 0; function bump() { if (bumpT <= 0) SFX('bump'); bumpT = 0.25; }
+  let bumpT = 0; function bump() { if (bumpT <= 0) { SFX('bump'); buzz(25); } bumpT = 0.25; }
   // Leaving the room: a white flash like an old handheld RPG door, then a new area. The new area is a placeholder for now.
   let scene = 'room', warpT = 0, warpTo = null;
   const MAP_OUT = ['WWWWWWWWWWW', 'W...mm....W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'WWWWWWWWWWW'];
@@ -437,6 +437,7 @@
     else if (['e', 'z', 'enter', ' '].includes(k)) { e.preventDefault(); if (!e.repeat) interact(); }
     else if (k === 'x' || k === 'shift') running = true;
   });
+  let holdY = null;
   const mKeys = [];   // arrows held while a pop-up is open (hold to keep scrolling)
   addEventListener('keyup', e => { const k = e.key.toLowerCase(); { const d = keyDir[k]; if (d && mKeys.includes(d)) mKeys.splice(mKeys.indexOf(d), 1); } if (k === 'x' || k === 'shift') running = false; const d = keyDir[k]; if (d && keysDown.includes(d)) keysDown.splice(keysDown.indexOf(d), 1); });
 
@@ -451,7 +452,14 @@
   // ---------- Input: on-screen handheld controls (touch) ----------
   const padEl = document.getElementById('pad'), dpad = document.getElementById('dpad');
   let running = false;
-  const buzz = () => { if (navigator.vibrate) navigator.vibrate(8); };
+  // Haptic tick: Android vibrates; iPhone (iOS 18+) has no vibrate API, but toggling a hidden "switch" checkbox
+  // through its label plays the system's light haptic. Only used with the touch controls.
+  const hapLabel = (() => { const l = document.createElement('label'), i = document.createElement('input');
+    i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; l.setAttribute('aria-hidden', 'true');
+    l.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    l.appendChild(i); l.addEventListener('click', e => e.stopPropagation()); i.addEventListener('click', e => e.stopPropagation());
+    document.body.appendChild(l); return l; })();
+  const buzz = (ms = 8) => { if (!document.body.classList.contains('pad-on')) return; if (navigator.vibrate) navigator.vibrate(ms); else hapLabel.click(); };
   function dpadAt(e) {
     const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     if (Math.hypot(dx, dy) < r.width * 0.12) return null;
@@ -623,12 +631,12 @@
             R(c, x, 6 + (i % 2) * 2, 8, 3, '#1d1a26'); R(c, x, 9 + (i % 2) * 2, 8, 6, '#f6c9a0'); R(c, x + 2, 11 + (i % 2) * 2, 1, 2, OUT); R(c, x + 5, 11 + (i % 2) * 2, 1, 2, OUT);
             R(c, x + 1, 15 + (i % 2) * 2, 6, 7, top); R(c, x + 1, 15 + (i % 2) * 2, 6, 1, '#d0b0e8'); R(c, x + 1, 22 + (i % 2) * 2, 2, 4, '#2a2733'); R(c, x + 5, 22 + (i % 2) * 2, 2, 4, '#2a2733'); });
           R(c, 2, 28, 28, 2, '#9b59d0'); R(c, 15, 1, 2, 2, '#e05fa8'); R(c, 14, 2, 4, 1, '#e05fa8'); } },
-      { n: 'Notebook & crayon', f: 'Green notebook, giant crayon.', d(c) {
-          R(c, 3, 7, 18, 22, '#3fbf5f'); R(c, 3, 7, 3, 22, '#2a8a43'); R(c, 7, 8, 13, 1, '#7fe09a');
-          for (let y = 9; y < 28; y += 3) R(c, 4, y, 1, 1, '#d8d8d0');
-          [[12, 13], [10, 16], [14, 16], [12, 19]].forEach(([x, y]) => R(c, x, y, 2, 2, '#2a8a43'));
-          for (let i = 0; i < 16; i++) R(c, 16 + Math.round(i * 0.6), 28 - i * 1.5, 5, 2, i > 12 ? '#ffd54f' : '#9b59d0');
-          R(c, 25, 4, 2, 2, '#7a3fb0'); } },
+      { n: 'Notebook & crayon', f: 'Green notebook, giant crayon.', d(c) {   // green notebook, red spiral across the top, red chair on the cover
+          R(c, 3, 8, 18, 21, '#3fbf5f'); R(c, 3, 27, 18, 2, '#2a8a43'); R(c, 19, 8, 2, 21, '#2a8a43');
+          for (let x = 5; x < 19; x += 3) { R(c, x, 5, 2, 5, '#e53935'); R(c, x, 5, 2, 1, '#ff8a80'); }
+          R(c, 8, 11, 8, 7, '#d32f2f'); R(c, 9, 12, 6, 1, '#ef5350'); R(c, 6, 14, 2, 7, '#c62828'); R(c, 16, 14, 2, 7, '#c62828'); R(c, 8, 17, 8, 3, '#ef5350'); R(c, 6, 21, 2, 3, '#8e1b1b'); R(c, 16, 21, 2, 3, '#8e1b1b');   // armchair
+          for (let i = 0; i < 16; i++) R(c, 18 + Math.round(i * 0.5), 28 - i * 1.5, 5, 2, i < 3 || i > 11 ? '#1e6fd9' : '#2e9e4f');
+          R(c, 27, 3, 2, 3, '#0d47a1'); } },
       { n: 'Akali chibi', f: 'League of Legends figure.', d(c) {   // chibi ninja: high ponytail, face mask, teal outfit, curved blade
           R(c, 9, 4, 14, 5, '#1d1a26'); R(c, 20, 1, 4, 5, '#1d1a26'); R(c, 23, 4, 3, 7, '#1d1a26');
           R(c, 8, 7, 16, 10, '#f6c9a0'); R(c, 8, 7, 16, 2, '#1d1a26'); R(c, 8, 7, 2, 6, '#1d1a26');
@@ -681,7 +689,7 @@
     }
     if (modalOpen && !modal.hidden && !navItems().length) {   // timeline etc: hold up/down to keep scrolling
       const dy = mKeys.length ? DV[mKeys[mKeys.length - 1]][1] : held ? held.dy : 0;
-      if (dy) { sheet.scrollTop = Math.min(sheetMax(), Math.max(0, sheet.scrollTop + dy * 600 * dt)); unshift(); }
+      if (dy) { if (holdY == null || Math.abs(holdY - sheet.scrollTop) > 2) holdY = sheet.scrollTop; holdY = Math.min(sheetMax(), Math.max(0, holdY + dy * 410 * dt)); sheet.scrollTop = holdY; } else holdY = null;   // keep the fraction between frames so it glides instead of stuttering
     }
     if (warpT > 0) { const was = warpT; warpT = Math.max(0, warpT - dt); if (was > 0.45 && warpT <= 0.45 && warpTo) arrive(); }
     let want = null;
@@ -807,7 +815,7 @@
   const views = {
     menu: () => ({
       kicker: 'START', title: 'Menu',
-      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Resume'], ['cart', 'Achievements'], ['tcg', 'Open a card pack'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
+      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Link Tree'], ['cart', 'Achievements'], ['tcg', 'Open a card pack'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
         .map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join('') + '</div>'
     }),
     computer: () => ({
@@ -832,9 +840,11 @@
         ? '<div class="list">' + S.designs.map(d => `<${d.url ? `a href="${esc(d.url)}" target="_blank" rel="noopener"` : 'div'} class="item design">${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.name)}">` : ''}<h3>${esc(d.name)}</h3><p>${esc(d.text || '')}</p></${d.url ? 'a' : 'div'}>`).join('') + '</div>'
         : '<p class="empty">Brand designs coming soon.</p>'
     }),
-    resume: () => ({
-      kicker: 'RESUME', title: S.name,
-      body: `<div class="resume"><p>${esc(S.title)}. ${esc(S.intro)}</p><div class="btns"><a class="primary" href="${esc(S.links.resume)}" target="_blank" rel="noopener">Open resume</a><a href="mailto:${esc(S.email)}">Email me</a><a href="${esc(S.links.linkedin)}" target="_blank" rel="noopener">LinkedIn</a><a href="${esc(S.links.github)}" target="_blank" rel="noopener">GitHub</a></div><p class="small">${esc(S.email)}</p></div>`
+    resume: () => ({   // a pixel link tree pinned to the wall
+      kicker: 'LINK TREE', title: S.name,
+      body: `<div class="ltree"><img class="lt-av" alt="" src="${artOf('hero', sprArt('hero'))}"><p class="lt-role">${esc(S.title)}</p>
+        <div class="lt-links">${[['doc', 'Resume', S.links.resume, 1], ['mail', 'Email', 'mailto:' + S.email], ['in', 'LinkedIn', S.links.linkedin, 1], ['gh', 'GitHub', S.links.github, 1]]
+          .map(([ic, label, href, ext], i) => `<a class="lt-btn"${i ? '' : ' data-first'} href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}><img alt="" src="${ltIcon(ic)}"><span>${label}</span></a>`).join('')}</div></div>`
     }),
     cart: () => ({
       kicker: 'ACHIEVEMENTS', title: 'Timeline',
@@ -1155,6 +1165,16 @@
     { id: 'ur', name: 'Ultra Rare', mark: '★★' },
     { id: 'sr', name: 'Secret Rare', mark: '✦' }
   ];
+  // Tiny 12x12 pixel icons for the link tree buttons
+  function ltIcon(kind) {
+    const key = 'lt-' + kind; if (artCache[key]) return artCache[key];
+    const c = document.createElement('canvas'); c.width = 12; c.height = 12; const g = c.getContext('2d');
+    if (kind === 'doc') { R(g, 2, 0, 7, 12, '#2a2733'); R(g, 3, 1, 5, 10, '#fffdf4'); R(g, 8, 2, 2, 10, '#2a2733'); R(g, 4, 3, 3, 1, '#d62d20'); for (let y = 5; y < 10; y += 2) R(g, 4, y, 3, 1, '#8a8478'); }
+    else if (kind === 'mail') { R(g, 0, 2, 12, 9, '#2a2733'); R(g, 1, 3, 10, 7, '#fffdf4'); for (let k = 0; k < 5; k++) { R(g, 1 + k, 3 + k, 1, 1, '#d62d20'); R(g, 10 - k, 3 + k, 1, 1, '#d62d20'); } }
+    else if (kind === 'in') { R(g, 0, 0, 12, 12, '#0a66c2'); R(g, 2, 2, 2, 2, '#fff'); R(g, 2, 5, 2, 5, '#fff'); R(g, 5, 5, 2, 5, '#fff'); R(g, 7, 5, 2, 1, '#fff'); R(g, 8, 6, 2, 4, '#fff'); }
+    else { R(g, 1, 1, 10, 10, '#24292f'); R(g, 0, 3, 12, 6, '#24292f'); R(g, 3, 0, 6, 12, '#24292f'); R(g, 3, 3, 6, 4, '#fff'); R(g, 2, 2, 1, 2, '#fff'); R(g, 9, 2, 1, 2, '#fff'); R(g, 4, 4, 1, 1, '#24292f'); R(g, 7, 4, 1, 1, '#24292f'); R(g, 5, 7, 2, 3, '#fff'); }
+    return artCache[key] = c.toDataURL();
+  }
   const artCache = {};
   function artOf(key, paint) {
     if (artCache[key]) return artCache[key];
