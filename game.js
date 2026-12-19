@@ -325,7 +325,7 @@
   let bumpT = 0; function bump() { if (bumpT <= 0) { SFX('bump'); buzz(25); } bumpT = 0.25; }
   // Leaving the room: a white flash like an old handheld RPG door, then a new area. The new area is a placeholder for now.
   let scene = 'room', warpT = 0, warpTo = null;
-  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm....W', 'W.........W', 'W...WW....W', 'W.WWWWWWW.W', 'W.WWWWWWW.W', 'W.WWWWWWW.W', 'W.WWWWWWW.W', 'WWWWWWWWWWW'];   // a dancer at (4-5,3), a big TV in rows 4-7
+  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm....W', 'W.........W', 'W.........W', 'W...WW....W', 'W.........W', 'W.......WWW', 'W.........W', 'WWWWWWWWWWW'];   // the dancer at (4-5,4), a boombox at (8-9,6)
   if (/[?&]test\b/.test(location.search)) Object.defineProperty(window, '__scene', { get: () => scene });
   function warp(to) { if (warpT > 0) return; warpTo = to; warpT = 0.9; SFX('warp'); }
   function arrive() {
@@ -334,30 +334,16 @@
     hero.px = hero.x; hero.py = hero.y; if (!dlg.hidden) dlg.hidden = true;
     rickroll(scene === 'out');
   }
-  // Surprise: the next room plays the official music video on a big TV while a pixel dancer does the two-step.
-  // iPhone won't start a video with sound by itself, so there it waits for a tap on the TV's play button.
-  const TVR = { x: 38, y: 70, w: 100, h: 56 };   // the TV glass, in room pixels
-  const tvEl = document.createElement('div'); tvEl.className = 'tv'; tvEl.hidden = true; stage.appendChild(tvEl);
-  let rollT = 0;
+  // Surprise: the next room plays a 30-second preview of the song (Apple's official iTunes preview, same as the walkman)
+  // while a pixel dancer does the two-step on a light-up floor.
   function rickroll(on) {
-    if (on) {
-      if (song.playing) song.stop(); if (music.playing && music.stop) music.stop();
-      tvEl.innerHTML = '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0&start=0" title="Music video" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-      rollT = 0;
-    } else tvEl.innerHTML = '';
-    tvPos = ''; placeTV();
-  }
-  let tvPos = '';
-  function placeTV() {
-    const show = scene === 'out' && warpT <= 0 && !!tvEl.firstChild, s = cv.offsetWidth / VW;
-    const key = show ? [cv.offsetLeft, cv.offsetTop, s].join(',') : 'off'; if (key === tvPos) return; tvPos = key;
-    tvEl.hidden = !show; if (!show) return;
-    Object.assign(tvEl.style, { left: cv.offsetLeft + TVR.x * s + 'px', top: cv.offsetTop + TVR.y * s + 'px', width: TVR.w * s + 'px', height: TVR.h * s + 'px' });
+    if (on) { if (song.playing) song.stop(); if (music.playing && music.stop) music.stop(); roll.play(); }
+    else roll.stop();
   }
   // A generic dancer: wavy brown hair, beige trench coat, the side-to-side two-step with bent arms (about 113 beats a minute)
   function drawDancer(c, t) {
     const beat = t * 113 / 60, f = Math.floor(beat) % 4, side = f === 1 ? -1 : f === 3 ? 1 : 0, bob = f % 2 ? 1 : 0;
-    const X = 4 * T + 8 + side * 2, Y = 3 * T + 15;   // feet line, centered between the two mats
+    const X = 4 * T + 8 + side * 2, Y = 4 * T + 15;   // feet line, centered on the dance floor
     shadow(c, X - 6, Y, 13, 2);
     // legs: step out to the side on the off-beats
     R(c, X - 4 + side, Y - 7, 3, 7, '#2a2733'); R(c, X + 1 + side, Y - 7, 3, 7, '#2a2733');
@@ -380,16 +366,26 @@
     for (let i = 0; i < 2; i++) { const p = (t * 0.7 + i / 2) % 1, nx = X + 8 + i * 4 + p * 6, ny = cy - 4 - p * 14; c.globalAlpha = 1 - p; R(c, nx, ny, 1, 4, '#ffd54f'); R(c, nx - 2, ny + 3, 2, 2, '#ffd54f'); R(c, nx + 1, ny, 2, 1, '#ffd54f'); c.globalAlpha = 1; }
   }
   const bgOut = document.createElement('canvas'); bgOut.width = COLS * T; bgOut.height = ROWS * T;
-  (function paintOut() {   // placeholder: plain tiles, a sign, and the red mat back to the room
+  (function paintOut() {   // a bright party room: sunny walls, warm checker floor, bunting, and the red mat back to the room
     const c = bgOut.getContext('2d');
     R(c, 0, 0, bgOut.width, bgOut.height, '#0f0c14');
-    for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) R(c, x * T, y * T, T, T, (x + y) % 2 ? '#3a3550' : '#433d5c');
-    MAP_OUT[1].split('').forEach((ch, x) => { if (ch === 'm') { box(c, x * T, T + 3, T, 10, '#c62828'); R(c, x * T + 1, T + 4, 14, 1, '#ef5350'); R(c, x * T + 3, T + 7, 10, 1, '#8e1c1c'); R(c, x * T + 3, T + 10, 10, 1, '#8e1c1c'); } });
-    const tv = { x: 38, y: 70, w: 100, h: 56 };   // matches TVR: a big TV on a low stand
-    box(c, tv.x - 4, tv.y - 4, tv.w + 8, tv.h + 8, '#1d1b26'); R(c, tv.x - 3, tv.y - 3, tv.w + 6, 1, '#3a3748');
-    R(c, tv.x, tv.y, tv.w, tv.h, '#0b0a10'); R(c, tv.x + tv.w - 8, tv.y + tv.h + 1, 3, 1, '#ff4040');
-    box(c, 2 * T, 8 * T - 4, 7 * T, 4, '#5a4632');
+    R(c, T, 0, (COLS - 2) * T, T, '#8fd3ff'); R(c, T, T - 3, (COLS - 2) * T, 3, '#ffffff');                     // sky-blue back wall + white trim
+    for (let i = 0; i < 4; i++) { const x = T + 10 + i * 38; box(c, x, 2, 14, 10, '#ffffff'); R(c, x + 2, 4, 10, 6, i % 2 ? '#ffe082' : '#b3e5fc'); }   // little windows
+    for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) R(c, x * T, y * T, T, T, (x + y) % 2 ? '#ffe9b0' : '#fff6d8');
+    const flags = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb'];
+    for (let x = T; x < (COLS - 1) * T; x += 8) { const sag = Math.round(Math.sin((x - T) / ((COLS - 2) * T) * Math.PI) * 3); R(c, x, T + sag, 8, 1, '#5d4037'); for (let k = 0; k < 4; k++) R(c, x + 1 + k / 2, T + 1 + sag + k, 6 - k, 1, flags[(x / 8) % 5]); }
+    MAP_OUT[1].split('').forEach((ch, x) => { if (ch === 'm') { box(c, x * T, T, T, T, '#c62828'); [4, 8, 12].forEach(yy => R(c, x * T + 3, T + yy, 10, 1, '#8e1c1c')); } });
   })();
+  // light-up dance floor under the dancer (cols 3-6, rows 3-5) and a bouncing boombox
+  function drawParty(c, t) {
+    const beat = Math.floor(t * 113 / 60), cols = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb', '#ff9100'];
+    for (let y = 3; y <= 5; y++) for (let x = 3; x <= 6; x++) { box(c, x * T, y * T, T, T, cols[(x * 3 + y * 5 + beat) % 6]); R(c, x * T + 2, y * T + 2, 4, 1, 'rgba(255,255,255,.6)'); }
+    const bx = 8 * T + 2, by = 6 * T + 2, b = beat % 2;
+    shadow(c, bx, by + 13, 28, 2);
+    box(c, bx, by + 2, 28, 12, '#37474f'); R(c, bx + 6, by - 1, 16, 2, '#263238'); R(c, bx + 9, by + 3, 10, 3, '#80deea');
+    for (const sx of [bx + 2, bx + 19]) { box(c, sx - b, by + 6 - b, 7 + b * 2, 7 + b * 2, '#212121'); R(c, sx + 2, by + 8, 3, 3, '#ffd740'); }
+    for (let i = 0; i < 3; i++) { const p = (t * 0.9 + i / 3) % 1; c.globalAlpha = 1 - p; R(c, bx + 6 + i * 7, by - 4 - p * 10, 2, 2, cols[(i + beat) % 6]); c.globalAlpha = 1; }
+  }
 
   // ---------- Quick captions (never block, never need a click) ----------
   const dlg = document.getElementById('dialog'), dlgText = document.getElementById('dialogText');
@@ -833,7 +829,7 @@
     ctx.drawImage(scene === 'out' ? bgOut : bg, 0, 0);
     const list = [];
     if (scene === 'room') for (const o of objects) list.push({ z: (o.y + o.h) * T - (o.wall || o.behind ? 100 : 0), f: () => o.draw(ctx, t) });
-    if (scene === 'out') list.push({ z: 4 * T, f: () => drawDancer(ctx, t) });
+    if (scene === 'out') { list.push({ z: -1, f: () => drawParty(ctx, t) }); list.push({ z: 5 * T, f: () => drawDancer(ctx, t) }); }
     if (sleepT > 0) {
       const bed = objects.find(o => o.id === 'bed'), bx = bed.x * T - 4, by = bed.y * T - 8;
       list.push({ z: (bed.y + bed.h) * T + 0.2, f: () => {
@@ -890,7 +886,7 @@
   }
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt); draw(now / 1000); placeStream(); placeTV();
+    update(dt); draw(now / 1000); placeStream();
     requestAnimationFrame(loop);
   }
 
@@ -1250,6 +1246,19 @@
     stop() { this.playing = false; music.playing = false; if (this.audio) this.audio.pause(); setNP(null); document.getElementById('npSkip').hidden = false; }
   };
   song.lookup();
+  // The secret room's song: found the same way as the walkman's (iTunes preview), looped, started the moment you arrive.
+  // iPhone only lets audio start from a tap, so the first tap or key press anywhere quietly unlocks this player.
+  const roll = {
+    info: { title: 'Never Gonna Give You Up', artist: 'Rick Astley' }, src: '', audio: new Audio(), unlocked: false, lookup: song.lookup,
+    unlock() { if (this.unlocked) return; const a = this.audio; a.loop = true; a.muted = true;
+      if (this.src && a.src !== this.src) a.src = this.src;
+      const p = a.play(); if (p && p.then) p.then(() => { if (scene !== 'out') a.pause(); a.muted = false; this.unlocked = true; }).catch(() => { a.muted = false; }); else { a.muted = false; this.unlocked = true; } },
+    play() { const go = () => { if (scene !== 'out' || !this.src) return; const a = this.audio; a.muted = false; if (a.src !== this.src) a.src = this.src; a.currentTime = 0; a.play().catch(() => {}); };
+      if (this.src) go(); else this.lookup().then(go); },
+    stop() { this.audio.pause(); }
+  };
+  roll.lookup().then(src => { if (src && !roll.audio.src) roll.audio.src = src; });
+  ['pointerdown', 'touchend', 'keydown'].forEach(ev => addEventListener(ev, () => roll.unlock(), { capture: true, passive: true }));
   const dockEl = document.getElementById('dock');
   const dock = {
     url: embedUrl(S.playlist && S.playlist.url), open: false,

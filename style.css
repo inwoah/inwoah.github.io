@@ -328,7 +328,3 @@ body.pad-port .ss button{position:relative}body.pad-port .ss button::after{conte
 .dz-ph:first-child{grid-column:span 2;aspect-ratio:3/2}
 .dz-ph.navsel{box-shadow:none !important}
 
-/* The next room's TV: the music video sits exactly on the pixel TV's glass */
-.tv{position:absolute;z-index:1;background:#000;line-height:0}
-.tv[hidden]{display:none}
-.tv iframe{width:100%;height:100%;border:0;display:block}
