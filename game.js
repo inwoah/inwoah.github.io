@@ -126,7 +126,7 @@
         R(c, X + 1, top + 1, W - 2, 5, '#ffffff'); R(c, X + 2, top + 2, W - 4, 1, '#f1f1ee'); R(c, X, top + 6, W, 1, OUT);
         R(c, X + 1, top + 7, W - 2, bot - top - 8, '#ffffff');   // plain white back
       } },
-    { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A resume is pinned to the wall.', '@resume'],
+    { id: 'resume', x: 4, y: 1, w: 1, h: 1, wall: true, say: ['A link tree is pinned to the wall.', '@resume'],
       draw(c) {
         const X = this.x * T + 2, Y = 6;
         R(c, X + 2, Y + 2, 13, 17, 'rgba(40,30,60,.25)');
@@ -146,10 +146,7 @@
         { const arm = (x, y, w, h) => { R(c, x, y, w, h, '#c4c4bc'); R(c, x + 1, y + 1, w - 2, h - 2, '#ffffff'); };
           arm(X - 9, Y - 2, 9, 3); arm(X - 7, Y - 9, 4, 8); arm(X - 6, Y - 9, 10, 3); }
         sb(c, X - 11, Y - 22, 38, 15, '#f6f6f2', '#ffffff', '#cfcfc7');
-        const on = Math.floor(t * 2) % 2;
-        R(c, X - 9, Y - 20, 34, 10, '#1e6f9f'); R(c, X - 9, Y - 20, 34, 3, '#3a9fd6');
-        for (let i = 0; i < 2; i++) R(c, X - 6, Y - 16 + i * 3, 4 + ((i * 5 + Math.floor(t * 3)) % 9), 1, i && on ? '#1e6f9f' : '#c9f1ff');
-        R(c, X + 10, Y - 16, 12, 5, '#2a5f8a'); R(c, X + 11, Y - 15, 4, 1, '#7fd0ff'); R(c, X + 11, Y - 13, 9, 1, '#7fd0ff');   // a second window open, since there's room
+        paintStream(t); c.drawImage(streamCv, X - 9, Y - 20, 34, 10);   // a live stream; a finer-grained copy sits on top of this in the room (see placeStream)
         R(c, X + 2, Y + 1, 28, 6, '#2f5fb8'); R(c, X + 2, Y + 1, 28, 1, '#4a78cc');   // blue desk pad
         box(c, X + 5, Y + 2, 16, 4, '#6f9be8'); R(c, X + 6, Y + 3, 14, 1, '#4a78cc');  // blue keyboard
         box(c, X + 23, Y + 2, 4, 4, '#6f9be8');
@@ -179,7 +176,7 @@
         R(c, X + 5, Y + 3, 1, 10, '#9aa0b0');
         for (let i = 0; i < 4; i++) { R(c, X + 4, Y + 3 + i * 3, 3, 1, i % 2 ? '#3f73d9' : '#e53935'); R(c, i % 2 ? X + 7 : X + 2, Y + 3 + i * 3, 3, 1, '#c9ccd6'); }
       } },
-    { id: 'printer', x: 3, y: 6, w: 1, h: 1, say: ['A Snapmaker U1. Pick something to print.', '@printer'],
+    { id: 'printer', x: 3, y: 5, w: 1, h: 1, say: ['A Snapmaker U1. Pick something to print.', '@printer'],
       draw(c, t) {   // boxy multi-toolhead 3D printer: dark frame, glass sides, spools on the side
         const X = this.x * T, TY = this.y * T;   // sits on the far end of the card table
         const Y = TY + 1;
@@ -192,7 +189,7 @@
         box(c, X + 13, Y - 12, 4, 6, '#ffd54f'); R(c, X + 14, Y - 10, 2, 2, '#b8860b');                                      // spool on the side
         R(c, X + 1, Y - 2, 13, 1, '#3a3d48'); if (Math.floor(t * 2) % 2) R(c, X + 11, Y - 2, 2, 1, '#7CFC9A');
       } },
-    { id: 'table', x: 1, y: 6, w: 2, h: 1, say: ['A booster box. Feeling lucky?', '@tcg'],
+    { id: 'table', x: 1, y: 5, w: 2, h: 1, say: ['A booster box. Feeling lucky?', '@tcg'],
       draw(c, t) {
         const X = this.x * T, Y = this.y * T;
         shadow(c, X + 2, Y + 15, 46, 3);   // long table: card roller on the left, the 3D printer on the right end
@@ -226,7 +223,7 @@
         R(c, x + 1, y, 1, 1, '#3a3a48'); R(c, x, y + 1, 3, 2, '#ff7043'); R(c, x + 1, y + 1, 1, 1, '#ffd54f'); R(c, x, y + 3, 3, 1, '#3a3a48');   // lava lamp
         R(c, x, y + 6, 3, 1, '#e53935'); R(c, x, y + 7, 3, 2, '#ffd54f'); R(c, x + 1, y + 8, 1, 1, '#2e9e4f');                                  // Brazil cup
         R(c, x, y + 12, 1, 1, '#1d1a26'); R(c, x, y + 13, 1, 1, '#9b59d0'); R(c, x + 2, y + 12, 1, 1, '#1d1a26'); R(c, x + 2, y + 13, 1, 1, '#ffffff');   // figures
-        R(c, x, y + 17, 2, 3, '#3fbf5f'); R(c, x + 2, y + 16, 1, 4, '#9b59d0');                                                              // notebook + crayon
+        R(c, x, y + 17, 2, 3, '#3fbf5f'); R(c, x, y + 17, 2, 1, '#e53935'); R(c, x + 2, y + 16, 1, 1, '#1e6fd9'); R(c, x + 2, y + 17, 1, 2, '#2e9e4f'); R(c, x + 2, y + 19, 1, 1, '#1e6fd9');                                                              // notebook + crayon
         R(c, x, y + 23, 3, 1, '#1d1a26'); R(c, x, y + 24, 3, 1, '#f6c9a0'); R(c, x, y + 25, 3, 1, '#1f8a80');                               // chibi figure
       } },
     { id: 'walkman', x: COLS - 1, y: 5, w: 1, h: 1, behind: true, hit: [(COLS - 1) * T - 10, 5 * T, 10, T], say: ['A pink cassette player with headphones.', '@walkman'],
@@ -239,7 +236,7 @@
   ];
 
   // A second wardrobe right next to the first one.
-  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: 7, w: 1, px: c1.px - c1.pw }); }
+  { const c1 = objects.find(o => o.id === 'closet'); objects.push({ ...c1, id: 'closet2', x: 7, w: 1, px: c1.px - c1.pw, say: ['Empty for now. Designs coming soon!'] }); }
   const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
   const walkable = (x, y) => {
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
@@ -325,7 +322,7 @@
         if (!dlg.hidden) dlg.hidden = true;
     startMove(hero, nx, ny);
   }
-  let bumpT = 0; function bump() { if (bumpT <= 0) SFX('bump'); bumpT = 0.25; }
+  let bumpT = 0; function bump() { if (bumpT <= 0) { SFX('bump'); buzz(25); } bumpT = 0.25; }
   // Leaving the room: a white flash like an old handheld RPG door, then a new area. The new area is a placeholder for now.
   let scene = 'room', warpT = 0, warpTo = null;
   const MAP_OUT = ['WWWWWWWWWWW', 'W...mm....W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'W.........W', 'WWWWWWWWWWW'];
@@ -352,8 +349,14 @@
   const dlg = document.getElementById('dialog'), dlgText = document.getElementById('dialogText');
   let captionTimer = null;
   function caption(text) {
-    dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done');
+    dlgText.textContent = text; dlg.hidden = false; dlg.classList.remove('done'); fitDialog();
     clearTimeout(captionTimer);   // stays up until A closes it (or you walk away)
+  }
+  // The text box keeps one size (the size Komi's line uses); longer lines shrink their text to fit inside it.
+  function fitDialog() {
+    dlgText.style.fontSize = ''; const room = dlg.clientHeight - parseFloat(getComputedStyle(dlg).paddingTop) * 2;
+    let f = parseFloat(getComputedStyle(dlgText).fontSize);
+    while (dlgText.scrollHeight > room + 1 && f > 6) { f -= 0.5; dlgText.style.fontSize = f + 'px'; }
   }
   const talking = () => false;
 
@@ -437,6 +440,7 @@
     else if (['e', 'z', 'enter', ' '].includes(k)) { e.preventDefault(); if (!e.repeat) interact(); }
     else if (k === 'x' || k === 'shift') running = true;
   });
+  let holdY = null;
   const mKeys = [];   // arrows held while a pop-up is open (hold to keep scrolling)
   addEventListener('keyup', e => { const k = e.key.toLowerCase(); { const d = keyDir[k]; if (d && mKeys.includes(d)) mKeys.splice(mKeys.indexOf(d), 1); } if (k === 'x' || k === 'shift') running = false; const d = keyDir[k]; if (d && keysDown.includes(d)) keysDown.splice(keysDown.indexOf(d), 1); });
 
@@ -451,7 +455,14 @@
   // ---------- Input: on-screen handheld controls (touch) ----------
   const padEl = document.getElementById('pad'), dpad = document.getElementById('dpad');
   let running = false;
-  const buzz = () => { if (navigator.vibrate) navigator.vibrate(8); };
+  // Haptic tick: Android vibrates; iPhone (iOS 18+) has no vibrate API, but toggling a hidden "switch" checkbox
+  // through its label plays the system's light haptic. Only used with the touch controls.
+  const hapLabel = (() => { const l = document.createElement('label'), i = document.createElement('input');
+    i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; l.setAttribute('aria-hidden', 'true');
+    l.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    l.appendChild(i); l.addEventListener('click', e => e.stopPropagation()); i.addEventListener('click', e => e.stopPropagation());
+    document.body.appendChild(l); return l; })();
+  const buzz = (ms = 8) => { if (!document.body.classList.contains('pad-on')) return; if (navigator.vibrate) navigator.vibrate(ms); else hapLabel.click(); };
   function dpadAt(e) {
     const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     if (Math.hypot(dx, dy) < r.width * 0.12) return null;
@@ -623,12 +634,12 @@
             R(c, x, 6 + (i % 2) * 2, 8, 3, '#1d1a26'); R(c, x, 9 + (i % 2) * 2, 8, 6, '#f6c9a0'); R(c, x + 2, 11 + (i % 2) * 2, 1, 2, OUT); R(c, x + 5, 11 + (i % 2) * 2, 1, 2, OUT);
             R(c, x + 1, 15 + (i % 2) * 2, 6, 7, top); R(c, x + 1, 15 + (i % 2) * 2, 6, 1, '#d0b0e8'); R(c, x + 1, 22 + (i % 2) * 2, 2, 4, '#2a2733'); R(c, x + 5, 22 + (i % 2) * 2, 2, 4, '#2a2733'); });
           R(c, 2, 28, 28, 2, '#9b59d0'); R(c, 15, 1, 2, 2, '#e05fa8'); R(c, 14, 2, 4, 1, '#e05fa8'); } },
-      { n: 'Notebook & crayon', f: 'Green notebook, giant crayon.', d(c) {
-          R(c, 3, 7, 18, 22, '#3fbf5f'); R(c, 3, 7, 3, 22, '#2a8a43'); R(c, 7, 8, 13, 1, '#7fe09a');
-          for (let y = 9; y < 28; y += 3) R(c, 4, y, 1, 1, '#d8d8d0');
-          [[12, 13], [10, 16], [14, 16], [12, 19]].forEach(([x, y]) => R(c, x, y, 2, 2, '#2a8a43'));
-          for (let i = 0; i < 16; i++) R(c, 16 + Math.round(i * 0.6), 28 - i * 1.5, 5, 2, i > 12 ? '#ffd54f' : '#9b59d0');
-          R(c, 25, 4, 2, 2, '#7a3fb0'); } },
+      { n: 'Notebook & crayon', f: 'Green notebook, giant crayon.', d(c) {   // green notebook, red spiral across the top, red chair on the cover
+          R(c, 3, 8, 18, 21, '#3fbf5f'); R(c, 3, 27, 18, 2, '#2a8a43'); R(c, 19, 8, 2, 21, '#2a8a43');
+          for (let x = 5; x < 19; x += 3) { R(c, x, 5, 2, 5, '#e53935'); R(c, x, 5, 2, 1, '#ff8a80'); }
+          R(c, 8, 11, 8, 7, '#d32f2f'); R(c, 9, 12, 6, 1, '#ef5350'); R(c, 6, 14, 2, 7, '#c62828'); R(c, 16, 14, 2, 7, '#c62828'); R(c, 8, 17, 8, 3, '#ef5350'); R(c, 6, 21, 2, 3, '#8e1b1b'); R(c, 16, 21, 2, 3, '#8e1b1b');   // armchair
+          for (let i = 0; i < 16; i++) R(c, 18 + Math.round(i * 0.5), 28 - i * 1.5, 5, 2, i < 3 || i > 11 ? '#1e6fd9' : '#2e9e4f');
+          R(c, 27, 3, 2, 3, '#0d47a1'); } },
       { n: 'Akali chibi', f: 'League of Legends figure.', d(c) {   // chibi ninja: high ponytail, face mask, teal outfit, curved blade
           R(c, 9, 4, 14, 5, '#1d1a26'); R(c, 20, 1, 4, 5, '#1d1a26'); R(c, 23, 4, 3, 7, '#1d1a26');
           R(c, 8, 7, 16, 10, '#f6c9a0'); R(c, 8, 7, 16, 2, '#1d1a26'); R(c, 8, 7, 2, 6, '#1d1a26');
@@ -650,7 +661,7 @@
     const api = { open: false, items,
       start() {
         api.open = true; modalOpen = true; held = null; keysDown.length = 0; SFX('menu'); sel = 0;
-        el.innerHTML = `<div class="pgrid">${items.map((it, i) => `<div class="kcard pcard${i === sel ? ' sel' : ''}" data-i="${i}" title="${esc(it.f)}"><canvas width="34" height="34"></canvas><span>${esc(it.n)}</span><small>${esc(it.f)}</small></div>`).join('')}</div>
+        el.innerHTML = `<div class="pgrid">${items.map((it, i) => `<div class="kcard pcard${i === sel ? ' sel' : ''}" data-i="${i}" title="${esc(it.f)}"><canvas width="34" height="34"></canvas><span>${esc(it.n)}</span></div>`).join('')}</div>
           <p class="pk-hint">B to close</p><button type="button" class="pk-x" aria-label="Close">✕</button>`;
         el.querySelectorAll('.pcard canvas').forEach((cv, i) => cv.getContext('2d').drawImage(art(items[i]), 0, 0));
         el.querySelectorAll('.pcard').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sel = +b.dataset.i; api.paint(); }));
@@ -681,7 +692,7 @@
     }
     if (modalOpen && !modal.hidden && !navItems().length) {   // timeline etc: hold up/down to keep scrolling
       const dy = mKeys.length ? DV[mKeys[mKeys.length - 1]][1] : held ? held.dy : 0;
-      if (dy) sheet.scrollTop += dy * 220 * dt;
+      if (dy) { if (holdY == null || Math.abs(holdY - sheet.scrollTop) > 2) holdY = sheet.scrollTop; holdY = Math.min(sheetMax(), Math.max(0, holdY + dy * 410 * dt)); sheet.scrollTop = holdY; } else holdY = null;   // keep the fraction between frames so it glides instead of stuttering
     }
     if (warpT > 0) { const was = warpT; warpT = Math.max(0, warpT - dt); if (was > 0.45 && warpT <= 0.45 && warpTo) arrive(); }
     let want = null;
@@ -702,6 +713,68 @@
   function puff(a) {
     const [dx, dy] = DV[a.dir];
     dust.push({ x: a.fx * T + 8 - dx * 4 + (Math.random() * 4 - 2), y: a.fy * T + 15 - dy * 2, life: 0.35 });
+  }
+  // ---------- The monitor: a tiny livestream (generic streamer + "SWARM IT!" caption, chat scrolling up) ----------
+  // Drawn at 4x the room's pixel density on its own canvas, laid exactly over the monitor glass, so the caption can be read.
+  const SK = 4, SW = 34 * SK, SH = 10 * SK;
+  const streamCv = document.createElement('canvas'); streamCv.width = SW; streamCv.height = SH;
+  const sg = streamCv.getContext('2d'); sg.imageSmoothingEnabled = false;
+  const streamEl = document.createElement('canvas'); streamEl.width = SW; streamEl.height = SH; streamEl.className = 'stream';
+  streamEl.setAttribute('aria-hidden', 'true'); stage.appendChild(streamEl);
+  const seg = streamEl.getContext('2d'); seg.imageSmoothingEnabled = false;
+  const GLYPH = { S: ['111', '100', '111', '001', '111'], W: ['10001', '10001', '10101', '10101', '01010'], A: ['010', '101', '111', '101', '101'],
+    R: ['110', '101', '110', '101', '101'], M: ['10001', '11011', '10101', '10001', '10001'], I: ['111', '010', '010', '010', '111'], T: ['111', '010', '010', '010', '010'], '!': ['1', '1', '1', '0', '1'], ' ': ['00'] };
+  function pixText(g, str, x, y, k, col, edge) {
+    const put = (ox, oy, colr) => { let cx = x + ox; for (const ch of str) { const gl = GLYPH[ch]; gl.forEach((row, ry) => [...row].forEach((b, rx) => { if (b === '1') R(g, cx + rx * k, y + oy + ry * k, k, k, colr); })); cx += (gl[0].length + 1) * k; } };
+    if (edge) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) put(dx, dy, edge);
+    put(0, 0, col);
+  }
+  let streamDrawn = -1;
+  function paintStream(t) {
+    const fr = Math.floor(t * 12); if (fr === streamDrawn) return; streamDrawn = fr;
+    const g = sg, VWd = 100;
+    // the streamer's room: pale wall, a door, a framed binder page of trading cards, a dresser
+    R(g, 0, 0, VWd, SH, '#c9d2d8'); R(g, 62, 0, 22, 26, '#e4e8ea'); R(g, 62, 0, 1, 26, '#b4bcc2'); R(g, 72, 0, 1, 26, '#c3cacf');
+    R(g, 84, 0, 16, SH, '#2c2f36'); R(g, 86, 22, 12, 8, '#4a4e57'); R(g, 0, 32, VWd, 8, '#d9d4c8');
+    R(g, 6, 7, 20, 22, '#1b1b20'); R(g, 7, 8, 18, 20, '#f4f1e6');
+    const cc = ['#e57373', '#64b5f6', '#81c784', '#ffd54f', '#ba68c8', '#4db6ac'];
+    for (let yy = 0; yy < 6; yy++) for (let xx = 0; xx < 5; xx++) R(g, 8 + xx * 3.4, 9 + yy * 3, 3, 2, cc[(xx * 7 + yy * 3) % 6]);
+    R(g, 3, 24, 22, 16, '#22242b');   // gaming chair back
+    // a generic streamer: shaggy two-tone blond hair, dark headset with a red cup, white tee, leaning toward the mic
+    const bob = Math.round(Math.sin(t * 2.2) * 1);
+    const hx = 38, hy = 9 + bob;
+    R(g, hx - 6, hy + 16, 36, 16, '#f3f3f0'); R(g, hx - 6, hy + 16, 36, 2, '#dcdcd6');                     // shoulders
+    R(g, hx + 4, hy + 4, 18, 16, '#f0c8a8'); R(g, hx + 4, hy + 17, 18, 3, '#e2b090');                       // face
+    R(g, hx + 8, hy + 10, 4, 1, '#3a2a22'); R(g, hx + 15, hy + 10, 4, 1, '#3a2a22'); R(g, hx + 11, hy + 15, 5, 1, '#9a5a4a');
+    R(g, hx, hy - 2, 26, 9, '#d8c27a'); R(g, hx - 2, hy + 2, 6, 14, '#d8c27a'); R(g, hx + 22, hy + 3, 6, 10, '#cdb46a');   // hair
+    R(g, hx + 2, hy - 2, 10, 3, '#7a6448'); R(g, hx + 14, hy - 1, 8, 2, '#8a744f'); R(g, hx + 4, hy + 4, 3, 5, '#e8d696'); R(g, hx + 17, hy + 4, 4, 4, '#e8d696');
+    R(g, hx + 3, hy - 5, 22, 3, '#2a2a30'); R(g, hx, hy - 3, 4, 3, '#2a2a30'); R(g, hx - 3, hy + 3, 5, 8, '#c62828'); R(g, hx - 2, hy + 4, 3, 6, '#2a2a30');   // headset
+    R(g, hx + 21, hy + 18, 2, 10, '#1b1b20'); R(g, hx + 18, hy + 14, 6, 5, '#30333b');                    // mic on an arm
+    // caption
+    R(g, 0, 0, 13, 5, 'rgba(0,0,0,.45)'); R(g, 1, 1, 3, 3, (fr >> 3) % 2 ? '#ff3b3b' : '#a01818'); R(g, 5, 2, 7, 1, '#ffffff');   // LIVE badge
+    pixText(g, 'SWARM IT!', 24, 28, 2, '#ffe14d', '#1a1420');
+    // chat, scrolling up: colored names, gray messages, the odd emote
+    R(g, VWd, 0, SW - VWd, SH, '#18181b'); R(g, VWd, 0, 1, SH, '#2f2f35');
+    const names = ['#ff4f9a', '#4fc3ff', '#9cff57', '#ffb74d', '#b388ff', '#ff6e6e', '#64ffda'];
+    const lh = 5, off = (t * 9) % lh, first = Math.floor(t * 9 / lh), base = SH - 6 - lh;   // newest message enters at the bottom and pushes the rest up
+    for (let i = 0; i < 10; i++) {
+      const n = first - i, y = Math.round(base - i * lh + (lh - off)); if (y > SH - 6 || y < -lh) continue;
+      const nw = 5 + (n * 7) % 6, mw = 4 + (n * 13) % 16;
+      R(g, VWd + 3, y, nw, 2, names[n % names.length]);
+      if (n % 5 === 2) { R(g, VWd + 4 + nw, y - 1, 4, 4, '#ffd54f'); R(g, VWd + 5 + nw, y, 1, 1, '#3a2a22'); R(g, VWd + 7 + nw, y, 1, 1, '#3a2a22'); }
+      else R(g, VWd + 4 + nw, y, Math.min(mw, SW - VWd - nw - 6), 2, '#c8c8d0');
+    }
+    R(g, VWd + 1, SH - 5, SW - VWd - 2, 5, '#26262c'); R(g, VWd + 3, SH - 3, 12, 1, '#55555e');           // the chat box
+    seg.clearRect(0, 0, SW, SH); seg.drawImage(streamCv, 0, 0);
+  }
+  let streamPos = '';
+  function placeStream() {
+    const show = scene === 'room' && warpT <= 0 && !gameEl.hidden;
+    const comp = objects.find(o => o.id === 'computer'), s = cv.offsetWidth / VW;
+    const key = show ? [cv.offsetLeft, cv.offsetTop, s].join(',') : 'off'; if (key === streamPos) return; streamPos = key;
+    streamEl.hidden = !show; if (!show) return;
+    const X = (comp.ox ?? comp.x) * T, Y = comp.y * T + 5;
+    Object.assign(streamEl.style, { left: cv.offsetLeft + (X - 9) * s + 'px', top: cv.offsetTop + (Y - 20) * s + 'px', width: 34 * s + 'px', height: 10 * s + 'px' });
   }
   function draw(t) {
     const hx = hero.px * T + 8, hy = hero.py * T + 8;
@@ -767,7 +840,7 @@
   }
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt); draw(now / 1000);
+    update(dt); draw(now / 1000); placeStream();
     requestAnimationFrame(loop);
   }
 
@@ -807,7 +880,7 @@
   const views = {
     menu: () => ({
       kicker: 'START', title: 'Menu',
-      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Resume'], ['cart', 'Achievements'], ['tcg', 'Open a card pack'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
+      body: '<div class="menu">' + [['computer', 'Projects'], ['resume', 'Link Tree'], ['cart', 'Achievements'], ['tcg', 'Open a card pack'], ['camera', 'Videos'], ['closet', 'Designs'], ['music', 'Music on / off'], ['classic', 'Classic view']]
         .map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join('') + '</div>'
     }),
     computer: () => ({
@@ -829,12 +902,15 @@
     closet: () => ({
       kicker: 'CLOSET', title: "What I've designed",
       body: S.designs.length
-        ? '<div class="list">' + S.designs.map(d => `<${d.url ? `a href="${esc(d.url)}" target="_blank" rel="noopener"` : 'div'} class="item design">${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.name)}">` : ''}<h3>${esc(d.name)}</h3><p>${esc(d.text || '')}</p></${d.url ? 'a' : 'div'}>`).join('') + '</div>'
+        ? S.designs.map(d => `<div class="dz"><h3>${esc(d.name)}</h3>${d.text ? `<p>${esc(d.text)}</p>` : ''}<div class="dz-grid">${(d.images || []).map((src, i) =>
+            `<a class="dz-ph"${i ? '' : ' data-first'} href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(d.name)} photo ${i + 1}" loading="lazy"></a>`).join('')}</div></div>`).join('')
         : '<p class="empty">Brand designs coming soon.</p>'
     }),
-    resume: () => ({
-      kicker: 'RESUME', title: S.name,
-      body: `<div class="resume"><p>${esc(S.title)}. ${esc(S.intro)}</p><div class="btns"><a class="primary" href="${esc(S.links.resume)}" target="_blank" rel="noopener">Open resume</a><a href="mailto:${esc(S.email)}">Email me</a><a href="${esc(S.links.linkedin)}" target="_blank" rel="noopener">LinkedIn</a><a href="${esc(S.links.github)}" target="_blank" rel="noopener">GitHub</a></div><p class="small">${esc(S.email)}</p></div>`
+    resume: () => ({   // a pixel link tree pinned to the wall
+      kicker: 'LINK TREE', title: S.name,
+      body: `<div class="ltree"><img class="lt-av" alt="" src="${artOf('hero', sprArt('hero'))}"><p class="lt-role">${esc(S.title)}</p>
+        <div class="lt-links">${[['doc', 'Resume', S.links.resume, 1], ['mail', 'Email', 'mailto:' + S.email], ['in', 'LinkedIn', S.links.linkedin, 1], ['gh', 'GitHub', S.links.github, 1], ['yt', 'YouTube', S.links.youtube, 1]]
+          .map(([ic, label, href, ext], i) => `<a class="lt-btn"${i ? '' : ' data-first'} href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}><img alt="" src="${ltIcon(ic)}"><span>${label}</span></a>`).join('')}</div></div>`
     }),
     cart: () => ({
       kicker: 'ACHIEVEMENTS', title: 'Timeline',
@@ -878,7 +954,7 @@
     placeModal();
     modal.hidden = false; modalOpen = true; held = null; keysDown.length = 0;
     document.getElementById('modalClose').focus({ preventScroll: true });
-    sheet.scrollTo(0, 0);   // always start at the top-left, never scrolled sideways
+    sheet.scrollTo(0, 0); unshift();   // always start at the top-left, never scrolled sideways
     navInit();
   }
   // ---------- D-pad navigation inside pop-ups: highlight a button or video, A opens it, B closes ----------
@@ -886,7 +962,17 @@
   const navItems = () => modal.hidden ? [] : [...document.getElementById('modalBody').querySelectorAll('[data-nav]')];
   function navPaint(scroll = true) {
     const items = navItems(); items.forEach((e, i) => e.classList.toggle('navsel', i === navIdx));
-    const e = items[navIdx]; if (e && scroll) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const e = items[navIdx]; if (e && scroll) scrollToEl(e);
+  }
+  // Scroll only the pop-up itself, never past its top or bottom. (scrollIntoView could also shift the page behind it
+  // on iPhone, which left a big blank gap above or below the list.)
+  const sheetMax = () => Math.max(0, sheet.scrollHeight - sheet.clientHeight);
+  function sheetTo(top, smooth = true) { sheet.scrollTo({ top: Math.min(sheetMax(), Math.max(0, top)), behavior: smooth ? 'smooth' : 'auto' }); unshift(); }
+  function unshift() { for (let n = sheet.parentElement; n; n = n.parentElement) { if (n.scrollTop) n.scrollTop = 0; if (n.scrollLeft) n.scrollLeft = 0; } if (scrollY || scrollX) scrollTo(0, 0); }
+  function scrollToEl(e) {
+    const s = sheet.getBoundingClientRect(), r = e.getBoundingClientRect(), pad = 14;
+    if (r.top < s.top + pad) sheetTo(sheet.scrollTop + r.top - s.top - pad);
+    else if (r.bottom > s.bottom - pad) sheetTo(sheet.scrollTop + r.bottom - s.bottom + pad);
   }
   function navInit() { const items = navItems(), f = items.findIndex(e => e.hasAttribute('data-first')); navIdx = items.length ? Math.max(0, f) : -1; navPaint(false); }
   function navMove(dx, dy) {
@@ -896,7 +982,7 @@
     items.forEach((e, i) => { if (i === navIdx) return; const r = e.getBoundingClientRect(), vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy;
       const along = dx ? vx * dx : vy * dy, perp = dx ? Math.abs(vy) : Math.abs(vx); if (along <= 4) return;
       const score = along + perp * 2.5; if (score < bestScore) { bestScore = score; best = i; } });
-    if (best < 0) { if (dy) sheet.scrollBy({ top: dy * 80, behavior: 'smooth' }); return true; }
+    if (best < 0) { if (dy) sheetTo(dy < 0 ? 0 : sheetMax()); return true; }   // at the first or last item: just settle at that end
     navIdx = best; SFX('tick'); navPaint(); return true;
   }
   function navActivate() { const e = navItems()[navIdx]; if (!e) return false; e.click(); return true; }
@@ -1145,6 +1231,17 @@
     { id: 'ur', name: 'Ultra Rare', mark: '★★' },
     { id: 'sr', name: 'Secret Rare', mark: '✦' }
   ];
+  // Tiny 12x12 pixel icons for the link tree buttons
+  function ltIcon(kind) {
+    const key = 'lt-' + kind; if (artCache[key]) return artCache[key];
+    const c = document.createElement('canvas'); c.width = 12; c.height = 12; const g = c.getContext('2d');
+    if (kind === 'doc') { R(g, 2, 0, 7, 12, '#2a2733'); R(g, 3, 1, 5, 10, '#fffdf4'); R(g, 8, 2, 2, 10, '#2a2733'); R(g, 4, 3, 3, 1, '#d62d20'); for (let y = 5; y < 10; y += 2) R(g, 4, y, 3, 1, '#8a8478'); }
+    else if (kind === 'mail') { R(g, 0, 2, 12, 9, '#2a2733'); R(g, 1, 3, 10, 7, '#fffdf4'); for (let k = 0; k < 5; k++) { R(g, 1 + k, 3 + k, 1, 1, '#d62d20'); R(g, 10 - k, 3 + k, 1, 1, '#d62d20'); } }
+    else if (kind === 'in') { R(g, 0, 0, 12, 12, '#0a66c2'); R(g, 2, 2, 2, 2, '#fff'); R(g, 2, 5, 2, 5, '#fff'); R(g, 5, 5, 2, 5, '#fff'); R(g, 7, 5, 2, 1, '#fff'); R(g, 8, 6, 2, 4, '#fff'); }
+    else if (kind === 'yt') { R(g, 0, 2, 12, 8, '#ff0000'); R(g, 1, 1, 10, 10, '#ff0000'); R(g, 0, 1, 1, 1, 'transparent'); R(g, 4, 3, 1, 6, '#fff'); R(g, 5, 4, 1, 4, '#fff'); R(g, 6, 4, 1, 4, '#fff'); R(g, 7, 5, 1, 2, '#fff'); R(g, 1, 1, 10, 1, '#ff0000'); }
+    else { R(g, 1, 1, 10, 10, '#24292f'); R(g, 0, 3, 12, 6, '#24292f'); R(g, 3, 0, 6, 12, '#24292f'); R(g, 3, 3, 6, 4, '#fff'); R(g, 2, 2, 1, 2, '#fff'); R(g, 9, 2, 1, 2, '#fff'); R(g, 4, 4, 1, 1, '#24292f'); R(g, 7, 4, 1, 1, '#24292f'); R(g, 5, 7, 2, 3, '#fff'); }
+    return artCache[key] = c.toDataURL();
+  }
   const artCache = {};
   function artOf(key, paint) {
     if (artCache[key]) return artCache[key];

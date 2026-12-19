@@ -281,3 +281,49 @@ body.pad-on .grab{display:none}
 .shelfv{flex-direction:column}
 .pcard small{display:none}
 .shelfv .pcard small{display:block;font:400 clamp(8px,1.9vw,11px)/1.2 Inter,sans-serif;color:#5a5566;text-align:center}
+
+/* One clean highlight on list entries: drawn inside the card so neighbours' divider lines and the sheet edge never cut through it */
+.item.navsel{outline:3px solid #ffb300 !important;outline-offset:-3px;box-shadow:none !important;background:rgba(255,179,0,.12);padding-left:10px;padding-right:10px}
+.item{padding-left:10px;padding-right:10px}
+.modal,#stage{overflow-anchor:none}
+
+/* Link tree: avatar, role, one stacked column of chunky pixel buttons */
+.ltree{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:420px;margin:0 auto}
+.lt-av{width:96px;height:80px;image-rendering:pixelated;border:3px solid #2a2733;border-radius:50%;background:#cfe8ff;object-fit:cover}
+.lt-role{margin:0 0 6px;font-family:'Press Start 2P',monospace;font-size:12px;line-height:1.5;text-align:center}
+.lt-links{display:flex;flex-direction:column;gap:12px;width:100%}
+.lt-btn{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 16px;background:#fffdf4;border:3px solid #2a2733;box-shadow:4px 4px 0 #2a2733;text-decoration:none;color:#2a2733;font-family:'Press Start 2P',monospace;font-size:12px}
+.lt-btn img{width:24px;height:24px;image-rendering:pixelated}
+.lt-btn span{flex:1;text-align:center;margin-right:36px}
+.lt-btn:hover,.lt-btn.navsel{background:#ffe082}
+.lt-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #2a2733}
+/* Projects list on the handheld screen: compact rows so three or more fit at once */
+body.pad-on .list{gap:0}
+body.pad-on .item{padding:9px 8px;gap:3px}
+body.pad-on .item h3{font-size:15px;line-height:1.2}
+body.pad-on .item p{font-size:12px;line-height:1.4}
+body.pad-on .item .meta{font-size:10px}
+@media (max-height:760px){body:not(.pad-on) .item{padding:12px 10px}.item p{line-height:1.45}}
+.lt-btn.navsel{outline:3px solid #ffb300 !important;outline-offset:-6px;box-shadow:4px 4px 0 #2a2733 !important}
+.lt-links{padding-right:4px}
+.stream{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;z-index:1}
+.stream[hidden]{display:none}
+/* SELECT / START: half size, label under the button, tucked down near the bottom edge */
+body.pad-port .ss{bottom:calc(4px + env(safe-area-inset-bottom) * .35);gap:clamp(28px,10vw,48px)}
+body.pad-port .ss label{flex-direction:column-reverse;gap:3px}
+body.pad-port .ss button{width:17px;height:17px;box-shadow:inset 0 -2px 0 #aab1c4,0 1px 0 rgba(0,0,0,.3)}
+body.pad-port .ss span{font-size:8px}
+body.pad-port .ss button{position:relative}body.pad-port .ss button::after{content:"";position:absolute;inset:-12px;border-radius:50%}
+
+/* Text box: always the same size; fitDialog() shrinks long lines to fit */
+.dialog{height:calc(var(--s)*40px);min-height:0;overflow:hidden}
+/* Closet photo gallery */
+.dz h3{margin:0 0 4px;font-family:'Press Start 2P',monospace;font-size:14px}
+.dz p{margin:0 0 10px;font-size:13px;color:#555}
+.dz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dz-ph{display:block;border:3px solid #2a2733;background:#2a2733;aspect-ratio:2/3;overflow:hidden}
+.dz-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.dz-ph.navsel{outline-offset:-3px}
+.dz-grid{grid-template-columns:repeat(2,1fr)}
+.dz-ph:first-child{grid-column:span 2;aspect-ratio:3/2}
+.dz-ph.navsel{box-shadow:none !important}
