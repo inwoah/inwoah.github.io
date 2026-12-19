@@ -328,3 +328,8 @@ body.pad-port .ss button{position:relative}body.pad-port .ss button::after{conte
 .dz-ph:first-child{grid-column:span 2;aspect-ratio:3/2}
 .dz-ph.navsel{box-shadow:none !important}
 
+
+/* The 3D backyard sits exactly over the room canvas; the handheld controls below don't change */
+.r3d{position:absolute;z-index:1;pointer-events:none;border-radius:6px}
+.r3d[hidden]{display:none}
+body.pad-port .r3d,body.pad-land .r3d{border-radius:0}
