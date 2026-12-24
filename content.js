@@ -6,6 +6,7 @@ window.SITE = {
   intro: "IT operations, DevOps and security in Hawaiʻi.",
   email: "inwoo@hawaii.edu",
   links: {
+    blog: "https://inwoah.github.io/blog/",
     github: "https://github.com/inwoah",
     linkedin: "https://www.linkedin.com/in/inwoopark/",
     resume: "https://drive.google.com/file/d/1ZhVfGvIJAl4fgeYftpUZkD0DeSm3zKnM/view?usp=sharing",

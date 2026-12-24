@@ -240,7 +240,7 @@
   const objAt = (x, y) => objects.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
   const walkable = (x, y) => {
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return false;
-    if (scene === 'out') return MAP_OUT[y][x] !== 'W';
+    if (scene === 'out') return MAP_OUT[y][x] !== 'W' && !(MAP_OUT[y][x] === 'O' && (ore.present || ore.item));
     if (MAP[y][x] === 'W') return false;
     return !objAt(x, y) && !(typeof komi !== 'undefined' && komi.x === x && komi.y === y);
   };
@@ -325,12 +325,34 @@
   let bumpT = 0; function bump() { if (bumpT <= 0) { SFX('bump'); buzz(25); } bumpT = 0.25; }
   // Leaving the room: a white flash like an old handheld RPG door, then a new area. The new area is a placeholder for now.
   let scene = 'room', warpT = 0, warpTo = null;
-  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm.WW.W', 'W.........W', 'W.........W', 'W...WW....W', 'W.........W', 'W.........W', 'W.........W', 'WWWWWWWWWWW'];   // the dancer at (4-5,4), the boombox against the house at (7-8,1)
+  const MAP_OUT = ['WWWWWWWWWWW', 'W...mm.WW.W', 'W.........W', 'W.........W', 'W....W....W', 'W.........W', 'W......O..W', 'W.........W', 'WWWWWWWWWWW'];   // the dancer at (5,4), the boombox against the house at (7-8,1), the ore cube at (7,6)
+  // The diamond ore cube: hold A to mine it. It cracks, pops into crumbs and leaves a random find floating in the air;
+  // press A to grab it, and a few seconds later the cube grows back so you can go again (no limits, just for fun).
+  const LOOT = [['coal', 'Coal', 30, 'Common'], ['copper', 'Copper Ore', 22, 'Common'], ['iron', 'Iron Ingot', 18, 'Uncommon'], ['gold', 'Gold Ingot', 12, 'Uncommon'],
+    ['emerald', 'Emerald', 8, 'Rare'], ['amethyst', 'Amethyst', 6, 'Rare'], ['diamond', 'Diamond', 3, 'Super rare'], ['star', 'Rainbow Star', 1, 'Legendary']];
+  const MINE_TIME = 1.4, ORE_BACK = 3;   // seconds of holding A to break it; seconds until it grows back after you grab the find
+  const ore = { present: true, crack: 0, mining: false, pop: 0, item: null, backT: 0, hitT: 0 };
+  let aHeld = false;
+  if (/[?&]test\b/.test(location.search)) window.__ore = ore;
+  const facingOre = () => { const [dx, dy] = DV[hero.dir]; return MAP_OUT[hero.y + dy] && MAP_OUT[hero.y + dy][hero.x + dx] === 'O'; };
+  function rollLoot() { let r = Math.random() * LOOT.reduce((a, l) => a + l[2], 0); for (const l of LOOT) { r -= l[2]; if (r < 0) return l; } return LOOT[0]; }
+  function updateOre(dt) {
+    if (ore.backT > 0) { ore.backT -= dt; if (ore.backT <= 0) { ore.present = true; ore.crack = 0; } }
+    if (!ore.mining) { ore.crack = Math.max(0, ore.crack - dt * 0.8); return; }
+    if (!aHeld || scene !== 'out' || !facingOre() || moving(hero) || !ore.present) { ore.mining = false; return; }
+    ore.crack += dt / MINE_TIME; ore.hitT -= dt;
+    if (ore.hitT <= 0) { ore.hitT = 1 / 3.5; SFX('chip'); buzz(12); }
+    if (ore.crack >= 1) {
+      const l = rollLoot(); ore.mining = false; ore.present = false; ore.crack = 0; ore.pop++; ore.item = l[0]; ore.find = l;
+      SFX('crumble'); buzz(40);
+      setTimeout(() => { if (ore.item !== l[0]) return; SFX(l[2] <= 3 ? 'secret' : l[2] <= 8 ? 'rare' : 'cart'); caption((l[2] <= 3 ? '✨ ' : '') + l[1] + '! (' + l[3] + ')', 'ore'); }, 420);
+    }
+  }
   if (/[?&]test\b/.test(location.search)) Object.defineProperty(window, '__scene', { get: () => scene });
   function warp(to) { if (warpT > 0) return; warpTo = to; warpT = 0.9; SFX('warp'); if (to === 'out') load3d(); }
   function arrive() {
     scene = warpTo; warpTo = null; hero.t = 1;
-    if (scene === 'out') { hero.y = 1; hero.dir = 'down'; } else { hero.y = ROWS - 1; hero.dir = 'up'; }
+    if (scene === 'out') { hero.y = 1; hero.dir = 'down'; Object.assign(ore, { present: true, crack: 0, mining: false, item: null, backT: 0 }); } else { hero.y = ROWS - 1; hero.dir = 'up'; }
     hero.px = hero.x; hero.py = hero.y; if (!dlg.hidden) dlg.hidden = true; bubbleWho = null; dlg.classList.remove('bubble'); dlg.style.left = dlg.style.top = '';
     rickroll(scene === 'out');
   }
@@ -355,7 +377,7 @@
     const key = show ? [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight].join(',') : 'off';
     if (key !== r3dPos) { r3dPos = key; r3dEl.hidden = !show;
       if (show) { Object.assign(r3dEl.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); r3d.resize(cv.offsetWidth, cv.offsetHeight); } }
-    if (show) { r3d.render({ t, dt, x: hero.px, y: hero.py, dir: hero.dir, walking: hero.t < 1, run: !!hero.run }); if (bubbleWho && !dlg.hidden) placeBubble(); }
+    if (show) { r3d.render({ t, dt, x: hero.px, y: hero.py, dir: hero.dir, walking: hero.t < 1, run: !!hero.run, mining: ore.mining, ore }); if (bubbleWho && !dlg.hidden) placeBubble(); }
     // the door flash fades out over the 3D yard; if the 3D yard is still loading, stay white instead of showing the 2D one
     const loading = scene === 'out' && !r3d && !r3dFailed, fading = scene === 'out' && warpT > 0;
     whiteout.hidden = !(loading || fading);
@@ -459,7 +481,12 @@
     if (!dlg.hidden) { clearTimeout(captionTimer); dlg.hidden = true; SFX('tick'); return; }
     const [dx, dy] = DV[hero.dir], fx = hero.x + dx, fy = hero.y + dy;
     if (scene === 'out') {   // the backyard: the dancer talks in little high-pitched babble
-      if (fy === 4 && (fx === 4 || fx === 5)) { const l = ['Dancer: You found the secret backyard!', 'Dancer: Come on, step to the beat!', 'Dancer: I could do this all day.'][Math.floor(Math.random() * 3)]; caption(l.slice(8), 'dancer'); babble(l.slice(8), 1.25); }
+      if (MAP_OUT[fy] && MAP_OUT[fy][fx] === 'O') {
+        if (ore.item) { const l = ore.find; ore.item = null; ore.backT = ORE_BACK; SFX('fanfare'); caption('Got the ' + l[1] + '!'); }
+        else if (ore.present) { ore.mining = true; ore.hitT = 0.05; }
+        return;
+      }
+      if (fy === 4 && fx === 5) { const l = ['Dancer: You found the secret backyard!', 'Dancer: Come on, step to the beat!', 'Dancer: I could do this all day.'][Math.floor(Math.random() * 3)]; caption(l.slice(8), 'dancer'); babble(l.slice(8), 1.25); }
       else if (fy === 1 && (fx === 7 || fx === 8)) { roll.next(); setTimeout(() => { caption('♪ ' + roll.label(), 'boombox'); }, 60); SFX('tick'); }
       return;
     }
@@ -514,12 +541,12 @@
     }
     const k = e.key.toLowerCase();
     if (keyDir[k]) { e.preventDefault(); if (!keysDown.includes(keyDir[k])) keysDown.push(keyDir[k]); }
-    else if (['e', 'z', 'enter', ' '].includes(k)) { e.preventDefault(); if (!e.repeat) interact(); }
+    else if (['e', 'z', 'enter', ' '].includes(k)) { e.preventDefault(); if (!e.repeat) { aHeld = true; interact(); } }
     else if (k === 'x' || k === 'shift') running = true;
   });
   let holdY = null;
   const mKeys = [];   // arrows held while a pop-up is open (hold to keep scrolling)
-  addEventListener('keyup', e => { const k = e.key.toLowerCase(); { const d = keyDir[k]; if (d && mKeys.includes(d)) mKeys.splice(mKeys.indexOf(d), 1); } if (k === 'x' || k === 'shift') running = false; const d = keyDir[k]; if (d && keysDown.includes(d)) keysDown.splice(keysDown.indexOf(d), 1); });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (['e', 'z', 'enter', ' '].includes(k)) aHeld = false; { const d = keyDir[k]; if (d && mKeys.includes(d)) mKeys.splice(mKeys.indexOf(d), 1); } if (k === 'x' || k === 'shift') running = false; const d = keyDir[k]; if (d && keysDown.includes(d)) keysDown.splice(keysDown.indexOf(d), 1); });
 
   // ---------- Input: click furniture (mouse) ----------
   cv.addEventListener('click', e => {
@@ -568,7 +595,7 @@
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
   };
-  press('btnA', () => { if (printShop.open) printShop.a(); else if (shelf.open) shelf.close(); else if (modalOpen && !modal.hidden) { const el = navItems()[navIdx]; if (el && el.matches('a[href]')) pendingLink = el; else navActivate(); } else if (pack.open) pack.next(); else if (!modalOpen) interact(); });
+  press('btnA', () => { if (printShop.open) printShop.a(); else if (shelf.open) shelf.close(); else if (modalOpen && !modal.hidden) { const el = navItems()[navIdx]; if (el && el.matches('a[href]')) pendingLink = el; else navActivate(); } else if (pack.open) pack.next(); else if (!modalOpen) { aHeld = true; interact(); } }, () => { aHeld = false; });
   press('btnB', () => { if (printShop.open) printShop.b(); else if (shelf.open) shelf.close(); else if (pack.open) pack.close(); else if (modalOpen) closeModal(); else running = true; }, () => { running = false; });
   press('btnStart', () => { printShop.open ? printShop.close() : shelf.open ? shelf.close() : pack.open ? pack.close() : modalOpen ? closeModal() : open('menu'); });
   press('btnSelect', () => musicToggle());   // the now-playing pill up top shows the state
@@ -781,6 +808,7 @@
       const dy = mKeys.length ? DV[mKeys[mKeys.length - 1]][1] : held ? held.dy : 0;
       if (dy) { if (holdY == null || Math.abs(holdY - sheet.scrollTop) > 2) holdY = sheet.scrollTop; holdY = Math.min(sheetMax(), Math.max(0, holdY + dy * 410 * dt)); sheet.scrollTop = holdY; } else holdY = null;   // keep the fraction between frames so it glides instead of stuttering
     }
+    updateOre(dt);
     if (warpT > 0) { const was = warpT; warpT = Math.max(0, warpT - dt); if (was > 0.45 && warpT <= 0.45 && warpTo) arrive(); }
     let want = null;
     if (!talking() && !modalOpen && warpT <= 0) {
@@ -997,7 +1025,7 @@
     resume: () => ({   // a pixel link tree pinned to the wall
       kicker: 'LINK TREE', title: S.name,
       body: `<div class="ltree"><img class="lt-av" alt="" src="${artOf('hero', sprArt('hero'))}"><p class="lt-role">${esc(S.title)}</p>
-        <div class="lt-links">${[['doc', 'Resume', S.links.resume, 1], ['mail', 'Email', 'mailto:' + S.email], ['in', 'LinkedIn', S.links.linkedin, 1], ['gh', 'GitHub', S.links.github, 1], ['yt', 'YouTube', S.links.youtube, 1]]
+        <div class="lt-links">${[['doc', 'Resume', S.links.resume, 1], ['pen', 'Blog', S.links.blog || '/blog/'], ['mail', 'Email', 'mailto:' + S.email], ['in', 'LinkedIn', S.links.linkedin, 1], ['gh', 'GitHub', S.links.github, 1], ['yt', 'YouTube', S.links.youtube, 1]]
           .map(([ic, label, href, ext], i) => `<a class="lt-btn"${i ? '' : ' data-first'} href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}><img alt="" src="${ltIcon(ic)}"><span>${label}</span></a>`).join('')}</div></div>`
     }),
     cart: () => ({
@@ -1201,6 +1229,8 @@
       tick: () => tone(N(88), 0, 0.04, 'square', 0.25),
       ui: () => tone(N(84), 0, 0.05, 'square', 0.22),
       bump: () => tone(70, 0, 0.08, 'square', 0.35, 50),
+      chip: () => { noise(0, 0.05, 0.55, 2600, 2.5, 1400); tone(180, 0, 0.05, 'square', 0.25, 120); },   // pickaxe on stone
+      crumble: () => { noise(0, 0.4, 0.6, 900, 0.8, 250); tone(110, 0, 0.25, 'square', 0.3, 55); [84, 91].forEach((n, i) => tone(N(n), 0.12 + i * 0.07, 0.12, 'triangle', 0.25)); },   // pop and crumble
       tear: () => { noise(0, 0.35, 0.6, 1500, 1.5, 6000); tone(N(72), 0.3, 0.08, 'square', 0.3); },
       flip: () => { noise(0, 0.08, 0.45, 3000, 1.2, 1200); },
       rare: () => { [79, 83, 86, 91].forEach((n, i) => tone(N(n), i * 0.07, 0.3, 'triangle', 0.4)); noise(0, 0.5, 0.08, 8000, 1); },
@@ -1362,6 +1392,7 @@
     if (kind === 'doc') { R(g, 2, 0, 7, 12, '#2a2733'); R(g, 3, 1, 5, 10, '#fffdf4'); R(g, 8, 2, 2, 10, '#2a2733'); R(g, 4, 3, 3, 1, '#d62d20'); for (let y = 5; y < 10; y += 2) R(g, 4, y, 3, 1, '#8a8478'); }
     else if (kind === 'mail') { R(g, 0, 2, 12, 9, '#2a2733'); R(g, 1, 3, 10, 7, '#fffdf4'); for (let k = 0; k < 5; k++) { R(g, 1 + k, 3 + k, 1, 1, '#d62d20'); R(g, 10 - k, 3 + k, 1, 1, '#d62d20'); } }
     else if (kind === 'in') { R(g, 0, 0, 12, 12, '#0a66c2'); R(g, 2, 2, 2, 2, '#fff'); R(g, 2, 5, 2, 5, '#fff'); R(g, 5, 5, 2, 5, '#fff'); R(g, 7, 5, 2, 1, '#fff'); R(g, 8, 6, 2, 4, '#fff'); }
+    else if (kind === 'pen') { for (let k = 0; k < 7; k++) { R(g, 2 + k, 8 - k, 3, 3, '#2a2733'); R(g, 3 + k, 8 - k, 1, 1, '#ffb300'); } R(g, 9, 0, 3, 3, '#d62d20'); R(g, 1, 9, 2, 2, '#2a2733'); R(g, 0, 11, 1, 1, '#2a2733'); R(g, 0, 11, 12, 1, '#8a8478'); }
     else if (kind === 'yt') { R(g, 0, 2, 12, 8, '#ff0000'); R(g, 1, 1, 10, 10, '#ff0000'); R(g, 0, 1, 1, 1, 'transparent'); R(g, 4, 3, 1, 6, '#fff'); R(g, 5, 4, 1, 4, '#fff'); R(g, 6, 4, 1, 4, '#fff'); R(g, 7, 5, 1, 2, '#fff'); R(g, 1, 1, 10, 1, '#ff0000'); }
     else { R(g, 1, 1, 10, 10, '#24292f'); R(g, 0, 3, 12, 6, '#24292f'); R(g, 3, 0, 6, 12, '#24292f'); R(g, 3, 3, 6, 4, '#fff'); R(g, 2, 2, 1, 2, '#fff'); R(g, 9, 2, 1, 2, '#fff'); R(g, 4, 4, 1, 1, '#24292f'); R(g, 7, 4, 1, 1, '#24292f'); R(g, 5, 7, 2, 3, '#fff'); }
     return artCache[key] = c.toDataURL();
